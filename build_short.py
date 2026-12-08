@@ -44,7 +44,7 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from factory import ROOT, ensure_layout, episode_name, raw_videos, resolve_episode
+from factory import ROOT, ensure_layout, episode_name, raw_videos, refresh_finished, resolve_episode
 
 LIB, TEMPLATE = ROOT / "broll-library", ROOT / "template-short"
 CFG = json.loads((TEMPLATE / "template.json").read_text(encoding="utf-8"))
@@ -761,6 +761,13 @@ def render_openfilm(proj: Path, out: Path) -> None:
 
 
 # ----------------------------------------------------------------- main
+def list_finished(engine: str) -> None:
+    """Show new renders in finished/ (factory.py)."""
+    if engine != "none":
+        for warning in refresh_finished():
+            print(f"  WARNING  {warning}")
+
+
 def build_each(todo: list[Path], build) -> list[str]:
     """Build every video; return the names that failed."""
     failed = []
@@ -948,7 +955,9 @@ def main() -> int:
                 and not (dirs["final"] / f"{v.stem}.mp4").exists()]
         if not todo:
             print(f"Nothing to build in {episode_name(content)}: no transcribed video without a final video.")
-        if failed := build_each(todo, lambda raw: build_one(content, dirs, raw, args)):
+        failed = build_each(todo, lambda raw: build_one(content, dirs, raw, args))
+        list_finished(args.engine)
+        if failed:
             print(f"\n{len(failed)} of {len(todo)} failed: {', '.join(failed)}")
             return 1
         return 0
@@ -961,6 +970,7 @@ def main() -> int:
     if not raw.is_file():
         sys.exit(f"no video {args.raw} (looked in {dirs['raw'].relative_to(ROOT)})")
     build_one(content, dirs, raw.resolve(), args)
+    list_finished(args.engine)
     return 0
 
 if __name__ == "__main__":
