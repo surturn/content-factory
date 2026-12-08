@@ -34,8 +34,8 @@ Ask for, whenever it applies:
   clear.
 - **Cover frame preference** and any text for it.
 
-First look in the content project's own folder (for example `Why ME/` already
-has screen recordings and screenshots), then propose: "I found X and Y for
+First look in the project's own episode folders (for example
+`content/Why ME/Reel1/raw/` already has screen recordings and screenshots), then propose: "I found X and Y for
 these moments; still missing Z." If Sydney has nothing for a moment, say what
 will stand in (a kinetic text card, a Lemo-Opuscar insert under 6 s) and get a
 yes before using it.
@@ -43,8 +43,8 @@ yes before using it.
 ## 1. Content-aware edit pass [built: draft + builder; the review is Claude's job]
 
 Silence cutting only removes dead air. Before cutting, Claude reads the full
-transcript and settles an edit plan in `<project>/plans/<stem>.json`:
-1. `python plan_edit.py "<project>" <video>` drafts it: sentences, likely
+transcript and settles an edit plan in `work/plans/<stem>.json` of the episode:
+1. `python plan_edit.py "<Project>/<Episode>" <video>` drafts it: sentences, likely
    retakes, restarts inside a sentence (`drop_words`), hook candidates, emphasis.
 2. Claude reviews every line (`--show --index` prints word indices), fixes keep /
    drop, picks the hook, trims emphasis to what matters, writes a short `notes`
@@ -81,7 +81,7 @@ chain, in this order (starting values; adjust by ear and by measurement):
    -1.5 dBTP (first pass measures, second pass applies the measured values).
 
 Built as: the chain runs once over the whole recording into
-`projects/<name>/assets/voice.wav` (`voice.chain` in template.json); both
+`work/projects/<name>/assets/voice.wav` (`voice.chain` in template.json); both
 engines play the voice from that file. The ffmpeg engine measures the final mix
 and applies two-pass loudnorm. Measured on the test clip: -14.1 LUFS, noise floor
 down 12 dB. AAC encoding can lift the true peak to about -1.3 dBFS.
@@ -116,7 +116,7 @@ at or under 1.15. No face found: anchor falls back to `punch_in.fallback`
 
 Cutaways still land every 6 to 10 s (2 to 4 s each), but they show something
 that matches what is being said. Fill them in this order:
-1. The content project's own material (screen recordings, screenshots, Figma,
+1. The project's own material (its episode folders) (screen recordings, screenshots, Figma,
    GitHub, product footage), matched to keywords in the transcript.
 2. Assets Sydney provides after the rule 0 ask.
 3. Kinetic text cards on key claims (OpenFilm pages) or Lemo-Opuscar / WebGL

@@ -32,7 +32,7 @@ below (for example, glitch loops as short transitions only), `rules.md` wins.
   The `remotion` engine differs, approved by Sydney 2026-12-07: a source that is not
   9:16 is cropped around the face to fill the frame, and a `zoom-through` effect may
   pass 115% for under 0.5 s.
-- Mandatory export flags for every final file in `output/`:
+- Mandatory export flags for every file in a `final/` folder:
   `-c:v h264_nvenc -preset p4 -cq 20 -c:a aac -b:a 192k`
   (plus `-pix_fmt yuv420p -r 30 -movflags +faststart`).
 - Loudness target -14 LUFS, true peak under -1.5 dBTP (loudnorm in the ffmpeg
@@ -41,7 +41,7 @@ below (for example, glitch loops as short transitions only), `rules.md` wins.
 ## Editing rules
 
 - Cut silences longer than `0.35s` and filler words (um, uh, erm, ah, hmm, mm...)
-  using the word timestamps in `transcripts/*.json`.
+  using the word timestamps in `work/transcripts/*.json`.
 - Pad every cut by `0.12s` around the word timestamps so speech is not clipped.
   Padding never reaches into a cut filler word. Cuts snap to the 30 fps frame grid.
 - Insert a `2-4s` cutaway or artifact transition from `broll-library/` every
@@ -74,7 +74,7 @@ the plan, or override one build with `--look`:
 - `studio`: room dark and blurred, warm light, vignette (the approved proof).
 - `solid`: flat colour backdrop (`color`).
 - Override any setting: `"look": {"preset": "studio", "accent": "#00e0ff"}`. A picture
-  backdrop: `{"preset": "studio", "backdrop": "image", "image": "generated/bg.png"}`.
+  backdrop: `{"preset": "studio", "backdrop": "image", "image": "raw/bg.png"}`.
   New presets go in `fx.looks` in `template-short/template.json`.
 
 Claude proposes the look when reviewing the plan, from the topic and the footage, and
@@ -110,15 +110,15 @@ fixed length.
 | `tear-paper` | page pinches, splits and peels back | | 1.6 s |
 | `paper-scraps` | torn scraps lift off the shot | | 1.8 s |
 
-`assets` is a list of pictures inside the content project, e.g.
-`"assets": ["photos/dashboard.png"]`. A reviewed plan with a missing picture goes to
+`assets` is a list of pictures inside the episode folder, e.g.
+`"assets": ["raw/dashboard.png"]`. A reviewed plan with a missing picture goes to
 `waiting_assets`. The picture effects and `canvas-flip` hide the speaker, so together
 they may fill at most 20% of the video (one 2.5 s scene needs a video of 12.5 s or
 more). Full-screen effects may not overlap. The tear effects are transitions: put
 `first` on the first word of a new thought.
 
 ```
-python build_short.py "Why ME" take1.mp4 --engine remotion
+python build_short.py "Why ME/Reel1" take1.mp4 --engine remotion
 ```
 
 - Cut-out runs in `tools/venv-matte` (BiRefNet, about 23 s per second of video; a
@@ -127,8 +127,8 @@ python build_short.py "Why ME" take1.mp4 --engine remotion
   the cut-out, a WARNING says so and the status file records it under `cutout`. Check
   that field before sending a video: a fallback also drops the backdrop of the look.
 - A face darker than `fx.face_luma_floor` rejects the render
-  (`output/<name>.rejected.mp4`).
-- `<project>/status/<name>.json` holds the state (planned, reviewed, waiting_assets,
+  (`work/<name>.rejected.mp4`).
+- `work/status/<name>.json` holds the state (planned, reviewed, waiting_assets,
   built, approved) and, once built, look, effects, hook and length. Only Sydney's yes
   moves a video to `approved`.
 - Not built yet: `--insert`, b-roll, the Google Flow prompt handoff.
@@ -136,75 +136,79 @@ python build_short.py "Why ME" take1.mp4 --engine remotion
 
 ## Folder map
 
+All content is under `content/<Project>/<Episode>/` (changed 2026-12-08). `factory.py`
+is the only code that knows this layout.
+
 ```
 ./
+├── content/<Project>/<Episode>/
+│   ├── raw/                DROP HERE: footage, screenshots, music (factory reads videos directly in raw/)
+│   ├── final/              finished videos
+│   └── work/               everything else
+│       ├── transcripts/    <raw stem>.json  [{"word": "...", "start": 0.0, "end": 0.0}]
+│       ├── plans/          <raw stem>.json  reviewed edit plan: keep/drop, hook, emphasis
+│       ├── status/         <video>.json     where the video is in the factory
+│       ├── projects/<name>/  one OpenFilm project per video, rebuilt by build_short.py
+│       │   ├── film.html       tracks: captions / overlays / footage segments (#t=in,out) / ducked music
+│       │   ├── captions.vtt    film-time captions, safe-zone cue settings
+│       │   ├── captions.ass    same captions for the ffmpeg engine
+│       │   ├── edit.json       full decision list: segments, overlays, beats, removed seconds
+│       │   └── assets/         hardlinks to the raw file, loops, music, inserts (never re-encoded)
+│       └── replaced/       earlier renders that were only left in finished/
+├── finished/<Project>/<Episode>_<video>   FIND HERE: every video in every final/ (hardlinks)
 ├── CLAUDE.md               this file
 ├── requirements.txt        Python deps for transcription (with the PyAV pin)
-├── factory.py              shared layout: finds content projects and their work folders
-├── batch_transcribe.py     <project>/raw/ -> <project>/transcripts/*.json (faster-whisper small, CUDA, fp16)
-├── plan_edit.py            drafts / shows the content-aware edit plan (<project>/plans/<stem>.json)
-├── build_short.py          one raw video + transcript -> <project>/projects/<name>/ + <project>/output/<name>.mp4
+├── factory.py              the layout; run it to refresh finished/ after hand-made videos
+├── new_episode.py          python new_episode.py <Project> <Episode>
+├── batch_transcribe.py     raw/ -> work/transcripts/*.json (faster-whisper small, CUDA, fp16)
+├── plan_edit.py            drafts / shows the content-aware edit plan
+├── build_short.py          one raw video + transcript -> work/projects/<name>/ + final/<name>.mp4
+├── fx/, remotion/, vendor/, fx-assets/, tests/, docs/     remotion engine, tests, design notes
 ├── tools/
-│   └── make_broll.py       regenerates the 5 artifact loops in broll-library/ (ffmpeg only)
+│   ├── make_broll.py       regenerates the 5 artifact loops in broll-library/ (ffmpeg only)
+│   └── move_content.py     the 2026-12-08 move; `--undo` reverses it (journal in docs/superpowers/)
 ├── broll-library/          shared 4 s 1080x1920 30 fps loops (artifact + glitch)
 │   ├── vhs-static-glitch.mp4      overlay (screen)  analog noise + scanline displacement
 │   ├── rgb-chromatic-pulse.mp4    overlay (screen)  RGB split pulse on a safe-zone frame
 │   ├── digital-frame-drop.mp4     overlay (screen)  stutter + block / datamosh distortion
 │   ├── film-grain-burn.mp4        overlay (screen)  16mm grain + light-leak flicker
 │   └── crt-scanlines-dark.mp4     cutaway (opaque)  dark CRT grid, background for text
-├── template-short/         shared OpenFilm master template (open it in Studio to restyle)
-│   ├── film.html           1080x1920 stage; its <head> CSS (hooks, blend modes) is copied into every project
-│   ├── captions.vtt        caption STYLE block (font, colors, pop-in) copied into every project
-│   ├── template.json       every rule: specs, cut thresholds, b-roll cadence, ducking, caption safe zone
-│   └── assets/broll/       hardlinks to broll-library/ (refresh: python build_short.py --link-template)
-│
-├── Assetflow/              content projects: every other folder in the root is one.
-├── lucklotter/             Their existing files (footage, screenshots, build scripts,
-├── Making ai personal/     finished reels) are left alone. The factory adds four
-└── Why ME/                 work folders inside each one, the first time it is used:
-    ├── raw/                incoming 1080x1920 talking-head footage (.mp4 .mov .mkv)
-    ├── transcripts/        <raw stem>.json  [{"word": "...", "start": 0.0, "end": 0.0}]
-    ├── plans/              <raw stem>.json  reviewed edit plan: keep/drop, hook, emphasis
-    ├── projects/<name>/    one OpenFilm project per video, rebuilt by build_short.py
-    │   ├── film.html       tracks: captions / overlays / footage segments (#t=in,out) / ducked music
-    │   ├── captions.vtt    film-time captions, safe-zone cue settings
-    │   ├── captions.ass    same captions for the ffmpeg engine
-    │   ├── edit.json       full decision list: segments, overlays, beats, removed seconds
-    │   └── assets/         hardlinks to the raw file, loops, music, inserts (never re-encoded)
-    └── output/             final NVENC renders, <name>.mp4
+└── template-short/         shared OpenFilm master template (open it in Studio to restyle)
+    ├── film.html           1080x1920 stage; its <head> CSS (hooks, blend modes) is copied into every project
+    ├── captions.vtt        caption STYLE block (font, colors, pop-in) copied into every project
+    ├── template.json       every rule: specs, cut thresholds, b-roll cadence, ducking, caption safe zone
+    └── assets/broll/       hardlinks to broll-library/ (refresh: python build_short.py --link-template)
 ```
 
-New content project: make a folder in the root (any name; names starting with
-`_` or `.` are ignored by the batch scan). Footage already lying loose in a
-content folder (e.g. `Why ME/CutFragrance.mp4`) is not picked up: move or copy
-the takes you want cut into that project's `raw/`.
+Git (repo `surturn/content-factory`, private) holds code and text only. Footage and
+renders are not versioned.
 
 ## Batch-processing new files
 
-1. Drop footage into `<project>/raw/`, e.g. `Why ME/raw/`.
-2. `python batch_transcribe.py` transcribes every content project that has a
-   `raw/` folder; `python batch_transcribe.py "Why ME"` does one (and creates its
-   work folders). It skips anything that already has a transcript; `--dry-run`
-   lists what it would do, `--force` redoes all.
-3. Edit plan (rules.md rule 1): `python plan_edit.py "Why ME" take1.mp4` drafts
-   `Why ME/plans/take1.json`; Claude reviews it (`--show --index`), fixes it and
+1. `python new_episode.py "Why ME" Reel2`, then drop footage into
+   `content/Why ME/Reel2/raw/`.
+2. `python batch_transcribe.py` transcribes every episode; a project or
+   `"Project/Episode"` argument narrows it. It skips anything that already has a
+   transcript; `--dry-run` lists what it would do, `--force` redoes all.
+3. Edit plan (rules.md rule 1): `python plan_edit.py "Why ME/Reel2" take1.mp4` drafts
+   `work/plans/take1.json`; Claude reviews it (`--show --index`), fixes it and
    sets `"reviewed": true`. Ask Sydney for missing assets now (rule 0).
-4. `python build_short.py "Why ME" --all` builds every transcribed video that has
-   a reviewed plan and no output yet, or one video: `python build_short.py "Why ME" take1.mp4`
-   (`--no-plan` = silence and filler cuts only)
+4. `python build_short.py "Why ME/Reel2" --all` builds every transcribed video that has
+   a reviewed plan and no final video yet, or one video:
+   `python build_short.py "Why ME/Reel2" take1.mp4` (`--no-plan` = silence and filler cuts only)
    - with music: `--music path/to/bed.mp3 --beats auto`
    - with a Lemo-Opuscar insert (one video only): `--insert path/to/insert.mp4@12.5` (under 6 s)
    - `--engine openfilm` renders through OpenFilm instead of plain ffmpeg;
      `--engine none` only builds the project.
-5. Check `<project>/output/<name>.mp4`. To fine-tune by hand, open the project in Studio:
-   `cd "Why ME/projects/<name>"; npx -y openfilm@latest open .` then
-   `npx -y openfilm@latest render --loudness=-14` (or rerun with `--engine openfilm`).
+5. Check `final/<name>.mp4` (also listed in `finished/`). To fine-tune by hand, open the
+   project in Studio: `cd "content/Why ME/Reel2/work/projects/<name>"; npx -y openfilm@latest open .`
+   then `npx -y openfilm@latest render --loudness=-14` (or rerun with `--engine openfilm`).
    Rerunning `build_short.py` rebuilds the project and overwrites Studio edits.
 
-PowerShell, everything new in every content project:
+PowerShell, everything new in every episode:
 
 ```powershell
-python batch_transcribe.py; Get-ChildItem -Directory | Where-Object { Test-Path (Join-Path $_.FullName 'raw') } | ForEach-Object { python build_short.py $_.Name --all }
+python batch_transcribe.py; Get-ChildItem content\*\* -Directory | ForEach-Object { python build_short.py "$($_.Parent.Name)/$($_.Name)" --all }
 ```
 ## Tools and paths
 
@@ -235,6 +239,13 @@ python batch_transcribe.py; Get-ChildItem -Directory | Where-Object { Test-Path 
 
 ## Session state
 
+2026-12-08: content moved to `content/<Project>/<Episode>/{raw,final,work}` with a root
+`finished/` listing; git added. Design and plan in `docs/superpowers/`. Reverse the move
+with `python tools/move_content.py --undo`. Dated entries below use the old paths:
+`lucklotter/edit/Ep1` is now `content/Lucklotter/Ep1/work`, `Making ai personal/raw/Ep3`
+is `content/Making AI Personal/Ep3/work` (its clips are in `Ep3/raw`), loose `Why ME/` files
+are in `content/Why ME/Reel1`, and `output/` is now `final/`.
+
 ### What remains in the production studio (as of 2026-12-08)
 
 This list replaces the "Next", "Still open" and "Open decisions" lines in the dated entries
@@ -250,8 +261,8 @@ below. Keep it current.
 2. Camera shots.
 
 **Planned in the upgrade design, not built**
-- Google Flow prompt handoff (`<project>/assets-needed/<video>.md`, files saved to
-  `<project>/generated/`).
+- Google Flow prompt handoff (prompts in the episode's `work/assets-needed/<video>.md`,
+  files saved to its `raw/`).
 - Lemo-Opuscar inserts in the remotion engine (`--insert` is refused there).
 - B-roll in the remotion engine.
 - Chart grow effect.

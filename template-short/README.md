@@ -1,7 +1,7 @@
 # template-short
 
 OpenFilm master template for 1080x1920, 30 fps shorts. `build_short.py` clones
-it into `projects/<name>/` for every video.
+it into the episode's `work/projects/<name>/` for every video.
 
 - `film.html`: the stage (`width=1080, height=1920`) and the shared CSS.
   Its `<head>` is copied into every project, so restyle hooks here once:
