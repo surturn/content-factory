@@ -5,6 +5,7 @@ from pathlib import Path
 
 FF = Path(os.environ["LOCALAPPDATA"]) / "Microsoft/WinGet/Packages/Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe/ffmpeg-9.0.2-full_build/bin/ffmpeg.exe"
 ROOT = Path(__file__).resolve().parent.parent
+RAW = ROOT.parent / "raw"  # footage and screenshots
 OUT = ROOT / "build/seg"
 OUT.mkdir(parents=True, exist_ok=True)
 
@@ -57,7 +58,7 @@ def proof(name, clip, cuts, speed, title, sub, url=None):
     vf += ",".join([text(title, 470, 96), text(sub, 600, 46, "0x9A9DA4", REG)])
     if url:
         vf += "," + text(url, 1290, 46, BLUE, BOLD)
-    run(name, ["-i", str(ROOT / clip)], vf)
+    run(name, ["-i", str(RAW / clip)], vf)
 
 
 # 1. Hook
@@ -74,11 +75,11 @@ run("04_fails", card(2), "null")
 run("05_chainsaw", card(3), "null")
 run("06_process", card(4), "null")
 # 4. Process b-roll
-run("07_research", still(ROOT / "screencapture-pinterest-pin-1049409150727788117-2026-10-08-17_54_42.png", 2.5),
+run("07_research", still(RAW / "screencapture-pinterest-pin-1049409150727788117-2026-10-08-17_54_42.png", 2.5),
     "scale=1080:-1,crop=1080:1920:0:'min(t*120,ih-1920)'," + pill("02  Research"), 2.5)
-run("08_design", still(ROOT / "screencapture-figma-design-8LsV36NHxBl7VMXp9BJPBN-Fenn-Atelier-key-screens-concept-2026-10-08-19_59_17.png", 2.5),
+run("08_design", still(RAW / "screencapture-figma-design-8LsV36NHxBl7VMXp9BJPBN-Fenn-Atelier-key-screens-concept-2026-10-08-19_59_17.png", 2.5),
     f"crop=816:880:663:0,scale=1080:-2,pad=1080:1920:0:(oh-ih)/2:color={BG}," + pill("03  Design"), 2.5)
-run("09_build", still(ROOT / "screencapture-github-surturn-fenn-atelier-2026-10-08-19_59_39.png", 2.5),
+run("09_build", still(RAW / "screencapture-github-surturn-fenn-atelier-2026-10-08-19_59_39.png", 2.5),
     f"crop=1150:2895:400:0,scale=1080:-2,crop=1080:1920:0:'min(t*240,ih-1920)'," + pill("04  Build"), 2.5)
 # 5. Proof
 proof("10_fenn", "CutFragrance.mp4", [(0, 3), (14, 20.5)], 1.5,
@@ -94,7 +95,7 @@ run("13_end", card(5), "null")
 segs = sorted(OUT.glob("*.mp4"))
 lst = OUT / "list.txt"
 lst.write_text("".join(f"file '{p.as_posix()}'\n" for p in segs))
-final = ROOT / "WhyMe_Reel_v1.mp4"
+final = ROOT.parent / "final" / "WhyMe_Reel_v1.mp4"
 subprocess.run([str(FF), "-v", "error", "-y", "-f", "concat", "-safe", "0", "-i", str(lst),
                 "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo", "-shortest",
                 "-c:v", "copy", "-c:a", "aac", "-movflags", "+faststart", str(final)], check=True)

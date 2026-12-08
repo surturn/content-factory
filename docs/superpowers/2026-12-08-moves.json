@@ -1,0 +1,421 @@
+[
+ {
+  "op": "mkdir",
+  "dst": "content"
+ },
+ {
+  "op": "mkdir",
+  "dst": "content/Lucklotter"
+ },
+ {
+  "op": "mkdir",
+  "dst": "content/Lucklotter/Ep1"
+ },
+ {
+  "op": "move",
+  "src": "lucklotter/edit/Ep1",
+  "dst": "content/Lucklotter/Ep1/work"
+ },
+ {
+  "op": "mkdir",
+  "dst": "content/Lucklotter/Ep1/work/raw-copies"
+ },
+ {
+  "op": "move",
+  "src": "lucklotter/raw/Ep1/Lucklotter_Ep1_RoughCut_v2.mp4",
+  "dst": "content/Lucklotter/Ep1/work/raw-copies/Lucklotter_Ep1_RoughCut_v2.mp4"
+ },
+ {
+  "op": "move",
+  "src": "lucklotter/raw/Ep1/Lucklotter_Ep1_RoughCut_v3.mp4",
+  "dst": "content/Lucklotter/Ep1/work/raw-copies/Lucklotter_Ep1_RoughCut_v3.mp4"
+ },
+ {
+  "op": "move",
+  "src": "lucklotter/raw/Ep1/Lucklotter_Ep1_RoughCut_v4.mp4",
+  "dst": "content/Lucklotter/Ep1/work/raw-copies/Lucklotter_Ep1_RoughCut_v4.mp4"
+ },
+ {
+  "op": "move",
+  "src": "lucklotter/raw/Ep1/Lucklotter_Ep1_RoughCut_v5.mp4",
+  "dst": "content/Lucklotter/Ep1/work/raw-copies/Lucklotter_Ep1_RoughCut_v5.mp4"
+ },
+ {
+  "op": "move",
+  "src": "lucklotter/raw/Ep1/Lucklotter_Ep1_RoughCut_v6.mp4",
+  "dst": "content/Lucklotter/Ep1/work/raw-copies/Lucklotter_Ep1_RoughCut_v6.mp4"
+ },
+ {
+  "op": "move",
+  "src": "lucklotter/raw/Ep1/Lucklotter_Ep1_RoughCut_v6_nocaptions.mp4",
+  "dst": "content/Lucklotter/Ep1/work/raw-copies/Lucklotter_Ep1_RoughCut_v6_nocaptions.mp4"
+ },
+ {
+  "op": "move",
+  "src": "lucklotter/raw/Ep1/Lucklotter_Ep1_RoughCut_v7.mp4",
+  "dst": "content/Lucklotter/Ep1/work/raw-copies/Lucklotter_Ep1_RoughCut_v7.mp4"
+ },
+ {
+  "op": "move",
+  "src": "lucklotter/raw/Ep1/Lucklotter_Ep1_RoughCut_v7_nocaptions.mp4",
+  "dst": "content/Lucklotter/Ep1/work/raw-copies/Lucklotter_Ep1_RoughCut_v7_nocaptions.mp4"
+ },
+ {
+  "op": "mkdir",
+  "dst": "content/Lucklotter/Ep1/raw"
+ },
+ {
+  "op": "move",
+  "src": "lucklotter/raw/Ep1/Appointment_book_pages_turning_a95410d1.mp4",
+  "dst": "content/Lucklotter/Ep1/raw/Appointment_book_pages_turning_a95410d1.mp4"
+ },
+ {
+  "op": "move",
+  "src": "lucklotter/raw/Ep1/Barber_and_client_sharing_laugh_726fcd2a.mp4",
+  "dst": "content/Lucklotter/Ep1/raw/Barber_and_client_sharing_laugh_726fcd2a.mp4"
+ },
+ {
+  "op": "move",
+  "src": "lucklotter/raw/Ep1/Barber_cutting_client_hair_504bea12.mp4",
+  "dst": "content/Lucklotter/Ep1/raw/Barber_cutting_client_hair_504bea12.mp4"
+ },
+ {
+  "op": "move",
+  "src": "lucklotter/raw/Ep1/Hairdresser_trims_client's_hair_c9560a50.mp4",
+  "dst": "content/Lucklotter/Ep1/raw/Hairdresser_trims_client's_hair_c9560a50.mp4"
+ },
+ {
+  "op": "move",
+  "src": "lucklotter/raw/Ep1/Lucklotter_Ep1_Edit_Plan.md",
+  "dst": "content/Lucklotter/Ep1/raw/Lucklotter_Ep1_Edit_Plan.md"
+ },
+ {
+  "op": "move",
+  "src": "lucklotter/raw/Ep1/Man_draping_cape_on_man_b5bc1444.mp4",
+  "dst": "content/Lucklotter/Ep1/raw/Man_draping_cape_on_man_b5bc1444.mp4"
+ },
+ {
+  "op": "move",
+  "src": "lucklotter/raw/Ep1/Man_walking_and_smiling_outside_469f04c8.mp4",
+  "dst": "content/Lucklotter/Ep1/raw/Man_walking_and_smiling_outside_469f04c8.mp4"
+ },
+ {
+  "op": "move",
+  "src": "lucklotter/raw/Ep1/Sunlight_shifting_across_empty_room_7dfbb8d2.mp4",
+  "dst": "content/Lucklotter/Ep1/raw/Sunlight_shifting_across_empty_room_7dfbb8d2.mp4"
+ },
+ {
+  "op": "mkdir",
+  "dst": "content/Making AI Personal"
+ },
+ {
+  "op": "mkdir",
+  "dst": "content/Making AI Personal/Ep1"
+ },
+ {
+  "op": "mkdir",
+  "dst": "content/Making AI Personal/Ep1/work"
+ },
+ {
+  "op": "move",
+  "src": "Making ai personal/raw/Ep1/run_mashup.py",
+  "dst": "content/Making AI Personal/Ep1/work/run_mashup.py"
+ },
+ {
+  "op": "mkdir",
+  "dst": "content/Making AI Personal/Ep1/raw"
+ },
+ {
+  "op": "move",
+  "src": "Making ai personal/raw/Ep1/1_intro.mp4",
+  "dst": "content/Making AI Personal/Ep1/raw/1_intro.mp4"
+ },
+ {
+  "op": "move",
+  "src": "Making ai personal/raw/Ep1/2_screenrecording.mp4",
+  "dst": "content/Making AI Personal/Ep1/raw/2_screenrecording.mp4"
+ },
+ {
+  "op": "move",
+  "src": "Making ai personal/raw/Ep1/3_broll.mp4",
+  "dst": "content/Making AI Personal/Ep1/raw/3_broll.mp4"
+ },
+ {
+  "op": "move",
+  "src": "Making ai personal/raw/Ep1/4_outro.mp4",
+  "dst": "content/Making AI Personal/Ep1/raw/4_outro.mp4"
+ },
+ {
+  "op": "move",
+  "src": "Making ai personal/raw/Ep1/voiceover_screenrecording.mp4",
+  "dst": "content/Making AI Personal/Ep1/raw/voiceover_screenrecording.mp4"
+ },
+ {
+  "op": "mkdir",
+  "dst": "content/Making AI Personal/Ep3"
+ },
+ {
+  "op": "mkdir",
+  "dst": "content/Making AI Personal/Ep3/raw"
+ },
+ {
+  "op": "move",
+  "src": "Making ai personal/raw/Ep3/Part 1",
+  "dst": "content/Making AI Personal/Ep3/raw/Part 1"
+ },
+ {
+  "op": "move",
+  "src": "Making ai personal/raw/Ep3/part 2",
+  "dst": "content/Making AI Personal/Ep3/raw/part 2"
+ },
+ {
+  "op": "move",
+  "src": "Making ai personal/raw/Ep3/part 3",
+  "dst": "content/Making AI Personal/Ep3/raw/part 3"
+ },
+ {
+  "op": "move",
+  "src": "Making ai personal/raw/Ep3",
+  "dst": "content/Making AI Personal/Ep3/work"
+ },
+ {
+  "op": "mkdir",
+  "dst": "content/Why ME"
+ },
+ {
+  "op": "mkdir",
+  "dst": "content/Why ME/Reel1"
+ },
+ {
+  "op": "mkdir",
+  "dst": "content/Why ME/Reel1/final"
+ },
+ {
+  "op": "move",
+  "src": "Why ME/WhyMe_Reel_v1.mp4",
+  "dst": "content/Why ME/Reel1/final/WhyMe_Reel_v1.mp4"
+ },
+ {
+  "op": "mkdir",
+  "dst": "content/Why ME/Reel1/raw"
+ },
+ {
+  "op": "move",
+  "src": "Why ME/CutFragrance.mp4",
+  "dst": "content/Why ME/Reel1/raw/CutFragrance.mp4"
+ },
+ {
+  "op": "move",
+  "src": "Why ME/CutHalcyne.mp4",
+  "dst": "content/Why ME/Reel1/raw/CutHalcyne.mp4"
+ },
+ {
+  "op": "move",
+  "src": "Why ME/CutmyPortfolio.mp4",
+  "dst": "content/Why ME/Reel1/raw/CutmyPortfolio.mp4"
+ },
+ {
+  "op": "move",
+  "src": "Why ME/New tab - Google Chrome 2026-10-08 20-04-25.mp4",
+  "dst": "content/Why ME/Reel1/raw/New tab - Google Chrome 2026-10-08 20-04-25.mp4"
+ },
+ {
+  "op": "move",
+  "src": "Why ME/screencapture-figma-design-8LsV36NHxBl7VMXp9BJPBN-Fenn-Atelier-key-screens-concept-2026-10-08-19_59_17.png",
+  "dst": "content/Why ME/Reel1/raw/screencapture-figma-design-8LsV36NHxBl7VMXp9BJPBN-Fenn-Atelier-key-screens-concept-2026-10-08-19_59_17.png"
+ },
+ {
+  "op": "move",
+  "src": "Why ME/screencapture-figma-design-O85QH8ZGln8cGutppTBa2J-Halcyne-Ember-Hour-concept-2026-10-08-19_57_56.png",
+  "dst": "content/Why ME/Reel1/raw/screencapture-figma-design-O85QH8ZGln8cGutppTBa2J-Halcyne-Ember-Hour-concept-2026-10-08-19_57_56.png"
+ },
+ {
+  "op": "move",
+  "src": "Why ME/screencapture-github-surturn-fenn-atelier-2026-10-08-19_59_39.png",
+  "dst": "content/Why ME/Reel1/raw/screencapture-github-surturn-fenn-atelier-2026-10-08-19_59_39.png"
+ },
+ {
+  "op": "move",
+  "src": "Why ME/screencapture-github-surturn-halcyne-2026-10-08-20_00_24.png",
+  "dst": "content/Why ME/Reel1/raw/screencapture-github-surturn-halcyne-2026-10-08-20_00_24.png"
+ },
+ {
+  "op": "move",
+  "src": "Why ME/screencapture-pinterest-pin-1049409150727788117-2026-10-08-17_54_42.png",
+  "dst": "content/Why ME/Reel1/raw/screencapture-pinterest-pin-1049409150727788117-2026-10-08-17_54_42.png"
+ },
+ {
+  "op": "move",
+  "src": "Why ME/Screenshot 2026-10-08 195900.png",
+  "dst": "content/Why ME/Reel1/raw/Screenshot 2026-10-08 195900.png"
+ },
+ {
+  "op": "mkdir",
+  "dst": "content/Why ME/Reel1/work"
+ },
+ {
+  "op": "move",
+  "src": "Why ME/build",
+  "dst": "content/Why ME/Reel1/work/build"
+ },
+ {
+  "op": "move",
+  "src": "Why ME/ai-salon",
+  "dst": "content/Why ME/Reel1/work/ai-salon"
+ },
+ {
+  "op": "mkdir",
+  "dst": "content/Assetflow"
+ },
+ {
+  "op": "mkdir",
+  "dst": "content/Assetflow/Ep1"
+ },
+ {
+  "op": "mkdir",
+  "dst": "content/Assetflow/Ep1/raw"
+ },
+ {
+  "op": "move",
+  "src": "Assetflow/assetflow1.wav",
+  "dst": "content/Assetflow/Ep1/raw/assetflow1.wav"
+ },
+ {
+  "op": "mkdir",
+  "dst": "content/Lucklotter/Ep1/final"
+ },
+ {
+  "op": "mkdir",
+  "dst": "content/Making AI Personal/Ep1/final"
+ },
+ {
+  "op": "mkdir",
+  "dst": "content/Making AI Personal/Ep3/final"
+ },
+ {
+  "op": "mkdir",
+  "dst": "content/Assetflow/Ep1/final"
+ },
+ {
+  "op": "mkdir",
+  "dst": "content/Assetflow/Ep1/work"
+ },
+ {
+  "op": "link",
+  "src": "content/Lucklotter/Ep1/work/Lucklotter_Ep1_RoughCut_v7.mp4",
+  "dst": "content/Lucklotter/Ep1/final/Lucklotter_Ep1_RoughCut_v7.mp4"
+ },
+ {
+  "op": "link",
+  "src": "content/Lucklotter/Ep1/work/Lucklotter_Ep1_RoughCut_v7_nocaptions.mp4",
+  "dst": "content/Lucklotter/Ep1/final/Lucklotter_Ep1_RoughCut_v7_nocaptions.mp4"
+ },
+ {
+  "op": "rmdir",
+  "dst": "lucklotter/edit"
+ },
+ {
+  "op": "rmdir",
+  "dst": "lucklotter/output"
+ },
+ {
+  "op": "rmdir",
+  "dst": "lucklotter/plans"
+ },
+ {
+  "op": "rmdir",
+  "dst": "lucklotter/projects"
+ },
+ {
+  "op": "rmdir",
+  "dst": "lucklotter/raw/Ep1"
+ },
+ {
+  "op": "rmdir",
+  "dst": "lucklotter/raw"
+ },
+ {
+  "op": "rmdir",
+  "dst": "lucklotter/transcripts"
+ },
+ {
+  "op": "rmdir",
+  "dst": "lucklotter"
+ },
+ {
+  "op": "rmdir",
+  "dst": "Making ai personal/output"
+ },
+ {
+  "op": "rmdir",
+  "dst": "Making ai personal/plans"
+ },
+ {
+  "op": "rmdir",
+  "dst": "Making ai personal/projects"
+ },
+ {
+  "op": "rmdir",
+  "dst": "Making ai personal/raw/Ep1"
+ },
+ {
+  "op": "rmdir",
+  "dst": "Making ai personal/raw"
+ },
+ {
+  "op": "rmdir",
+  "dst": "Making ai personal/transcripts"
+ },
+ {
+  "op": "rmdir",
+  "dst": "Making ai personal"
+ },
+ {
+  "op": "rmdir",
+  "dst": "Why ME/output"
+ },
+ {
+  "op": "rmdir",
+  "dst": "Why ME/plans"
+ },
+ {
+  "op": "rmdir",
+  "dst": "Why ME/projects"
+ },
+ {
+  "op": "rmdir",
+  "dst": "Why ME/raw"
+ },
+ {
+  "op": "rmdir",
+  "dst": "Why ME/transcripts"
+ },
+ {
+  "op": "rmdir",
+  "dst": "Why ME"
+ },
+ {
+  "op": "rmdir",
+  "dst": "Assetflow/output"
+ },
+ {
+  "op": "rmdir",
+  "dst": "Assetflow/plans"
+ },
+ {
+  "op": "rmdir",
+  "dst": "Assetflow/projects"
+ },
+ {
+  "op": "rmdir",
+  "dst": "Assetflow/raw"
+ },
+ {
+  "op": "rmdir",
+  "dst": "Assetflow/transcripts"
+ },
+ {
+  "op": "rmdir",
+  "dst": "Assetflow"
+ }
+]
