@@ -15,10 +15,10 @@ def face_luma(frame_bgr: np.ndarray, box: tuple[int, int, int, int]) -> float:
     return float((area.reshape(-1, 3) @ np.array([0.114, 0.587, 0.299])).mean())
 
 
-def publish(candidate: Path, out: Path, dark: list) -> Path:
-    """Move a finished render into place. A rejected one goes beside `out`, which
-    is left as it was. Returns where the render ended up."""
-    target = out.with_name(f"{out.stem}.rejected.mp4") if dark else out
+def publish(candidate: Path, out: Path, dark: list, rejected: Path) -> Path:
+    """Move a finished render into place. A rejected one goes to `rejected` and
+    `out` is left as it was. Returns where the render ended up."""
+    target = rejected if dark else out
     target.parent.mkdir(parents=True, exist_ok=True)
     candidate.replace(target)
     return target

@@ -1,16 +1,16 @@
 """Turn one raw talking-head video + its transcript into a finished 9:16 short.
 
-    python build_short.py "Why ME" clip.mp4 [--music bed.mp3] [--beats auto|file.json]
+    python build_short.py "Why ME/Reel1" clip.mp4 [--music bed.mp3] [--beats auto|file.json]
                           [--insert lemo.mp4@12.5 ...] [--engine ffmpeg|openfilm|remotion|none] [--look studio]
-    python build_short.py "Why ME" --all        every raw video with a transcript and no output yet
+    python build_short.py "Why ME/Reel1" --all  every raw video with a transcript and no final video yet
     python build_short.py --link-template       refresh template-short/assets/broll
 
-The first argument is a content project (a folder in the root: Why ME,
-Assetflow, ...). The video is looked up in <project>/raw/ unless a path is given.
+The first argument is an episode, content/<Project>/<Episode>/ (layout: factory.py).
+The video is looked up in its raw/ unless a path is given.
 
 What it does, in order:
- 1. Reads <project>/transcripts/<stem>.json (run batch_transcribe.py first) and
-    the reviewed edit plan <project>/plans/<stem>.json (plan_edit.py, rules.md rule 1):
+ 1. Reads work/transcripts/<stem>.json (run batch_transcribe.py first) and
+    the reviewed edit plan work/plans/<stem>.json (plan_edit.py, rules.md rule 1):
     dropped retakes / tangents, the cold-open hook, emphasis words.
  2. Cuts silences > silence_gap and filler words, padding every cut by `pad`
     around word timestamps (never into a dropped word); plays the hook first;
@@ -18,10 +18,10 @@ What it does, in order:
     The voice is polished once into assets/voice.wav (rules.md rule 2).
  3. Places artifact loops from broll-library/ every 6-10 s (2-4 s long),
     snapped to a cut (cut hook) or, with --beats, to the nearest beat (beat hook).
- 4. Writes <project>/projects/<stem>/ as an OpenFilm project cloned from template-short/:
+ 4. Writes work/projects/<stem>/ as an OpenFilm project cloned from template-short/:
     film.html (tracks), captions.vtt (film-time, safe zone), captions.ass,
     edit.json (the whole decision list), assets/ (hardlinks, never re-encoded).
- 5. Renders <project>/output/<stem>.mp4 with NVENC:
+ 5. Renders final/<stem>.mp4 with NVENC:
       ffmpeg   (default) one ffmpeg pass: cuts, overlays, burned captions,
                music sidechain-ducked under the voice, two-pass loudnorm -14 LUFS.
       openfilm `openfilm render --loudness=-14` of the project, then a final
@@ -44,7 +44,7 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from factory import ROOT, ensure_layout, raw_videos, resolve_project
+from factory import ROOT, ensure_layout, episode_name, raw_videos, resolve_episode
 
 LIB, TEMPLATE = ROOT / "broll-library", ROOT / "template-short"
 CFG = json.loads((TEMPLATE / "template.json").read_text(encoding="utf-8"))
@@ -782,7 +782,7 @@ def build_one(content: Path, dirs: dict[str, Path], raw: Path, args) -> None:
     tr = dirs["transcripts"] / f"{raw.stem}.json"
     if not tr.exists():
         sys.exit(f"no transcript {tr.relative_to(ROOT)}: run "
-                 f'python batch_transcribe.py "{content.name}" first')
+                 f'python batch_transcribe.py "{episode_name(content)}" first')
     words = json.loads(tr.read_text(encoding="utf-8"))
     info = probe(raw)
     fx_engine = args.engine == "remotion"
@@ -824,7 +824,7 @@ def build_one(content: Path, dirs: dict[str, Path], raw: Path, args) -> None:
         missing = missing_assets(events, content)
         if look["backdrop"] == "image" and not (content / look["image"]).is_file():
             missing.insert(0, look["image"])
-        wanted = ", ".join(f"{content.name}/{m}" for m in missing)
+        wanted = ", ".join(f"{episode_name(content)}/{m}" for m in missing)
         if plan.get("reviewed"):
             state = read_status(content, name)
             if state == "transcribed":
@@ -870,7 +870,7 @@ def build_one(content: Path, dirs: dict[str, Path], raw: Path, args) -> None:
         "source_seconds": round(info["duration"], 3),
         "film_seconds": total,
         "removed_seconds": round(info["duration"] - total, 3),
-        "plan": (f"plans/{raw.stem}.json (reviewed: {plan.get('reviewed')})" if plan else None),
+        "plan": (f"work/plans/{raw.stem}.json (reviewed: {plan.get('reviewed')})" if plan else None),
         "hook": plan.get("hook") if plan else None,
         "segments": [s.__dict__ for s in segs],
         "overlays": [o.__dict__ for o in overlays],
@@ -884,7 +884,7 @@ def build_one(content: Path, dirs: dict[str, Path], raw: Path, args) -> None:
     print(f"project  {proj.relative_to(ROOT)}  {len(segs)} segments, "
           f"{info['duration']:.1f}s -> {total:.1f}s, {len(overlays)} overlays, {len(cues)} cues")
 
-    out = dirs["output"] / f"{name}.mp4"
+    out = dirs["final"] / f"{name}.mp4"
     if args.engine == "ffmpeg":
         render_ffmpeg(proj, raw, segs, overlays, music, out)
     elif args.engine == "openfilm":
@@ -896,7 +896,7 @@ def build_one(content: Path, dirs: dict[str, Path], raw: Path, args) -> None:
         cutout = render_remotion(content, proj, raw, segs, cues, events, look, music, candidate)
         floor = CFG["fx"]["face_luma_floor"]
         dark = dark_faces(candidate, floor, total)
-        rejected = publish(candidate, out, dark)
+        rejected = publish(candidate, out, dark, dirs["work"] / f"{name}.rejected.mp4")
         if dark:
             sys.exit(f"face too dark (floor {floor}) at " + ", ".join(f"{t}s ({v})" for t, v in dark)
                      + f"\nkept as {rejected.relative_to(ROOT)}: use a brighter look or more light")
@@ -913,10 +913,10 @@ def build_one(content: Path, dirs: dict[str, Path], raw: Path, args) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description="raw talking head -> finished 9:16 short")
-    ap.add_argument("project", nargs="?", help='content project folder, e.g. "Why ME"')
-    ap.add_argument("raw", nargs="?", help="video file name in <project>/raw/, or a path")
+    ap.add_argument("project", nargs="?", help='"Project/Episode", e.g. "Why ME/Reel1"')
+    ap.add_argument("raw", nargs="?", help="video file name in the episode's raw/, or a path")
     ap.add_argument("--all", action="store_true",
-                    help="every raw video with a transcript and no output yet")
+                    help="every raw video with a transcript and no final video yet")
     ap.add_argument("--name", help="project / output name (default: raw file stem)")
     ap.add_argument("--no-plan", action="store_true",
                     help="skip the content-aware plan: silence and filler cuts only")
@@ -936,8 +936,8 @@ def main() -> int:
         link_template()
         return 0
     if not args.project:
-        ap.error('give a content project, e.g. "Why ME"')
-    content = resolve_project(args.project)
+        ap.error('give an episode, e.g. "Why ME/Reel1"')
+    content = resolve_episode(args.project)
     dirs = ensure_layout(content)
 
     if args.all:
@@ -945,16 +945,16 @@ def main() -> int:
             ap.error("--name and --insert apply to one video, not --all")
         todo = [v for v in raw_videos(content)
                 if (dirs["transcripts"] / f"{v.stem}.json").exists()
-                and not (dirs["output"] / f"{v.stem}.mp4").exists()]
+                and not (dirs["final"] / f"{v.stem}.mp4").exists()]
         if not todo:
-            print(f"Nothing to build in {content.name}: no transcribed video without an output.")
+            print(f"Nothing to build in {episode_name(content)}: no transcribed video without a final video.")
         if failed := build_each(todo, lambda raw: build_one(content, dirs, raw, args)):
             print(f"\n{len(failed)} of {len(todo)} failed: {', '.join(failed)}")
             return 1
         return 0
 
     if not args.raw:
-        ap.error("give a video in <project>/raw/ or use --all")
+        ap.error("give a video in the episode's raw/ or use --all")
     raw = Path(args.raw)
     if not raw.is_file():
         raw = dirs["raw"] / args.raw

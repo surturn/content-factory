@@ -1,6 +1,6 @@
 """Where a video is in the factory. One status type, one function that moves it.
 
-Stored in <project>/status/<stem>.json; other keys in that file are kept.
+Stored in <episode>/work/status/<stem>.json; other keys in that file are kept.
 """
 from __future__ import annotations
 
@@ -24,7 +24,7 @@ class StatusError(Exception):
 
 
 def status_file(project: Path, stem: str) -> Path:
-    return project / "status" / f"{stem}.json"
+    return project / "work" / "status" / f"{stem}.json"
 
 
 def read_record(project: Path, stem: str) -> dict:
@@ -37,9 +37,9 @@ def read_status(project: Path, stem: str) -> str:
     state = read_record(project, stem).get("state")
     if state:
         return state
-    if (project / "output" / f"{stem}.mp4").exists():
+    if (project / "final" / f"{stem}.mp4").exists():
         return "built"
-    plan = project / "plans" / f"{stem}.json"
+    plan = project / "work" / "plans" / f"{stem}.json"
     if plan.exists():
         return "reviewed" if json.loads(plan.read_text(encoding="utf-8")).get("reviewed") else "planned"
     return "transcribed"

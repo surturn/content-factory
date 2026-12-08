@@ -10,15 +10,15 @@ from fx.status import StatusError, move, read_status
 
 @pytest.fixture
 def project(tmp_path):
-    for d in ("transcripts", "plans", "output"):
-        (tmp_path / d).mkdir()
-    (tmp_path / "transcripts" / "t.json").write_text("[]")
+    for d in ("work/transcripts", "work/plans", "final"):
+        (tmp_path / d).mkdir(parents=True)
+    (tmp_path / "work" / "transcripts" / "t.json").write_text("[]")
     return tmp_path
 
 
 def put(project, state):
-    (project / "status").mkdir(exist_ok=True)
-    (project / "status" / "t.json").write_text(json.dumps({"state": state, "note": "keep me"}))
+    (project / "work" / "status").mkdir(exist_ok=True)
+    (project / "work" / "status" / "t.json").write_text(json.dumps({"state": state, "note": "keep me"}))
 
 
 @pytest.mark.parametrize("start,to,kw", [
@@ -60,14 +60,14 @@ def test_skip_allows_missing_asset(project):
 def test_move_keeps_other_fields(project):
     put(project, "planned")
     move(project, "t", "reviewed")
-    assert json.loads((project / "status" / "t.json").read_text())["note"] == "keep me"
+    assert json.loads((project / "work" / "status" / "t.json").read_text())["note"] == "keep me"
 
 
 def test_state_inferred_without_file(project):
     assert read_status(project, "t") == "transcribed"
-    (project / "plans" / "t.json").write_text('{"reviewed": false}')
+    (project / "work" / "plans" / "t.json").write_text('{"reviewed": false}')
     assert read_status(project, "t") == "planned"
-    (project / "plans" / "t.json").write_text('{"reviewed": true}')
+    (project / "work" / "plans" / "t.json").write_text('{"reviewed": true}')
     assert read_status(project, "t") == "reviewed"
-    (project / "output" / "t.mp4").write_bytes(b"x")
+    (project / "final" / "t.mp4").write_bytes(b"x")
     assert read_status(project, "t") == "built"

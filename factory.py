@@ -1,15 +1,15 @@
-"""Shared layout for the short-form factory.
+"""Shared layout for the short-form factory. The only place that knows the folders.
 
-The root holds the shared tools (scripts, broll-library/, template-short/).
-Every other folder in the root is a content project (Why ME, Assetflow, ...)
-with its own working folders, created the first time a script uses them:
+The root holds the shared code and assets. All content lives under content/:
 
-    <content project>/
-        raw/          incoming 1080x1920 talking-head footage
-        transcripts/  <raw stem>.json word timestamps
-        plans/        <raw stem>.json content-aware edit plan (plan_edit.py, reviewed by Claude)
-        projects/     one OpenFilm project per video
-        output/       final NVENC renders
+    content/<Project>/<Episode>/
+        raw/          everything Sydney gives: footage, screenshots, music
+        final/        finished videos
+        work/         everything else, including:
+            transcripts/  <raw stem>.json word timestamps
+            plans/        <raw stem>.json content-aware edit plan (plan_edit.py, reviewed by Claude)
+            status/       <video>.json where the video is in the factory
+            projects/     one OpenFilm project per video
 """
 from __future__ import annotations
 
@@ -17,45 +17,64 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent
-SHARED = {"broll-library", "template-short", "tools", "__pycache__",
-          "fx", "tests", "vendor", "remotion", "docs"}
+CONTENT = ROOT / "content"
+FINISHED = ROOT / "finished"
 VIDEO_EXTS = {".mp4", ".mov", ".mkv"}
-WORK_DIRS = ("raw", "transcripts", "plans", "projects", "output")
+WORK_DIRS = ("transcripts", "plans", "status", "projects")
 
 
-def content_projects() -> list[Path]:
-    return sorted(
-        d for d in ROOT.iterdir()
-        if d.is_dir() and not d.name.startswith((".", "_")) and d.name not in SHARED
-    )
+def _hidden(name: str) -> bool:
+    return name.startswith((".", "_"))
 
 
-def resolve_project(arg: str) -> Path:
-    """A content folder by name (case-insensitive) or path."""
-    p = Path(arg)
-    if not p.is_absolute():
-        p = ROOT / arg
-    if not p.is_dir():
-        match = [d for d in content_projects() if d.name.lower() == arg.lower()]
-        if not match:
-            names = ", ".join(f'"{d.name}"' for d in content_projects())
-            sys.exit(f'no content project "{arg}". Known: {names}')
-        p = match[0]
-    p = p.resolve()
-    if p == ROOT or p.name in SHARED:
-        sys.exit(f'"{arg}" is a shared factory folder, not a content project')
-    return p
+def episodes(content: Path = CONTENT) -> list[Path]:
+    """Every content/<Project>/<Episode> folder."""
+    if not content.is_dir():
+        return []
+    return [e for p in sorted(content.iterdir()) if p.is_dir() and not _hidden(p.name)
+            for e in sorted(p.iterdir()) if e.is_dir() and not _hidden(e.name)]
 
 
-def ensure_layout(project: Path) -> dict[str, Path]:
-    dirs = {name: project / name for name in WORK_DIRS}
+def episode_name(episode: Path) -> str:
+    return f"{episode.parent.name}/{episode.name}"
+
+
+def _typed(arg: str) -> str:
+    return arg.replace("\\", "/").strip("/").lower()
+
+
+def resolve_episodes(arg: str, content: Path = CONTENT) -> list[Path]:
+    """A project name (all its episodes), Project/Episode, or a path to an episode folder."""
+    known = episodes(content)
+    wanted = _typed(arg)
+    hits = [e for e in known if wanted in (e.parent.name.lower(), episode_name(e).lower())]
+    if not hits and Path(arg).is_dir():
+        hits = [e for e in known if e.samefile(arg)]
+    if not hits:
+        names = ", ".join(f'"{episode_name(e)}"' for e in known) or "none yet"
+        sys.exit(f'no episode "{arg}". Known: {names}\nNew one: python new_episode.py <Project> <Episode>')
+    return [e.resolve() for e in hits]
+
+
+def resolve_episode(arg: str, content: Path = CONTENT) -> Path:
+    """Exactly one episode: a bare project name is refused, even with only one episode."""
+    hits = resolve_episodes(arg, content)
+    if _typed(arg) == hits[0].parent.name.lower():
+        names = ", ".join(f'"{episode_name(e)}"' for e in hits)
+        sys.exit(f'"{arg}" is a project. Name one episode: {names}')
+    return hits[0]
+
+
+def ensure_layout(episode: Path) -> dict[str, Path]:
+    dirs = {name: episode / name for name in ("raw", "final", "work")}
+    dirs |= {name: episode / "work" / name for name in WORK_DIRS}
     for d in dirs.values():
-        d.mkdir(exist_ok=True)
+        d.mkdir(parents=True, exist_ok=True)
     return dirs
 
 
-def raw_videos(project: Path) -> list[Path]:
-    raw = project / "raw"
+def raw_videos(episode: Path) -> list[Path]:
+    raw = episode / "raw"
     if not raw.is_dir():
         return []
     return sorted(p for p in raw.iterdir() if p.is_file() and p.suffix.lower() in VIDEO_EXTS)

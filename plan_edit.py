@@ -1,6 +1,6 @@
 """Draft the content-aware edit plan for one video (rules.md, rule 1).
 
-    python plan_edit.py "Why ME" take1.mp4           write a draft to <project>/plans/take1.json
+    python plan_edit.py "Why ME/Reel1" take1.mp4     write a draft to work/plans/take1.json
     python plan_edit.py "Why ME" take1.mp4 --show    print the review sheet of the current plan
     python plan_edit.py "Why ME" take1.mp4 --force   redraft, even over a reviewed plan
 
@@ -9,7 +9,7 @@ hook candidates and emphasis words. Claude then reads the transcript, fixes the
 plan by hand (keep / drop, hook, emphasis) and sets "reviewed": true.
 build_short.py refuses an unreviewed plan.
 
-Plan format (<project>/plans/<stem>.json):
+Plan format (content/<Project>/<Episode>/work/plans/<stem>.json):
 {
   "reviewed": false,
   "sentences": [{"id": 1, "first": 0, "last": 11, "start": 0.0, "end": 3.1,
@@ -36,7 +36,7 @@ import sys
 from difflib import SequenceMatcher
 from pathlib import Path
 
-from factory import ROOT, ensure_layout, resolve_project
+from factory import ROOT, ensure_layout, episode_name, resolve_episode
 from fx.status import move
 
 TEMPLATE = ROOT / "template-short"
@@ -214,24 +214,24 @@ def show(plan: dict, words: list[dict], index: bool = False) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description="draft or show a content-aware edit plan")
     ap.add_argument("project")
-    ap.add_argument("raw", help="video file name in <project>/raw/ (or its stem)")
+    ap.add_argument("raw", help="video file name in the episode's raw/ (or its stem)")
     ap.add_argument("--show", action="store_true")
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--index", action="store_true", help="show word indices for editing the plan")
     args = ap.parse_args()
 
-    content = resolve_project(args.project)
+    content = resolve_episode(args.project)
     dirs = ensure_layout(content)
     stem = Path(args.raw).stem
     tr = dirs["transcripts"] / f"{stem}.json"
     if not tr.exists():
-        sys.exit(f'no transcript {tr.relative_to(ROOT)}: run python batch_transcribe.py "{content.name}"')
+        sys.exit(f'no transcript {tr.relative_to(ROOT)}: run python batch_transcribe.py "{episode_name(content)}"')
     words = json.loads(tr.read_text(encoding="utf-8"))
     path = dirs["plans"] / f"{stem}.json"
 
     if args.show:
         if not path.exists():
-            sys.exit(f"no plan yet: python plan_edit.py \"{content.name}\" {args.raw}")
+            sys.exit(f"no plan yet: python plan_edit.py \"{episode_name(content)}\" {args.raw}")
         show(json.loads(path.read_text(encoding="utf-8")), words, args.index)
         return 0
 

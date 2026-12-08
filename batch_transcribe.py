@@ -1,16 +1,17 @@
 """Batch word-level transcription for the short-form factory.
 
-For each content project (Why ME, Assetflow, ...), scans <project>/raw/ for
+For each episode (content/<Project>/<Episode>/), scans raw/ for
 .mp4 / .mov / .mkv, skips any file that already has
-<project>/transcripts/<stem>.json, and transcribes the rest with
+work/transcripts/<stem>.json, and transcribes the rest with
 faster-whisper ("small", CUDA, float16, word_timestamps=True).
 
-Output per file: <project>/transcripts/<stem>.json
+Output per file: content/<Project>/<Episode>/work/transcripts/<stem>.json
     [{"word": "hello", "start": 0.42, "end": 0.71}, ...]
 
 Usage:
-    python batch_transcribe.py                   every content project that has a raw/ folder
-    python batch_transcribe.py "Why ME" ...      only these projects (creates their folders)
+    python batch_transcribe.py                      every episode that has a raw/ folder
+    python batch_transcribe.py "Why ME" ...         every episode of these projects
+    python batch_transcribe.py "Why ME/Reel1" ...   only these episodes
     python batch_transcribe.py --dry-run         list what would be transcribed, load nothing
     python batch_transcribe.py --force           redo files that already have a transcript
 """
@@ -23,7 +24,7 @@ import sys
 import time
 from pathlib import Path
 
-from factory import ROOT, content_projects, ensure_layout, raw_videos, resolve_project
+from factory import ROOT, ensure_layout, episode_name, episodes, raw_videos, resolve_episodes
 
 MODEL_NAME = "small"
 DEVICE = "cuda"
@@ -49,8 +50,8 @@ def add_cuda_dll_dirs() -> None:
 
 
 def transcript_path(video: Path) -> Path:
-    # <project>/raw/<file> -> <project>/transcripts/<stem>.json
-    return video.parent.parent / "transcripts" / f"{video.stem}.json"
+    # <episode>/raw/<file> -> <episode>/work/transcripts/<stem>.json
+    return video.parent.parent / "work" / "transcripts" / f"{video.stem}.json"
 
 
 def pending_files(projects: list[Path], force: bool) -> list[Path]:
@@ -93,21 +94,21 @@ def write_json(path: Path, data: list[dict]) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("projects", nargs="*", help="content project folders (default: all with a raw/)")
+    ap.add_argument("projects", nargs="*", help='"Project" or "Project/Episode" (default: every episode with a raw/)')
     ap.add_argument("--dry-run", action="store_true", help="list pending files only")
     ap.add_argument("--force", action="store_true", help="re-transcribe existing ones")
     args = ap.parse_args()
 
     if args.projects:
-        projects = [resolve_project(a) for a in args.projects]
+        projects = [e for a in args.projects for e in resolve_episodes(a)]
         for p in projects:
             ensure_layout(p)
     else:
-        projects = [p for p in content_projects() if (p / "raw").is_dir()]
+        projects = [e for e in episodes() if (e / "raw").is_dir()]
 
     todo = pending_files(projects, args.force)
     if not todo:
-        names = ", ".join(p.name for p in projects) or "no project has a raw/ folder yet"
+        names = ", ".join(episode_name(p) for p in projects) or "no episode has a raw/ folder yet"
         print(f"Nothing to do ({names}): no videos in raw/ without a transcript.")
         return 0
 
@@ -133,7 +134,7 @@ def main() -> int:
             print(f"    FAILED: {exc}")
             continue
         out = transcript_path(p)
-        out.parent.mkdir(exist_ok=True)
+        out.parent.mkdir(parents=True, exist_ok=True)
         write_json(out, words)
         print(f"    -> {out.relative_to(ROOT)} in {time.perf_counter() - t0:.1f}s")
     return 1 if failures else 0

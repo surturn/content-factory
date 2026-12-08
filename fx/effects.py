@@ -75,7 +75,7 @@ def resolve_effects(plan: dict, words: list[dict], segs: list) -> list[FxEvent]:
             raise EffectError(f"{name}: needs text")
         assets = tuple(fx.get("assets") or ([fx["asset"]] if fx.get("asset") else []))
         if name in NEEDS_PICTURES and not assets:
-            raise EffectError(f'{name}: needs "assets", picture files inside the content project')
+            raise EffectError(f'{name}: needs "assets", picture files inside the episode folder')
         if bad := [a for a in assets if Path(a).suffix.lower() not in PICTURES]:
             raise EffectError(f"{name}: not a picture: {', '.join(bad)}")
 
