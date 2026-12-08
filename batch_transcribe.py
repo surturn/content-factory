@@ -9,7 +9,7 @@ Output per file: content/<Project>/<Episode>/work/transcripts/<stem>.json
     [{"word": "hello", "start": 0.42, "end": 0.71}, ...]
 
 Usage:
-    python batch_transcribe.py                      every episode that has a raw/ folder
+    python batch_transcribe.py                      every episode with a raw/, except hand-made ones
     python batch_transcribe.py "Why ME" ...         every episode of these projects
     python batch_transcribe.py "Why ME/Reel1" ...   only these episodes
     python batch_transcribe.py --dry-run         list what would be transcribed, load nothing
@@ -24,7 +24,7 @@ import sys
 import time
 from pathlib import Path
 
-from factory import ROOT, ensure_layout, episode_name, episodes, raw_videos, resolve_episodes
+from factory import CONTENT, ROOT, ensure_layout, episode_name, episodes, raw_videos, resolve_episodes
 
 MODEL_NAME = "small"
 DEVICE = "cuda"
@@ -47,6 +47,15 @@ def add_cuda_dll_dirs() -> None:
             if bin_dir.is_dir():
                 os.add_dll_directory(str(bin_dir))
                 os.environ["PATH"] = str(bin_dir) + os.pathsep + os.environ.get("PATH", "")
+
+
+def chosen(args: list[str], content: Path = CONTENT) -> list[Path]:
+    """The episodes to work on. A bare run leaves out hand-made ones (marked with
+    work/.handmade): their raw/ holds b-roll, not takes. Naming one still runs it."""
+    if args:
+        return [e for a in args for e in resolve_episodes(a, content)]
+    return [e for e in episodes(content)
+            if (e / "raw").is_dir() and not (e / "work" / ".handmade").exists()]
 
 
 def transcript_path(video: Path) -> Path:
@@ -99,12 +108,10 @@ def main() -> int:
     ap.add_argument("--force", action="store_true", help="re-transcribe existing ones")
     args = ap.parse_args()
 
+    projects = chosen(args.projects)
     if args.projects:
-        projects = [e for a in args.projects for e in resolve_episodes(a)]
         for p in projects:
             ensure_layout(p)
-    else:
-        projects = [e for e in episodes() if (e / "raw").is_dir()]
 
     todo = pending_files(projects, args.force)
     if not todo:

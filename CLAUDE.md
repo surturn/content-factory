@@ -187,8 +187,9 @@ renders are not versioned.
 
 1. `python new_episode.py "Why ME" Reel2`, then drop footage into
    `content/Why ME/Reel2/raw/`.
-2. `python batch_transcribe.py` transcribes every episode; a project or
-   `"Project/Episode"` argument narrows it. It skips anything that already has a
+2. `python batch_transcribe.py` transcribes every episode except hand-made ones (a
+   `work/.handmade` file: Lucklotter Ep1, Making AI Personal Ep1, Why ME Reel1); a project
+   or `"Project/Episode"` argument narrows it and includes them. It skips anything that already has a
    transcript; `--dry-run` lists what it would do, `--force` redoes all.
 3. Edit plan (rules.md rule 1): `python plan_edit.py "Why ME/Reel2" take1.mp4` drafts
    `work/plans/take1.json`; Claude reviews it (`--show --index`), fixes it and
@@ -285,7 +286,7 @@ below. Keep it current.
 - `--name` splits the status across two files.
 - An effect without `first` raises `KeyError`.
 - `--engine openfilm` fails: the OpenFilm CLI changed (GitHub issue #1).
-- Layout leftovers: GitHub issues #2 to #5.
+- Layout leftovers: GitHub issues #3 to #5.
 
 **Older factory items**
 - rules.md upgrades 4 to 8 (contextual b-roll, sound design, caption craft, QC gate,
