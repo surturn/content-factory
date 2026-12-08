@@ -1,6 +1,6 @@
 # Shared timeline in OpenFilm
 
-Date: 2026-12-08. Status: waiting for Sydney's approval.
+Date: 2026-12-08. Status: approved by Sydney.
 
 ## Intent
 
@@ -56,8 +56,8 @@ fingerprint saved when the factory drafts it.
 | State | Meaning | Factory may rebuild |
 |---|---|---|
 | none | no timeline | yes |
-| draft | as the factory wrote it | yes |
-| edited | anything changed in the timeline or its captions | no, with any engine |
+| draft | as the factory wrote it, or only retimed captions | yes |
+| edited | clips changed, caption words changed, or caption style or position changed | no, with any engine |
 
 Moves: none to draft (build), draft to edited (any change), edited to draft (only
 `--redraft`, which first copies the old timeline and captions to `work/replaced/`).
@@ -69,6 +69,18 @@ Each move has a test.
 Before building, confirm in Studio that a linked shot and voice move and trim together,
 and that captions stored beside the voice file follow them. If either fails, work stops
 and the design comes back to Sydney.
+
+## Trial results (Studio, OpenFilm 0.5.4)
+
+- Linked shot and voice trim and move together, and captions follow.
+- Studio rebuilds captions from a transcript beside the voice file, and keeps our style
+  and safe-zone position when the caption file carries its word fingerprint.
+- Studio also rebuilds them the first time a draft is opened. So "edited" cannot mean
+  "any byte changed". It uses Studio's own rule: captions are still the factory's while
+  their words match the fingerprint. A change to caption timing alone is therefore not
+  detected, and Studio would replace it at the next cut anyway.
+- The rebuild drops the yellow emphasis words. Export adds them back from the edit plan,
+  so the video has them although the Studio preview does not.
 
 ## Version
 

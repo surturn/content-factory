@@ -35,3 +35,4 @@ _*/
 .env.*
 *.pem
 *.key
+.playwright-mcp/

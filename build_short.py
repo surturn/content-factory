@@ -19,7 +19,7 @@ What it does, in order:
  3. Places artifact loops from broll-library/ every 6-10 s (2-4 s long),
     snapped to a cut (cut hook) or, with --beats, to the nearest beat (beat hook).
  4. Writes work/projects/<stem>/ as an OpenFilm project cloned from template-short/:
-    film.html (tracks), captions.vtt (film-time, safe zone), captions.ass,
+    film.html (tracks), captions/captions.vtt (film-time, safe zone), captions.ass,
     edit.json (the whole decision list), assets/ (hardlinks, never re-encoded).
  5. Renders final/<stem>.mp4 with NVENC:
       ffmpeg   (default) one ffmpeg pass: cuts, overlays, burned captions,
@@ -45,6 +45,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from factory import ROOT, ensure_layout, episode_name, raw_videos, refresh_finished, resolve_episode
+from timeline import CAPTIONS, SPEECH_NOTE, speech_print
 
 LIB, TEMPLATE = ROOT / "broll-library", ROOT / "template-short"
 CFG = json.loads((TEMPLATE / "template.json").read_text(encoding="utf-8"))
@@ -462,16 +463,30 @@ def ts(t: float) -> str:
     return f"{int(h):02d}:{int(m):02d}:{s:06.3f}"
 
 
-def write_vtt(cues: list[Cue], path: Path) -> None:
+def transcript_cues(words: list[dict], duration: float) -> list[Cue]:
+    """The whole take's words as caption lines, in source time. Studio makes the film's
+    captions from this file (assets/voice.vtt) after every cut."""
+    return plan_captions(words, [Seg(0.0, duration, 0.0, list(range(len(words))))], set())
+
+
+def write_vtt(cues: list[Cue], path: Path, speech: bool = False) -> None:
     tpl = (TEMPLATE / "captions.vtt").read_text(encoding="utf-8")
     header = tpl.split("\n\nc1\n")[0].rstrip()  # WEBVTT + STYLE blocks of the master
     sz = CFG["captions"]["safe_zone"]
     settings = (f"line:{round(sz['bottom'] * 100)}%,end position:50%,center "
                 f"size:{round(sz['width'] * 100)}% align:center")
     parts = [header, ""]
+    if speech:
+        first, _, styles = header.partition("
+
+")
+        note = f"{SPEECH_NOTE} {speech_print([' '.join(w for _, w, _ in c.words) for c in cues])}"
+        parts = [first, "", note, "", styles, ""]
     for i, c in enumerate(cues, 1):
-        body = " ".join(f"<{ts(t)}>" + (f"<c.em>{w}</c>" if em else w) for t, w, em in c.words)
+        safe = [(t, w.replace("&", "&amp;").replace("<", "&lt;"), em) for t, w, em in c.words]
+        body = " ".join(f"<{ts(t)}>" + (f"<c.em>{w}</c>" if em else w) for t, w, em in safe)
         parts += [f"c{i}", f"{ts(c.start)} --> {ts(c.end)} {settings}", body, ""]
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("\n".join(parts), encoding="utf-8")
 
 
@@ -540,7 +555,7 @@ def write_film(proj: Path, footage: str, voice: str, segs: list[Seg], overlays: 
     head = tpl[: tpl.index("</head>") + len("</head>")] + "\n"
     hooks = CFG["hooks"]
     body = ["<body>", "<section>",
-            '  <track kind="captions" src="captions.vtt" srclang="en" label="Captions">',
+            f'  <track kind="captions" src="{CAPTIONS}" label="Captions">',
             "</section>"]
     if overlays:
         body.append("<section>")
@@ -555,14 +570,14 @@ def write_film(proj: Path, footage: str, voice: str, segs: list[Seg], overlays: 
         # as the anchor (px from the stage centre), so the face stays put.
         style = (f"--z: {s.zoom}; --p: {s.punch}; --fx-ax: {s.ax - W / 2:.0f}px; "
                  f"--fx-ay: {s.ay - H / 2:.0f}px")
-        body.append(f'  <video id="s{i}" src="{footage}#t={s.src_in},{s.src_out}" at="{s.at}" muted '
+        body.append(f'  <video id="s{i}" data-link="s{i}" src="{footage}#t={s.src_in},{s.src_out}" at="{s.at}" muted '
                     f'class="{hooks["on_cut"]}" style="{style}"></video>')
     body.append("</section>")
     # The voice plays from the polished recording (a treated recording is a
     # file), trimmed exactly like the footage clips above it.
     body.append("<section>")
     for i, s in enumerate(segs, 1):
-        body.append(f'  <audio id="v{i}" src="{voice}#t={s.src_in},{s.src_out}" at="{s.at}"></audio>')
+        body.append(f'  <audio id="v{i}" data-link="s{i}" src="{voice}#t={s.src_in},{s.src_out}" at="{s.at}"></audio>')
     body.append("</section>")
     if music and mclips:
         body.append("<section>")
@@ -881,7 +896,8 @@ def build_one(content: Path, dirs: dict[str, Path], raw: Path, args) -> None:
     overlays = [] if fx_engine else plan_broll(segs, beats) + plan_inserts(args.insert, proj)
     cues = plan_captions(words, segs, emphasis)
     mclips = music_clips(segs, cues, total) if music else []
-    write_vtt(cues, proj / "captions.vtt")
+    write_vtt(cues, proj / CAPTIONS, speech=True)
+    write_vtt(transcript_cues(words, info["duration"]), proj / "assets" / "voice.vtt")
     write_ass(cues, proj / "captions.ass")
     write_film(proj, footage, voice, segs, overlays, music_rel, mclips)
 
