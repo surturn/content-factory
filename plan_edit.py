@@ -1,8 +1,8 @@
 """Draft the content-aware edit plan for one video (rules.md, rule 1).
 
     python plan_edit.py "Why ME/Reel1" take1.mp4     write a draft to work/plans/take1.json
-    python plan_edit.py "Why ME" take1.mp4 --show    print the review sheet of the current plan
-    python plan_edit.py "Why ME" take1.mp4 --force   redraft, even over a reviewed plan
+    python plan_edit.py "Why ME/Reel1" take1.mp4 --show    print the review sheet of the current plan
+    python plan_edit.py "Why ME/Reel1" take1.mp4 --force   redraft, even over a reviewed plan
 
 The draft is heuristics only: sentences, likely retakes and false starts,
 hook candidates and emphasis words. Claude then reads the transcript, fixes the

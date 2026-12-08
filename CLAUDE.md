@@ -240,8 +240,10 @@ python batch_transcribe.py; Get-ChildItem content\*\* -Directory | ForEach-Objec
 ## Session state
 
 2026-12-08: content moved to `content/<Project>/<Episode>/{raw,final,work}` with a root
-`finished/` listing; git added. Design and plan in `docs/superpowers/`. Reverse the move
-with `python tools/move_content.py --undo`. Dated entries below use the old paths:
+`finished/` listing; git added. Design and plan in `docs/superpowers/`. To reverse it: run
+`python tools/move_content.py --undo` first (before any `git revert`, which would delete the
+move journal), then restore the old code with `git checkout 5145d53 -- .`. PR open from
+`agent/content-layout`, waiting for Sydney to merge. Dated entries below use the old paths:
 `lucklotter/edit/Ep1` is now `content/Lucklotter/Ep1/work`, `Making ai personal/raw/Ep3`
 is `content/Making AI Personal/Ep3/work` (its clips are in `Ep3/raw`), loose `Why ME/` files
 are in `content/Why ME/Reel1`, and `output/` is now `final/`.
@@ -282,6 +284,8 @@ below. Keep it current.
 - A resumed cut-out can pop slightly at the edge.
 - `--name` splits the status across two files.
 - An effect without `first` raises `KeyError`.
+- `--engine openfilm` fails: the OpenFilm CLI changed (GitHub issue #1).
+- Layout leftovers: GitHub issues #2 to #5.
 
 **Older factory items**
 - rules.md upgrades 4 to 8 (contextual b-roll, sound design, caption craft, QC gate,

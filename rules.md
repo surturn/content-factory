@@ -116,7 +116,7 @@ at or under 1.15. No face found: anchor falls back to `punch_in.fallback`
 
 Cutaways still land every 6 to 10 s (2 to 4 s each), but they show something
 that matches what is being said. Fill them in this order:
-1. The project's own material (its episode folders) (screen recordings, screenshots, Figma,
+1. The project's own material in its episode folders (screen recordings, screenshots, Figma,
    GitHub, product footage), matched to keywords in the transcript.
 2. Assets Sydney provides after the rule 0 ask.
 3. Kinetic text cards on key claims (OpenFilm pages) or Lemo-Opuscar / WebGL

@@ -761,6 +761,19 @@ def render_openfilm(proj: Path, out: Path) -> None:
 
 
 # ----------------------------------------------------------------- main
+def render_into(out: Path, work: Path, render) -> None:
+    """Render beside the old video, then swap it in. ffmpeg -y would overwrite `out`
+    in place, which also damages its hardlinked copy in finished/."""
+    candidate = work / f"{out.stem}.rendering.mp4"
+    render(candidate)
+    out.parent.mkdir(parents=True, exist_ok=True)
+    try:
+        candidate.replace(out)
+    except OSError as e:
+        sys.exit(f"could not replace {out.name} ({e}). Close it and build again; "
+                 f"the new render is in {candidate}")
+
+
 def list_finished(engine: str) -> None:
     """Show new renders in finished/ (factory.py)."""
     if engine != "none":
@@ -893,9 +906,9 @@ def build_one(content: Path, dirs: dict[str, Path], raw: Path, args) -> None:
 
     out = dirs["final"] / f"{name}.mp4"
     if args.engine == "ffmpeg":
-        render_ffmpeg(proj, raw, segs, overlays, music, out)
+        render_into(out, dirs["work"], lambda target: render_ffmpeg(proj, raw, segs, overlays, music, target))
     elif args.engine == "openfilm":
-        render_openfilm(proj, out)
+        render_into(out, dirs["work"], lambda target: render_openfilm(proj, target))
     elif fx_engine:
         from fx.pipeline import render_remotion
         from fx.qc import dark_faces, publish
