@@ -1,0 +1,98 @@
+[
+ {
+  "word": "Everyone",
+  "start": 0.0,
+  "end": 0.38,
+  "prob": 0.623
+ },
+ {
+  "word": "asks,",
+  "start": 0.38,
+  "end": 0.9,
+  "prob": 0.946
+ },
+ {
+  "word": "why",
+  "start": 1.52,
+  "end": 1.7,
+  "prob": 0.659
+ },
+ {
+  "word": "don't",
+  "start": 1.7,
+  "end": 1.98,
+  "prob": 0.974
+ },
+ {
+  "word": "they",
+  "start": 1.98,
+  "end": 2.06,
+  "prob": 0.993
+ },
+ {
+  "word": "just",
+  "start": 2.06,
+  "end": 2.32,
+  "prob": 0.967
+ },
+ {
+  "word": "build",
+  "start": 2.32,
+  "end": 2.54,
+  "prob": 0.989
+ },
+ {
+  "word": "moran",
+  "start": 2.54,
+  "end": 2.9,
+  "prob": 0.573
+ },
+ {
+  "word": "factories?",
+  "start": 2.9,
+  "end": 3.3,
+  "prob": 0.982
+ },
+ {
+  "word": "That",
+  "start": 4.02,
+  "end": 4.14,
+  "prob": 0.234
+ },
+ {
+  "word": "isn't",
+  "start": 4.14,
+  "end": 5.14,
+  "prob": 0.674
+ },
+ {
+  "word": "what",
+  "start": 5.14,
+  "end": 5.28,
+  "prob": 0.979
+ },
+ {
+  "word": "you",
+  "start": 5.28,
+  "end": 5.46,
+  "prob": 0.991
+ },
+ {
+  "word": "want",
+  "start": 5.46,
+  "end": 5.6,
+  "prob": 0.979
+ },
+ {
+  "word": "to",
+  "start": 5.6,
+  "end": 5.74,
+  "prob": 0.99
+ },
+ {
+  "word": "hear.",
+  "start": 5.74,
+  "end": 6.0,
+  "prob": 0.999
+ }
+]

@@ -1,0 +1,128 @@
+[
+ {
+  "word": "The",
+  "start": 0.0,
+  "end": 0.12,
+  "prob": 0.374
+ },
+ {
+  "word": "next",
+  "start": 0.12,
+  "end": 0.24,
+  "prob": 0.927
+ },
+ {
+  "word": "generation",
+  "start": 0.24,
+  "end": 0.74,
+  "prob": 0.973
+ },
+ {
+  "word": "is",
+  "start": 0.74,
+  "end": 1.02,
+  "prob": 0.993
+ },
+ {
+  "word": "booked",
+  "start": 1.02,
+  "end": 1.32,
+  "prob": 0.978
+ },
+ {
+  "word": "too.",
+  "start": 1.32,
+  "end": 1.62,
+  "prob": 0.688
+ },
+ {
+  "word": "SK",
+  "start": 1.9,
+  "end": 2.18,
+  "prob": 0.041
+ },
+ {
+  "word": "Hynix",
+  "start": 2.18,
+  "end": 2.6,
+  "prob": 0.742
+ },
+ {
+  "word": "says",
+  "start": 2.6,
+  "end": 2.96,
+  "prob": 0.962
+ },
+ {
+  "word": "it",
+  "start": 2.96,
+  "end": 3.22,
+  "prob": 0.904
+ },
+ {
+  "word": "has",
+  "start": 3.22,
+  "end": 3.38,
+  "prob": 0.988
+ },
+ {
+  "word": "finalized",
+  "start": 3.38,
+  "end": 4.0,
+  "prob": 0.942
+ },
+ {
+  "word": "its",
+  "start": 4.0,
+  "end": 4.26,
+  "prob": 0.968
+ },
+ {
+  "word": "2027",
+  "start": 4.26,
+  "end": 5.02,
+  "prob": 0.974
+ },
+ {
+  "word": "HBM",
+  "start": 5.02,
+  "end": 5.54,
+  "prob": 0.92
+ },
+ {
+  "word": "volumes",
+  "start": 5.54,
+  "end": 6.18,
+  "prob": 0.983
+ },
+ {
+  "word": "and",
+  "start": 6.18,
+  "end": 6.58,
+  "prob": 0.967
+ },
+ {
+  "word": "prizes",
+  "start": 6.58,
+  "end": 7.06,
+  "prob": 0.964
+ },
+ {
+  "word": "with",
+  "start": 7.06,
+  "end": 7.36,
+  "prob": 0.981
+ },
+ {
+  "word": "major",
+  "start": 7.36,
+  "end": 7.68,
+  "prob": 0.964
+ },
+ {
+  "word": "customers.",
+  "start": 7.68,
+  "end": 8.2,
+  "prob": 0.982
+ }
+]

@@ -1,0 +1,21 @@
+Ep3 motion graphics (Part 1), "Making AI Personal, Not Boring"
+
+Picture
+- Every shape, prop, chart and layout is drawn in code (scenes.js, engine.js). No generated or stock images.
+- engine.js is adapted from the Dark Tech Keynote style of the Lemo-Opuscar library
+  (github.com/lemomo-ai/lemo-opuscar), changed for a 1080x1920 frame.
+- Company logos (Samsung, SK hynix, Micron, Microsoft, Meta, OpenAI), assets/logos/*_on-dark.png:
+  supplied by Sydney (ram-ep3-logos/). They are trademarks of their owners. Sydney is responsible for
+  the right to use them.
+
+Fonts (SIL Open Font License 1.1, licence texts in fonts/)
+- Inter, Inter Tight: Rasmus Andersson (rsms/inter), from google/fonts and Google Fonts
+- JetBrains Mono: The JetBrains Mono Project Authors
+
+Sound
+- None. The inserts are silent and play under Sydney's own voiceover.
+
+Facts on screen
+- All figures come from the fact sheet in ../EP3-scripts-and-clip-map.md (section 4), with the source
+  named on screen where the fact sheet gives one: Counterpoint, The Register, Gizmodo, Reuters via
+  Tom's Hardware, WSJ via Tom's Hardware.

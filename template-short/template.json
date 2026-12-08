@@ -1,0 +1,91 @@
+{
+  "spec": {
+    "width": 1080,
+    "height": 1920,
+    "fps": 30,
+    "max_seconds": 120,
+    "crop_raw": false,
+    "punch_in_max": 1.15
+  },
+  "export": {
+    "video": ["-c:v", "h264_nvenc", "-preset", "p4", "-cq", "20", "-pix_fmt", "yuv420p"],
+    "audio": ["-c:a", "aac", "-b:a", "192k"],
+    "loudness_lufs": -14,
+    "true_peak": -1.5
+  },
+  "cuts": {
+    "silence_gap": 0.35,
+    "pad": 0.12,
+    "min_segment": 0.25,
+    "tail_margin_db": 12,
+    "tail_extend_max": 0.35,
+    "head_extend_max": 0.15,
+    "end_hold": 0.4,
+    "fillers": ["um", "umm", "uh", "uhh", "uhm", "erm", "er", "ah", "hmm", "hm", "mm", "mhm"],
+    "filler_phrases": []
+  },
+  "broll": {
+    "every": [6, 10],
+    "length": [2, 4],
+    "avoid_head": 1.5,
+    "avoid_tail": 1.5,
+    "snap_window": 1.5,
+    "seed": 9,
+    "library": {
+      "vhs-static-glitch":   {"mode": "screen",  "opacity": 0.55},
+      "rgb-chromatic-pulse": {"mode": "screen",  "opacity": 0.6},
+      "digital-frame-drop":  {"mode": "screen",  "opacity": 0.45},
+      "film-grain-burn":     {"mode": "screen",  "opacity": 0.5},
+      "crt-scanlines-dark":  {"mode": "cutaway", "opacity": 0.92}
+    }
+  },
+  "voice": {
+    "polish": true,
+    "chain": "highpass=f=80,afftdn=nf=-25,equalizer=f=250:t=q:w=1:g=-2,equalizer=f=3500:t=q:w=1.2:g=2.5,acompressor=threshold=-18dB:ratio=3:attack=5:release=80:makeup=2,deesser=i=0.4"
+  },
+  "punch_in": {
+    "zoom": 1.12,
+    "cut_punch": 1.06,
+    "punch_time": 0.18,
+    "min_hold": 1.0,
+    "samples": 3,
+    "fallback": [0.5, 0.35],
+    "model": "face_detection_yunet_2023mar.onnx"
+  },
+  "inserts": {
+    "max_seconds": 6
+  },
+  "audio": {
+    "music_volume": 0.5,
+    "duck_volume": 0.12,
+    "sidechain": {"threshold": 0.03, "ratio": 8, "attack": 15, "release": 350}
+  },
+  "captions": {
+    "max_words": 3,
+    "max_chars": 18,
+    "break_gap": 0.25,
+    "safe_zone": {"left": 0.10, "width": 0.80, "top": 0.25, "bottom": 0.72},
+    "ass": {"font": "Arial Black", "size": 118, "outline": 4, "shadow": 2,
+            "fontsdir": "C:/Windows/Fonts",
+            "size_note": "ASS size counts the full line height: 118 matches 76px CSS for Arial Black, measured against OpenFilm",
+            "color": "&H00FFFFFF", "future_color": "&H73FFFFFF", "active_color": "&H0000D4FF"}
+  },
+  "hooks": {
+    "on_cut": "cut-punch",
+    "on_broll": "fx",
+    "beat_snap": true
+  },
+  "fx": {
+    "matte_model": "birefnet",
+    "smooth": 0.5,
+    "choke": 3,
+    "jitter_limit": 0.25,
+    "face_luma_floor": 80,
+    "looks": {
+      "natural": {"backdrop": "original", "grade": 1.0,  "vignette": 0.0, "drift": 0.03, "accent": "#ffd400", "color": "#10141f", "image": ""},
+      "soft":    {"backdrop": "soft",     "grade": 1.05, "vignette": 0.4, "drift": 0.04, "accent": "#ffd400", "color": "#10141f", "image": ""},
+      "studio":  {"backdrop": "darken",   "grade": 1.1,  "vignette": 1.0, "drift": 0.06, "accent": "#ffd400", "color": "#10141f", "image": ""},
+      "solid":   {"backdrop": "color",    "grade": 1.08, "vignette": 0.6, "drift": 0.05, "accent": "#ffd400", "color": "#10141f", "image": ""}
+    }
+  }
+}

@@ -1,0 +1,135 @@
+"""Turn the plan's effects (word indices) into film-time events, and check pacing."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from pathlib import Path
+
+# name: (natural seconds, does it stretch to cover the chosen words)
+SCREEN = {
+    "photo-wall": (2.5, True), "scroll-up": (2.5, True), "collage": (2.0, True),
+    "phone-showcase": (2.5, True), "room": (2.5, True), "opening-arc": (1.8, False),
+    "old-tv": (2.0, True), "size-variety": (1.8, True), "phantom-hand": (2.0, False),
+    "gloomy-rewind": (1.5, False), "retro-print": (2.0, True), "tear-away": (1.2, False),
+    "tear-paper": (1.6, False), "canvas-flip": (2.5, True), "paper-scraps": (1.8, False),
+}
+SECONDS = {name: seconds for name, (seconds, _) in SCREEN.items()}
+NAMES = ("text-behind", "floating-card", "zoom-through", *SCREEN)
+NEEDS_TEXT = ("text-behind", "floating-card", "retro-print")
+NEEDS_PICTURES = ("photo-wall", "scroll-up", "collage", "phone-showcase", "room", "canvas-flip")
+# These hide the speaker; together they may take at most a fifth of the video.
+COVERS = NEEDS_PICTURES
+MAX_HIDDEN = 0.2
+PICTURES = (".png", ".jpg", ".jpeg", ".webp")
+INTENTS = ("emphasis", "proof", "pattern-break", "transition")
+MIN_HOLD = 1.2        # seconds a text effect stays up, so it can be read
+ZOOM_SECONDS = 0.45   # zoom-through may pass 115% only for under 0.5 s
+MAX_GAP = 10.0
+MIN_STEP = 3.0
+
+
+class EffectError(Exception):
+    pass
+
+
+@dataclass(frozen=True)
+class FxEvent:
+    name: str
+    intent: str
+    start: float
+    end: float
+    text: str | None
+    asset: str | None
+    assets: tuple[str, ...] = ()
+
+
+def _runs(first: int, last: int, played: list[tuple[int, object]]) -> list[tuple]:
+    """(first segment, last segment) of every place where words first..last
+    play in order with nothing else in between."""
+    runs = []
+    for i, (w, seg) in enumerate(played):
+        if w != first:
+            continue
+        j = i
+        while played[j][0] != last:
+            nxt = played[j + 1][0] if j + 1 < len(played) else None
+            if nxt is None or not played[j][0] < nxt <= last:
+                break
+            j += 1
+        if played[j][0] == last:
+            runs.append((seg, played[j][1]))
+    return runs
+
+
+def resolve_effects(plan: dict, words: list[dict], segs: list) -> list[FxEvent]:
+    total = segs[-1].at + segs[-1].length if segs else 0.0
+    played = [(i, s) for s in segs for i in s.words]
+    kept = {i for i, _ in played}
+    events = []
+    for fx in plan.get("effects", []):
+        name, intent, text = fx.get("name"), fx.get("intent"), fx.get("text")
+        if name not in NAMES:
+            raise EffectError(f"unknown effect {name!r}; known: {', '.join(NAMES)}")
+        if intent not in INTENTS:
+            raise EffectError(f"{name}: intent must be one of {', '.join(INTENTS)}, not {intent!r}")
+        if name in NEEDS_TEXT and not text:
+            raise EffectError(f"{name}: needs text")
+        assets = tuple(fx.get("assets") or ([fx["asset"]] if fx.get("asset") else []))
+        if name in NEEDS_PICTURES and not assets:
+            raise EffectError(f'{name}: needs "assets", picture files inside the content project')
+        if bad := [a for a in assets if Path(a).suffix.lower() not in PICTURES]:
+            raise EffectError(f"{name}: not a picture: {', '.join(bad)}")
+
+        first, last = fx["first"], fx.get("last", fx["first"])
+        for i in (first, last):
+            if i not in kept:
+                raise EffectError(f"{name}: word {i} was cut from the film")
+        runs, nth = _runs(first, last, played), fx.get("occurrence", 1)
+        if not 1 <= nth <= len(runs):
+            raise EffectError(f"{name}: words {first}-{last} do not play back to back "
+                              f"(occurrence {nth}); a moved or repeated hook splits them")
+        a, b = runs[nth - 1]
+        start = a.at + max(0.0, words[first]["start"] - a.src_in)
+        end = b.at + min(b.length, words[last]["end"] - b.src_in)
+        if name == "zoom-through":
+            end = start + ZOOM_SECONDS
+        elif name in SCREEN:
+            seconds, stretches = SCREEN[name]
+            end = max(end, start + seconds) if stretches else start + seconds
+        else:
+            end = max(end, start + MIN_HOLD)
+        events.append(FxEvent(name, intent, round(start, 3), round(min(end, total), 3),
+                              text, fx.get("asset"), assets))
+    return sorted(events, key=lambda e: e.start)
+
+
+def check_effects(events: list[FxEvent], total: float) -> list[str]:
+    """Problems with pacing: something changes at least every 10 s, at most
+    one new effect per 3 s."""
+    events = sorted(events, key=lambda e: e.start)
+    problems, quiet_from = [], 0.0
+    for e in events:
+        if e.start - quiet_from > MAX_GAP:
+            problems.append(f"nothing happens from {quiet_from:.1f}s to {e.start:.1f}s "
+                            f"(limit {MAX_GAP:.0f}s)")
+        quiet_from = max(quiet_from, e.end)
+    if total - quiet_from > MAX_GAP:
+        problems.append(f"nothing happens from {quiet_from:.1f}s to the end at {total:.1f}s "
+                        f"(limit {MAX_GAP:.0f}s)")
+    for a, b in zip(events, events[1:]):
+        if b.start - a.start < MIN_STEP:
+            problems.append(f"{a.name} at {a.start:.1f}s and {b.name} at {b.start:.1f}s start "
+                            f"within {MIN_STEP:.0f}s")
+    screens = [e for e in events if e.name in SCREEN]
+    for a, b in zip(screens, screens[1:]):
+        if b.start < a.end - 1e-3:
+            problems.append(f"{a.name} and {b.name} overlap at {b.start:.1f}s")
+    hidden = sum(e.end - e.start for e in events if e.name in COVERS)
+    if total and hidden > total * MAX_HIDDEN + 1e-3:
+        problems.append(f"the speaker is hidden for {hidden:.1f}s of {total:.1f}s "
+                        f"(limit {MAX_HIDDEN:.0%})")
+    return problems
+
+
+def missing_assets(events: list[FxEvent], content: Path) -> list[str]:
+    wanted = dict.fromkeys(a for e in events for a in e.assets)
+    return [a for a in wanted if not (content / a).is_file()]

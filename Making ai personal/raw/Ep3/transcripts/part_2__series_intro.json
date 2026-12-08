@@ -1,0 +1,74 @@
+[
+ {
+  "word": "I'm",
+  "start": 0.0,
+  "end": 0.16,
+  "prob": 0.869
+ },
+ {
+  "word": "Sydney",
+  "start": 0.16,
+  "end": 0.5,
+  "prob": 0.417
+ },
+ {
+  "word": "and",
+  "start": 0.5,
+  "end": 0.96,
+  "prob": 0.749
+ },
+ {
+  "word": "this",
+  "start": 0.96,
+  "end": 1.18,
+  "prob": 0.991
+ },
+ {
+  "word": "is",
+  "start": 1.18,
+  "end": 1.36,
+  "prob": 0.993
+ },
+ {
+  "word": "Making",
+  "start": 1.36,
+  "end": 1.64,
+  "prob": 0.534
+ },
+ {
+  "word": "AI",
+  "start": 1.64,
+  "end": 1.94,
+  "prob": 0.978
+ },
+ {
+  "word": "Personal",
+  "start": 1.94,
+  "end": 2.4,
+  "prob": 0.751
+ },
+ {
+  "word": "Not",
+  "start": 2.4,
+  "end": 2.76,
+  "prob": 0.924
+ },
+ {
+  "word": "Boring,",
+  "start": 2.76,
+  "end": 3.24,
+  "prob": 0.99
+ },
+ {
+  "word": "Part",
+  "start": 3.54,
+  "end": 4.12,
+  "prob": 0.786
+ },
+ {
+  "word": "2.",
+  "start": 4.12,
+  "end": 4.44,
+  "prob": 0.722
+ }
+]

@@ -1,0 +1,431 @@
+# Short-form video factory (9:16)
+
+Automated pipeline that turns raw vertical talking-head footage into finished
+1080x1920 shorts: transcribe, cut silences and fillers, add artifact cutaways,
+safe-zone captions and ducked music, then render with NVENC.
+
+**Before any edit, read `rules.md`.** It is the workflow for every short:
+asking for missing assets first, the content-aware edit pass, voice polish,
+punch-ins, contextual B-roll, sound design, caption craft, the QC gate and
+packaging. It marks which steps `build_short.py` already does and which are
+still done by hand. Where `rules.md` is more specific than the editing rules
+below (for example, glitch loops as short transitions only), `rules.md` wins.
+
+## Hardware
+
+- Windows 11 Pro PC, 32 GB RAM.
+- GPU: NVIDIA GTX 1650 Ti, 6 GB VRAM (as specified by Sydney). Note: `nvidia-smi`
+  on 2026-11-27 reported **NVIDIA GeForce RTX 2060, 6144 MiB, driver 621.24**.
+  Either way: 6 GB VRAM, NVENC H.264/HEVC available, CUDA works.
+- Budget VRAM: faster-whisper `small` float16 uses about 1 GB. Do not run
+  Whisper and an OpenFilm render (headless Chromium + NVENC) at the same time on
+  long files.
+
+## Strict video specs (never break these)
+
+- Resolution `1080x1920` (9:16), `30fps`, max length `120 seconds`.
+- Never crop raw 9:16 talking-head footage. Non-1080x1920 sources are scaled and
+  padded, never cropped (`force_original_aspect_ratio=decrease` + `pad`).
+  Only exception (approved by Sydney 2026-11-27): digital punch-ins on jump cuts,
+  up to 115% zoom (`spec.punch_in_max` in template.json), centred on the face.
+  Never zoom beyond that, and never crop to change the aspect ratio.
+  The `remotion` engine differs, approved by Sydney 2026-12-07: a source that is not
+  9:16 is cropped around the face to fill the frame, and a `zoom-through` effect may
+  pass 115% for under 0.5 s.
+- Mandatory export flags for every final file in `output/`:
+  `-c:v h264_nvenc -preset p4 -cq 20 -c:a aac -b:a 192k`
+  (plus `-pix_fmt yuv420p -r 30 -movflags +faststart`).
+- Loudness target -14 LUFS, true peak under -1.5 dBTP (loudnorm in the ffmpeg
+  engine, `--loudness=-14` in the OpenFilm engine).
+
+## Editing rules
+
+- Cut silences longer than `0.35s` and filler words (um, uh, erm, ah, hmm, mm...)
+  using the word timestamps in `transcripts/*.json`.
+- Pad every cut by `0.12s` around the word timestamps so speech is not clipped.
+  Padding never reaches into a cut filler word. Cuts snap to the 30 fps frame grid.
+- Insert a `2-4s` cutaway or artifact transition from `broll-library/` every
+  `6-10s`. Inserts snap to the nearest jump cut (cut hook) or, with `--beats`, to
+  the nearest music beat (beat hook). Never in the first or last 1.5 s.
+- Lemo-Opuscar / WebGL code-generated inserts stay strictly under `6 seconds`
+  (`build_short.py --insert` refuses longer ones) to save tokens and render time.
+  Render them as short MP4s first, then pass them in with `--insert file.mp4@SECONDS`.
+- Captions: safe zone, centered, 80% width, bottom edge at 72% of the height, max
+  2 lines, so they always sit between 25% and 72% and clear the TikTok / Reels /
+  Shorts UI. 3 words per cue max, active word highlighted.
+- Music is always ducked under the voice (sidechain compressor in ffmpeg; split
+  clips at `duck_volume` 0.12 under speech in the OpenFilm project).
+- Whisper often leaves "um" and "uh" out of the transcript. Those still get cut,
+  because they show up as silences over 0.35 s.
+- All numbers above live in `template-short/template.json`. Change them there,
+  not in code.
+
+## Motion graphics engine (`--engine remotion`)
+
+The speaker is cut out and the picture is rebuilt in layers: backdrop, big text,
+speaker, cards, captions. `ffmpeg` stays the default engine until Sydney approves a
+first real video from this one.
+
+**The look is chosen per video. There is no default** (Sydney, 2026-12-07). Set it in
+the plan, or override one build with `--look`:
+
+- `natural`: the room as filmed. Cut-out only if text goes behind the speaker.
+- `soft`: room lightly blurred and dimmed.
+- `studio`: room dark and blurred, warm light, vignette (the approved proof).
+- `solid`: flat colour backdrop (`color`).
+- Override any setting: `"look": {"preset": "studio", "accent": "#00e0ff"}`. A picture
+  backdrop: `{"preset": "studio", "backdrop": "image", "image": "generated/bg.png"}`.
+  New presets go in `fx.looks` in `template-short/template.json`.
+
+Claude proposes the look when reviewing the plan, from the topic and the footage, and
+tells Sydney which and why.
+
+Effects in the plan: `{"name": "text-behind" | "floating-card" | "zoom-through" (or a full-screen one below),
+"intent": "emphasis" | "proof" | "pattern-break" | "transition", "first": 12,
+"last": 17, "text": "NO NEW\nGPU"}` (word indices, `plan_edit.py --show --index`).
+The words must play back to back. With a repeated hook, `"occurrence": 2` puts the
+effect on the repeat instead of the cold open.
+Break long text with `\n` or it renders small. Something must change at least every
+10 s, and two effects may not start within 3 s; the build stops otherwise.
+
+Full-screen effects (Sydney approved all 15 on 2026-12-07). Same plan entry; `first`
+is the word where the effect starts. "Held" ones stretch to `last`, the rest have a
+fixed length.
+
+| name | what happens | needs | length |
+|---|---|---|---|
+| `photo-wall` | tilted 3D wall of pictures | `assets` | 2.5 s, held |
+| `scroll-up` | columns of pictures scrolling up in 3D | `assets` | 2.5 s, held |
+| `collage` | taped prints slam onto red | `assets` | 2.0 s, held |
+| `phone-showcase` | screenshots in a turning phone | `assets` | 2.5 s, held |
+| `room` | dark room, 16:9 pictures on three sides | `assets` | 2.5 s, held |
+| `canvas-flip` | the frame flips to a picture and back | `assets` (first one) | 2.5 s, held |
+| `opening-arc` | curved band opens onto the shot | | 1.8 s |
+| `old-tv` | pull back to an old television | | 2.0 s, held |
+| `size-variety` | the shot in frames of different sizes | | 1.8 s, held |
+| `phantom-hand` | ghost hand throws the shot at the viewer | `fx-assets/phantom-hand.mp4` | 2.0 s |
+| `gloomy-rewind` | footage runs backwards, old film, rewind button | | 1.5 s |
+| `retro-print` | graffiti words printed behind the cut-out speaker | `text` lines (cut-out) | 2.0 s, held |
+| `tear-away` | page rips sideways onto the shot | | 1.2 s |
+| `tear-paper` | page pinches, splits and peels back | | 1.6 s |
+| `paper-scraps` | torn scraps lift off the shot | | 1.8 s |
+
+`assets` is a list of pictures inside the content project, e.g.
+`"assets": ["photos/dashboard.png"]`. A reviewed plan with a missing picture goes to
+`waiting_assets`. The picture effects and `canvas-flip` hide the speaker, so together
+they may fill at most 20% of the video (one 2.5 s scene needs a video of 12.5 s or
+more). Full-screen effects may not overlap. The tear effects are transitions: put
+`first` on the first word of a new thought.
+
+```
+python build_short.py "Why ME" take1.mp4 --engine remotion
+```
+
+- Cut-out runs in `tools/venv-matte` (BiRefNet, about 23 s per second of video; a
+  stopped run resumes). Do not run Whisper or another render at the same time.
+- If any frame has no person or the edges jitter too much, the video is built without
+  the cut-out, a WARNING says so and the status file records it under `cutout`. Check
+  that field before sending a video: a fallback also drops the backdrop of the look.
+- A face darker than `fx.face_luma_floor` rejects the render
+  (`output/<name>.rejected.mp4`).
+- `<project>/status/<name>.json` holds the state (planned, reviewed, waiting_assets,
+  built, approved) and, once built, look, effects, hook and length. Only Sydney's yes
+  moves a video to `approved`.
+- Not built yet: `--insert`, b-roll, the Google Flow prompt handoff.
+- Tests: `tools/venv-matte/Scripts/python -m pytest tests -q`.
+
+## Folder map
+
+```
+./
+├── CLAUDE.md               this file
+├── requirements.txt        Python deps for transcription (with the PyAV pin)
+├── factory.py              shared layout: finds content projects and their work folders
+├── batch_transcribe.py     <project>/raw/ -> <project>/transcripts/*.json (faster-whisper small, CUDA, fp16)
+├── plan_edit.py            drafts / shows the content-aware edit plan (<project>/plans/<stem>.json)
+├── build_short.py          one raw video + transcript -> <project>/projects/<name>/ + <project>/output/<name>.mp4
+├── tools/
+│   └── make_broll.py       regenerates the 5 artifact loops in broll-library/ (ffmpeg only)
+├── broll-library/          shared 4 s 1080x1920 30 fps loops (artifact + glitch)
+│   ├── vhs-static-glitch.mp4      overlay (screen)  analog noise + scanline displacement
+│   ├── rgb-chromatic-pulse.mp4    overlay (screen)  RGB split pulse on a safe-zone frame
+│   ├── digital-frame-drop.mp4     overlay (screen)  stutter + block / datamosh distortion
+│   ├── film-grain-burn.mp4        overlay (screen)  16mm grain + light-leak flicker
+│   └── crt-scanlines-dark.mp4     cutaway (opaque)  dark CRT grid, background for text
+├── template-short/         shared OpenFilm master template (open it in Studio to restyle)
+│   ├── film.html           1080x1920 stage; its <head> CSS (hooks, blend modes) is copied into every project
+│   ├── captions.vtt        caption STYLE block (font, colors, pop-in) copied into every project
+│   ├── template.json       every rule: specs, cut thresholds, b-roll cadence, ducking, caption safe zone
+│   └── assets/broll/       hardlinks to broll-library/ (refresh: python build_short.py --link-template)
+│
+├── Assetflow/              content projects: every other folder in the root is one.
+├── lucklotter/             Their existing files (footage, screenshots, build scripts,
+├── Making ai personal/     finished reels) are left alone. The factory adds four
+└── Why ME/                 work folders inside each one, the first time it is used:
+    ├── raw/                incoming 1080x1920 talking-head footage (.mp4 .mov .mkv)
+    ├── transcripts/        <raw stem>.json  [{"word": "...", "start": 0.0, "end": 0.0}]
+    ├── plans/              <raw stem>.json  reviewed edit plan: keep/drop, hook, emphasis
+    ├── projects/<name>/    one OpenFilm project per video, rebuilt by build_short.py
+    │   ├── film.html       tracks: captions / overlays / footage segments (#t=in,out) / ducked music
+    │   ├── captions.vtt    film-time captions, safe-zone cue settings
+    │   ├── captions.ass    same captions for the ffmpeg engine
+    │   ├── edit.json       full decision list: segments, overlays, beats, removed seconds
+    │   └── assets/         hardlinks to the raw file, loops, music, inserts (never re-encoded)
+    └── output/             final NVENC renders, <name>.mp4
+```
+
+New content project: make a folder in the root (any name; names starting with
+`_` or `.` are ignored by the batch scan). Footage already lying loose in a
+content folder (e.g. `Why ME/CutFragrance.mp4`) is not picked up: move or copy
+the takes you want cut into that project's `raw/`.
+
+## Batch-processing new files
+
+1. Drop footage into `<project>/raw/`, e.g. `Why ME/raw/`.
+2. `python batch_transcribe.py` transcribes every content project that has a
+   `raw/` folder; `python batch_transcribe.py "Why ME"` does one (and creates its
+   work folders). It skips anything that already has a transcript; `--dry-run`
+   lists what it would do, `--force` redoes all.
+3. Edit plan (rules.md rule 1): `python plan_edit.py "Why ME" take1.mp4` drafts
+   `Why ME/plans/take1.json`; Claude reviews it (`--show --index`), fixes it and
+   sets `"reviewed": true`. Ask Sydney for missing assets now (rule 0).
+4. `python build_short.py "Why ME" --all` builds every transcribed video that has
+   a reviewed plan and no output yet, or one video: `python build_short.py "Why ME" take1.mp4`
+   (`--no-plan` = silence and filler cuts only)
+   - with music: `--music path/to/bed.mp3 --beats auto`
+   - with a Lemo-Opuscar insert (one video only): `--insert path/to/insert.mp4@12.5` (under 6 s)
+   - `--engine openfilm` renders through OpenFilm instead of plain ffmpeg;
+     `--engine none` only builds the project.
+5. Check `<project>/output/<name>.mp4`. To fine-tune by hand, open the project in Studio:
+   `cd "Why ME/projects/<name>"; npx -y openfilm@latest open .` then
+   `npx -y openfilm@latest render --loudness=-14` (or rerun with `--engine openfilm`).
+   Rerunning `build_short.py` rebuilds the project and overwrites Studio edits.
+
+PowerShell, everything new in every content project:
+
+```powershell
+python batch_transcribe.py; Get-ChildItem -Directory | Where-Object { Test-Path (Join-Path $_.FullName 'raw') } | ForEach-Object { python build_short.py $_.Name --all }
+```
+## Tools and paths
+
+- ffmpeg 9.0.2 full build (gyan.dev, WinGet). `h264_nvenc`, `hevc_nvenc`, `av1_nvenc` verified.
+- Python 3.12 (`C:\Users\semutryr\AppData\Local\Programs\Python\Python312`),
+  `pip install -r requirements.txt`: faster-whisper 1.2.1, PyAV pinned to 18.1.1,
+  `nvidia-cublas-cu12` and `nvidia-cudnn-cu12` 9.x wheels. `batch_transcribe.py`
+  adds the wheels' `bin` folders to the DLL search path itself.
+- **PyAV pin:** faster-whisper 1.2.1 calls `av.open(..., metadata_errors="ignore")`,
+  which PyAV 19 removed (`open() got an unexpected keyword argument 'metadata_errors'`).
+  Keep `av==18.1.1` until a faster-whisper release supports PyAV 19. Do not
+  replace faster-whisper's decoder with a workaround without asking Sydney.
+- Punch-in face detection: `opencv-python` 5.1 + OpenCV's YuNet model at
+  `tools/models/face_detection_yunet_2023mar.onnx` (from github.com/opencv/opencv_zoo,
+  MIT, 232,589 bytes, SHA-256 8F2383E4DD3CFBB4553EA8718107FC0423210DC964F9F4280604804ED2552FA4).
+  OpenCV 5 no longer bundles Haar cascades, so this file is required.
+- Whisper model cache: `C:\Users\semutryr\.cache\huggingface\hub` (Systran/faster-whisper-small).
+- Node 26, OpenFilm 0.4.1, always run as `npx -y openfilm@latest`. Manual:
+  `npx -y openfilm@latest` and `npx -y openfilm@latest skill film`.
+  Protocol spec in the npx cache: `node_modules/openfilm/SPEC.md` (caption tracks, CSS rules).
+- Lemo-Opuscar:
+  - Library clone: `C:\Users\semutryr\lemo-opuscar` (github.com/lemomo-ai/lemo-opuscar)
+  - Plugin skill: `C:\Users\semutryr\.claude\plugins\marketplaces\lemolab\plugin\skills\lemo-opuscar`
+    (skill name `lemo-opuscar:lemo-opuscar`), cache copy under
+    `C:\Users\semutryr\.claude\plugins\cache\lemolab\lemo-opuscar`
+  - Motion skill: `anthropic-skills:lemo-opuscar-motion`
+- Docker is not used here.
+
+## Session state
+
+### What remains in the production studio (as of 2026-12-08)
+
+This list replaces the "Next", "Still open" and "Open decisions" lines in the dated entries
+below. Keep it current.
+
+**Waiting on Sydney**
+- Film the first real take: one side lamp, other lights off, away from a plain wall, fixed
+  focus and exposure, SDR (HDR is not handled), 4K 30 fps.
+- Approve the first real `--engine remotion` video. `ffmpeg` stays the default until then.
+
+**Next, in Sydney's order (when Sydney asks)**
+1. Lighting and shading.
+2. Camera shots.
+
+**Planned in the upgrade design, not built**
+- Google Flow prompt handoff (`<project>/assets-needed/<video>.md`, files saved to
+  `<project>/generated/`).
+- Lemo-Opuscar inserts in the remotion engine (`--insert` is refused there).
+- B-roll in the remotion engine.
+- Chart grow effect.
+
+**To check on the first real take**
+- Face brightness floor (80) and cut-out jitter limit (0.25) are tuned on one clip only.
+- Time from reviewed plan to first render: target under 45 minutes of Sydney's attention.
+- Watch the full-screen effects in motion: they were checked on still frames only. The
+  picture effects have not been run through the `build_short.py` command.
+- Short phone takes land near -14.7 LUFS.
+
+**Known minor issues (details in `docs/superpowers/progress.md`)**
+- A render needs internet, because fonts load from Google.
+- No command to skip a missing picture or to mark a video approved.
+- No progress output during the cut-out.
+- A long text effect and a card can overlap at the top.
+- A resumed cut-out can pop slightly at the edge.
+- `--name` splits the status across two files.
+- An effect without `first` raises `KeyError`.
+
+**Older factory items**
+- rules.md upgrades 4 to 8 (contextual b-roll, sound design, caption craft, QC gate,
+  packaging) were manual as of 2026-11-27.
+- Pick a licensed music bed (not Spotify) and decide whether `--beats auto` feels right.
+
+**Open decisions**
+- The GPU model mismatch noted under "Hardware".
+- Whether the crt-scanlines-dark cutaway carries a big keyword title instead of captions.
+- Two-pass loudnorm if -14 LUFS must be exact on short clips.
+- Whether the gain plus `alimiter` step from the Ep3 assembly goes into `build_short.py`.
+
+**Content in flight (last recorded 2026-11-29, not re-checked)**
+- Making AI Personal Ep3: Part 1 pickups and Sydney's verdict on the whiteboard look, then
+  graphics and pickups for Parts 2 and 3.
+
+### History
+
+- 2026-11-27: factory set up. Folders, loops, transcription, builder, OpenFilm
+  template and this file created. End-to-end self-test with a synthetic 30 s
+  voice clip ("um"/"ah" included): CUDA transcription 3.2 s, 66 words; cut to
+  19.0 s in 9 segments with both fillers removed; 2 overlays; 25 caption cues.
+  Both engines produced 1080x1920, 30 fps, h264 + AAC 192k. Loudness -15.3 LUFS
+  (ffmpeg engine, single-pass loudnorm) and -14.8 LUFS (OpenFilm engine). Test
+  files were removed.
+- 2026-11-27: switched to per-content-project work folders (raw/, transcripts/,
+  projects/, output/ inside each content folder); root work folders removed.
+  Retested with a folder name containing spaces: transcribe, build --all, skip
+  of already-built videos, and OpenFilm look all pass. No git repo, by Sydney's choice.
+- 2026-11-27: upgrades 1-3 of rules.md built and tested on a synthetic take with a retake,
+  a restart, a tangent, fillers and hiss: content-aware plan (plan_edit.py + review),
+  voice polish (noise floor -12 dB), two-pass loudness (-14.1 LUFS), speech-tail
+  edge extension, end hold, ASS captions matched to OpenFilm, face-anchored punch-ins.
+  Upgrades 4-8 (contextual B-roll, sound design, caption craft, QC gate, packaging)
+  still manual; 4 waits for a real take in a content project's raw/.
+- 2026-11-29: Making AI Personal Ep3 (RAM series), three rough drafts built outside the factory
+  pipeline, in `Making ai personal/raw/Ep3/` (proxies/, audio/, transcripts/, cuts/, exports/,
+  tools/). Drafts: `exports/ep3-part{1,2,3}-draft.mp4` (90.5 / 89.6 / 96.2 s, -14.0 LUFS) with
+  placeholder cards; `clip-map-verified.md` and `ep3-edit-report.md` hold the verified clip map,
+  takes, pickup list and graphics list. faster-whisper `large-v3-turbo` is now cached
+  (more accurate than `small` on numbers; used to verify "288" and "no new GPU").
+  Deviation: `Ep3/tools/assemble.py` puts gain plus `alimiter` before two-pass loudnorm because
+  the quiet phone audio (-27 LUFS, sharp peaks) made linear loudnorm miss -14. Not in
+  `build_short.py`; needs Sydney's yes before it goes there.
+  Next for Ep3: pickups (P1 L5 "sold out for all of 2026", P1 L1 "This S10", P3 outro "If your"
+  and "in your budget", P3 L2 shrinkflation sentence), fix the OpenAI card label ("letters of
+  intent"), then OpenFilm or Blender graphics for the placeholder cards.
+- 2026-11-29 (later): Ep3 Part 1 motion graphics built with Lemo-Opuscar (Dark Tech Keynote,
+  accent #FFD400, silent), project `Making ai personal/raw/Ep3/ep3-mg/` (`sh build.sh 1` renders
+  all beats; each under 6 s, timed to words from `tools/assemble.py 1 --plan`). Part 1 draft
+  rebuilt with them. Next: Sydney's verdict on the look, then Parts 2 and 3 the same way.
+  Library bugs on Windows (setup.sh: MSYS path rewrite breaks `demo`, `.venv/bin` vs `Scripts`)
+  were reported, not patched.
+- 2026-11-29 (latest): Sydney asked for a whiteboard story. Part 1 motion graphics v2 in
+  `Making ai personal/raw/Ep3/ep3-wb/` (Lemo-Opuscar Whiteboard Explainer, engine ported to
+  1080x1920, one continuous board, 17 beats under 6 s each, `sh build.sh 1`). The reel now uses it
+  (`EP3_MG=ep3-mg` switches back to the keynote set). Next: Sydney's verdict, then Parts 2 and 3
+  on the same board style; marker and magnet sounds are an optional next pass.
+- 2026-11-29 (v3): Part 1 whiteboard now has board foley (ep3-wb/tools/foley.py, numpy only,
+  mixed at FOLEY_REL_DB = -7 in tools/assemble.py; limiter 0.7), smaller pens, numbers that land
+  clean, camera drift and punch-ins. Parts 2 and 3 still have placeholder cards; P1 pickups
+  (line 5 "sold out for all of 2026", line 1 "This S10") still open before posting.
+- 2026-12-07: Lucklotter Ep1 ad, built outside the factory pipeline from
+  `lucklotter/raw/Ep1/Lucklotter_Ep1_Edit_Plan.md`. Current cut: **v5, 48.0 s**, 1080x1920, 24 fps,
+  -14.1 LUFS, true peak -1.9 dBTP. Files: `lucklotter/edit/Ep1/Lucklotter_Ep1_RoughCut_v5.mp4` and
+  `_v5_nocaptions.mp4`, `VO_v5.wav`, `music_sfx_v5.wav`, `captions_v5.srt`. Earlier versions are
+  kept, and v2 to v5 MP4s are also copied into `raw/Ep1` at Sydney's request. The source clips in
+  raw are never modified (checked against `edit/Ep1/check/raw_sha256_before.txt`).
+  - Rebuild: `sh tools/make_all.sh` (vo.py, then audio.py, then build.py; build alone is about
+    6 min). `build.py --frames 1.0,2.0` writes QC stills to `check/`. Every output name carries
+    the version, so bump the names in audio.py and build.py for a new version.
+  - Story (PAS): a 3.5 s cold open on the empty towel chair: text "You'd notice if a regular
+    stopped coming." with a brass "Right?" landing on the VO word. Sydney picked this hook:
+    overconfidence plus a curiosity gap, paid off by "Brian never saw it". Then the ritual (F1),
+    the cold empty shop with a Day counter (F3), and Brian too busy (F4). Then the numbers, narrated
+    over the empty chair and the book: "Otis visited twenty-six times a year, spending eight hundred
+    shillings each time." / "That's twenty thousand, eight hundred shillings a year, gone." /
+    "And Otis is only one." (F5B chairs). Then Lucklotter spots the gap: Sydney's live shot (F6L,
+    the phone lights up, Brian never touches it), the phone UI ("Sent automatically", "No action
+    needed from you"), Otis walks back in (F7), and the golden-hour laugh (F8, Sydney's
+    regeneration). End card: wordmark, "Regulars stay. Revenue builds. It still feels personal.",
+    and "Book a demo, link in bio." in cream.
+  - Timing lives in `tools/config.py`. COLD = 3.5 is the cold open in front. INS = 4.5 is inserted
+    at v1 time 21.0. S() maps v1 times to film time and OLD() maps back for v1 overlays. F4_END
+    and F5A_SPEED are also set there. `tools/vo.py` has its own DUR (48.0) and absolute paragraph
+    slots that must be kept in step by hand. The HOOK env var (A/B/C) in build.py is obsolete:
+    the old hook text is no longer drawn.
+  - Voice: edge-tts en-US-AndrewMultilingualNeural, rate -6% (+3% on the last line), default
+    pitch. Sydney wants the best tone over a native accent (memory vo-voice-choice).
+  - Finish: captions sit on adaptive plates, at least 5.3:1 contrast. Burned captions skip the
+    cold open, but the SRT keeps it. The full-frame end dim was dropped at Sydney's request; a
+    soft local plate holds the end card at 5.4:1 or better. Music is numpy-synthesised (original):
+    out on the numbers, back on the relief, and absent in the cold open.
+  - Deviations from this file's specs, by the brief: 24 fps, 14 Mbps VBR, AAC 320k, and the
+    length grew from 40 s to 48 s with Sydney's approval.
+  - Open items, all closed 2026-12-07 (Sydney is handling them himself):
+    - (1) edge-tts is not a commercial licence. Re-voice through Azure AI Speech (same voice,
+      F0 free tier) before the ad runs; creating the resource needs Sydney's yes.
+    - (2) The wordmark is a typeset placeholder until Sydney supplies the real logo.
+    - (3) Whisper writes the brand as "Le Clotter" in context at 35.2 s. It sounds like
+      Lucklotter, but needs Sydney's ear.
+    - (4) Unconfirmed: Sydney asked to drop "the fade out". The picture dim was removed; the
+      music's 1 s fade at the end was kept.
+- 2026-12-07 (later): Lucklotter Ep1 **v6, 53.9 s** (-14.0 LUFS, true peak -1.9 dBTP), same folder and
+  file pattern (`_v6`), also copied into `raw/Ep1`. v5 scripts and VO are kept in `edit/Ep1/tools/v5/` and
+  `audio/vo/v5/`.
+  - Sydney's rule from this cut: tone and pacing come before clip time. The voice now leads and the
+    picture follows. `tools/vo.py` speaks each line in a tone preset (TONES: wpm target, pitch in Hz,
+    volume) with designed pauses, then writes `audio/vo/warp.json`. `config.py` exposes WARP (v6 to v5
+    time) and UNWARP; build.py renders frame t from WARP(t), and audio.py places SFX and music sections
+    at UNWARP(v5 time). Shots may tighten to 85% or stretch as far as the voice needs. The slowed shots
+    (F3, F6L, F7, F8) now use frame blending.
+  - Tone map, from prosody research (Niebuhr on charisma: higher peak pitch, wider range, short
+    phrases; Van Zant and Berger 2019: volume variation signals confidence; speech rate helps only up
+    to a point): hook about 205 wpm with +12 Hz, "Right?" +22 Hz, story about 165 wpm, tension and
+    numbers about 140 wpm with lower pitch and quieter, the "gone." punch after a 0.45 s beat, a
+    brighter turn on the Lucklotter line, a slow close. Pauses are 0.15 to 0.65 s.
+  - Hook text is now centred on the frame (y 905 and 1075) at Playfair 78 and 132 on a soft dark
+    plate, with "Right?" punching in from 135%. The on-screen line is still "You'd notice if a
+    regular stopped coming." (the VO says "your best regular").
+  - Whisper now transcribes the brand as "Lucklotter", which closes open item (3). The close is
+    spoken "Regulars... stay." because at the slow rate "Regulars stay" was heard as "regular stay".
+  - Not rebuilt for v6: the side graphics in `graphics/` (still on v5 timing). Run without
+    `--skip-graphics` if they are needed. Open items (1), (2) and (4) were closed by Sydney on 2026-12-07.
+- 2026-12-07 (latest): Lucklotter Ep1 **v7, 47.2 s** (-14.1 LUFS, true peak -1.8 dBTP), `_v7` files, also in
+  `raw/Ep1`. v6 scripts and VO kept in `tools/v6/` and `audio/vo/v6/`. Sydney found v6 slow after the hook:
+  every tone after the hook is about 20 wpm faster (story 188, tension 168, numbers 162, turn 190,
+  relief 182, close 158; turn fixed at rate +0%), pauses are 30% shorter (PAUSE_SCALE 0.70), TAIL 0.22, END_HOLD 1.2, and shots
+  may tighten to 78% (MIN_FIT). The hook text now matches the VO: "You'd notice if your best regular
+  stopped coming." The Lucklotter line stays at edge-tts rate +0% (about 173 wpm): at +5% and above
+  Whisper hears "Lucklotters spotted". Final length 47.2 s.
+  - Ep1 is finished. Sydney closed every remaining Ep1 item on 2026-12-07 and is handling them
+    himself: the Azure re-voice, the real logo, the end music fade, the v5-timed side graphics in
+    `graphics/`, and the listening check. Nothing is open for Claude on Ep1.
+- 2026-12-07 (factory upgrade): `--engine remotion` built with per-video looks (see
+  "Motion graphics engine"). Tested end to end on a 10 s copy of series-intro in `_e2e/`
+  (`_e2e/three-looks.mp4`). Plan and ledger: `docs/superpowers/`. Reviewed and fixed the same day
+  (63 tests pass; a recut reuses finished cut-out frames). Deferred minors are listed in
+  the ledger. `_e2e/` and `_e2e two/` are test projects, safe to delete on Sydney's yes. Next: Sydney films a
+  real take (one side lamp, away from a plain wall, 4K 30 fps), then the remaining
+  effects, Lemo-Opuscar inserts and the Google Flow handoff get their own plan. Open:
+  short phone takes land near -14.7 LUFS (linear loudnorm limited by peaks).
+- Next: drop real footage in `raw/` and run the batch; pick a music bed (licensed,
+  not Spotify) and decide whether `--beats auto` snapping feels right.
+- Open decisions: the GPU model mismatch above; whether the crt-scanlines-dark
+  cutaway should carry a big keyword title (a page) instead of plain captions;
+  two-pass loudnorm if -14 LUFS has to be exact on short clips.
+- 2026-12-07 (night): 15 full-screen effects added to the remotion engine
+  (`remotion/src/effects/screen/`, table under "Motion graphics engine"). Sydney approved
+  them from `_lab/effects-preview-v5.mp4`. Phantom hand uses the Google Flow clip in
+  `fx-assets/`. Tear away and paper scraps are ported from HyperFrames (Apache-2.0, see
+  `vendor/REGISTRY.md`). 93 tests pass; all 15 rendered through the pipeline and checked
+  on still frames. Next, as Sydney set it: lighting and shading, then camera shots. Still
+  open: first real 4K take.
+- 2026-12-08: deleted the test material on Sydney's yes (`_lab/`, `remotion/src/lab/`,
+  `_e2e/`, `_e2e two/`, the `.bak-fx2` backups), so the `_e2e/` and `_lab/` paths above no
+  longer exist. The Flow prompt for the phantom hand now sits in
+  `fx-assets/phantom-hand-flow-prompt.md`.

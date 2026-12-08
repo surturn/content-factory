@@ -1,0 +1,302 @@
+{
+ "part": 1,
+ "segments": [
+  {
+   "id": "hook",
+   "kind": "oncam",
+   "clip": "part_1__hook_snap",
+   "speech": [
+    0.2,
+    4.6
+   ],
+   "in": 0.0,
+   "zoom": [
+    [
+     1.7,
+     1.12
+    ]
+   ],
+   "text": "The future is AI-powered, but unfortunately your wallet is not."
+  },
+  {
+   "id": "intro",
+   "kind": "oncam",
+   "clip": "part_1__series-intro",
+   "speech": [
+    0.05,
+    7.52
+   ],
+   "in": 0.0,
+   "text": "I'm Sydney and this is Making AI Personal, Not Boring. Today: how AI is making your next device cost more."
+  },
+  {
+   "id": "L01",
+   "kind": "vo",
+   "clip": "part_1__voice_over",
+   "tr": "transcripts/small",
+   "speech": [
+    0.0,
+    5.52
+   ],
+   "in": 0.0,
+   "visual": [
+    {
+     "type": "screen",
+     "until_word": 6
+    },
+    {
+     "type": "mg",
+     "beat": "L01"
+    }
+   ],
+   "take_note": "Only take. Recording starts mid-word: 'This S10' is cut off, the first audible words are 'It has 8 gigs'.",
+   "text": "It has 8GB. And in cheap phones? Memory used to be a fifth of the parts cost. Now it's over half.",
+   "placeholder_note": "20% to 54% card"
+  },
+  {
+   "id": "L02",
+   "kind": "vo",
+   "clip": "part_1__voice_over",
+   "tr": "transcripts/small",
+   "speech": [
+    6.1,
+    7.58
+   ],
+   "visual": [
+    {
+     "type": "mg",
+     "beat": "L02"
+    }
+   ],
+   "take_note": "Only take.",
+   "text": "A PS5 has 16.",
+   "placeholder_note": "console graphic"
+  },
+  {
+   "id": "L03",
+   "kind": "vo",
+   "clip": "part_1__voice_over",
+   "tr": "transcripts/small",
+   "speech": [
+    8.1,
+    12.7
+   ],
+   "visual": [
+    {
+     "type": "mg",
+     "beat": "L03"
+    }
+   ],
+   "take_note": "Only take. '288' confirmed by an isolated large-v3-turbo pass (the small model heard '28').",
+   "text": "One AI chip carries 288GB. That's 18 PS5s. On one chip.",
+   "placeholder_note": "chip stack builds"
+  },
+  {
+   "id": "L04",
+   "kind": "vo",
+   "clip": "part_1__voice_over",
+   "tr": "transcripts/small",
+   "speech": [
+    14.86,
+    21.18
+   ],
+   "visual": [
+    {
+     "type": "mg",
+     "beat": "L04a",
+     "until_word": 8
+    },
+    {
+     "type": "mg",
+     "beat": "L04b"
+    }
+   ],
+   "take_note": "Only take.",
+   "text": "And they come in racks. 72 chips per cabinet, plus 17 terabytes of high-speed memory to feed them.",
+   "placeholder_note": "pull back to the rack"
+  },
+  {
+   "id": "L05",
+   "kind": "vo",
+   "clip": "part_1__voice_over",
+   "tr": "transcripts/small",
+   "speech": [
+    22.1,
+    26.12
+   ],
+   "visual": [
+    {
+     "type": "mg",
+     "beat": "L05"
+    }
+   ],
+   "take_note": "Only take. Says 'sold out for all of 2026' (known issue 5). No pickup recorded.",
+   "text": "The AI memory these racks use is sold out for all of 2026.",
+   "placeholder_note": "SOLD OUT stamp"
+  },
+  {
+   "id": "L06",
+   "kind": "vo",
+   "clip": "part_1__voice_over",
+   "tr": "transcripts/small",
+   "speech": [
+    27.04,
+    32.48
+   ],
+   "visual": [
+    {
+     "type": "mg",
+     "beat": "L06"
+    }
+   ],
+   "take_note": "Only take.",
+   "text": "Guess how many S10s' worth of memory one rack eats. Closest guess gets pinned.",
+   "placeholder_note": "countdown"
+  },
+  {
+   "id": "L07",
+   "kind": "vo",
+   "clip": "part_1__voice_over",
+   "tr": "transcripts/small",
+   "speech": [
+    33.66,
+    40.98
+   ],
+   "visual": [
+    {
+     "type": "mg",
+     "beat": "L07a",
+     "until_word": 11
+    },
+    {
+     "type": "mg",
+     "beat": "L07b"
+    }
+   ],
+   "take_note": "Only take.",
+   "text": "AI memory needs about three times the silicon for the same space. So one rack eats the memory of almost 10,000 S10s.",
+   "placeholder_note": "wafer split, then the 10,000 counter"
+  },
+  {
+   "id": "L08",
+   "kind": "vo",
+   "clip": "part_1__voice_over",
+   "tr": "transcripts/small",
+   "speech": [
+    42.34,
+    47.38
+   ],
+   "visual": [
+    {
+     "type": "mg",
+     "beat": "L08"
+    }
+   ],
+   "take_note": "Only take.",
+   "text": "Who makes it? Mostly three companies. Samsung, SK Hynix, Micron.",
+   "placeholder_note": "Samsung, SK Hynix, Micron logo cards"
+  },
+  {
+   "id": "L09",
+   "kind": "vo",
+   "clip": "part_1__voice_over",
+   "tr": "transcripts/small",
+   "speech": [
+    48.6,
+    60.6
+   ],
+   "visual": [
+    {
+     "type": "mg",
+     "beat": "L09a",
+     "until_word": 9
+    },
+    {
+     "type": "mg",
+     "beat": "L09b",
+     "until_word": 17
+    },
+    {
+     "type": "mg",
+     "beat": "L09c"
+    }
+   ],
+   "take_note": "Only take.",
+   "text": "Microsoft's budget went up 25 billion because of chip prices. Meta added 10 billion, blaming memory in particular. And OpenAI lined up deals that could need up to 40% of the world's RAM.",
+   "placeholder_note": "Microsoft, Meta, OpenAI stamp cards"
+  },
+  {
+   "id": "L10",
+   "kind": "vo",
+   "clip": "part_1__voice_over",
+   "tr": "transcripts/small",
+   "speech": [
+    61.42,
+    70.2
+   ],
+   "visual": [
+    {
+     "type": "mg",
+     "beat": "L10a",
+     "until_word": 13
+    },
+    {
+     "type": "mg",
+     "beat": "L10b"
+    }
+   ],
+   "take_note": "Only take. Says 'this year's memory' (optional pickup in the md).",
+   "text": "Up to 70% of this year's memory is expected to land in data centres. Your phone, laptop, PS5, even your car fight over the rest.",
+   "placeholder_note": "gadget carousel, then the 70% pie"
+  },
+  {
+   "id": "L11",
+   "kind": "vo",
+   "clip": "part_1__voice_over",
+   "tr": "transcripts/small",
+   "speech": [
+    70.82,
+    74.76
+   ],
+   "visual": [
+    {
+     "type": "mg",
+     "beat": "L11"
+    }
+   ],
+   "take_note": "Only take.",
+   "text": "So budget phones get pricier, or quietly ship with less RAM.",
+   "placeholder_note": "price tag rising, RAM shrinking"
+  },
+  {
+   "id": "L12",
+   "kind": "vo",
+   "clip": "part_1__voice_over",
+   "tr": "transcripts/small",
+   "speech": [
+    75.58,
+    79.02
+   ],
+   "visual": [
+    {
+     "type": "mg",
+     "beat": "L12"
+    }
+   ],
+   "take_note": "Only take.",
+   "text": "You can ignore AI. Its supply chain is not ignoring you.",
+   "placeholder_note": "black screen, white text"
+  },
+  {
+   "id": "outro",
+   "kind": "oncam",
+   "clip": "part_1__outro",
+   "speech": [
+    0.05,
+    6.64
+   ],
+   "in": 0.0,
+   "text": "Comment how close your guess was. They are spending record money, so why can't money fix this? That's Part 2."
+  }
+ ]
+}

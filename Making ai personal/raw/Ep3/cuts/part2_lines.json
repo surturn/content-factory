@@ -1,0 +1,84 @@
+[
+ {
+  "line": "L01",
+  "source": "part_2__voice_over",
+  "src_in": 0.0,
+  "src_out": 6.264999999999999,
+  "timeline_in": 11.1,
+  "dur": 6.267,
+  "audio": "cuts/part2/02_L01.wav",
+  "text": "A warehouse takes months. A chip factory takes years. Intel puts a typical one at 3 to 5 years.",
+  "take_note": "Only take. Recording starts mid-word: 'A warehouse' is clipped to '...arehouse'.",
+  "removed_pauses": []
+ },
+ {
+  "line": "L02",
+  "source": "part_2__voice_over",
+  "src_in": 6.365,
+  "src_out": 18.985000000000003,
+  "timeline_in": 17.367,
+  "dur": 12.367,
+  "audio": "cuts/part2/03_L02.wav",
+  "text": "And yes, they are building. SK Hynix's first Yongin fab is due in February 2027. Micron expects its first Idaho fab to start making wafers around mid 2027.",
+  "take_note": "Only take.",
+  "removed_pauses": [
+   [
+    12.67,
+    12.95
+   ]
+  ]
+ },
+ {
+  "line": "L03",
+  "source": "part_2__voice_over",
+  "src_in": 19.175,
+  "src_out": 30.655000000000015,
+  "timeline_in": 29.733,
+  "dur": 11.5,
+  "audio": "cuts/part2/04_L03.wav",
+  "text": "Here's the catch. Micron says AI memory takes about three times the silicon of regular RAM for the same capacity. So a factory that switches to it ships fewer total gigabytes.",
+  "take_note": "Only take.",
+  "removed_pauses": []
+ },
+ {
+  "line": "L04",
+  "source": "part_2__voice_over",
+  "src_in": 31.775,
+  "src_out": 47.825,
+  "timeline_in": 41.233,
+  "dur": 15.667,
+  "audio": "cuts/part2/05_L04.wav",
+  "text": "And the output is already spoken for. SK Hynix says DRAM and HBM are effectively sold out through 2029, counting deals still in talks. Signed long-term contracts already cover half of its 2027 and 2028 capacity.",
+  "take_note": "Only take. Says 'cover half'; the script says 'cover over half' (fact sheet: over 50%). Understates; pickup optional.",
+  "removed_pauses": [
+   [
+    41.69,
+    42.10000000000001
+   ]
+  ]
+ },
+ {
+  "line": "L05",
+  "source": "part_2__voice_over",
+  "src_in": 49.775,
+  "src_out": 62.035,
+  "timeline_in": 56.9,
+  "dur": 12.267,
+  "audio": "cuts/part2/06_L05.wav",
+  "text": "Micron's CEO says most of next year's memory is already sold, and he can't see when supply and demand will balance out. Its executives also warned that new factories won't ease prices right away.",
+  "take_note": "Only take. Two mumbled words after it (62.1 to 63.4 s) and an aside at 68 s are cut.",
+  "removed_pauses": []
+ },
+ {
+  "line": "L06",
+  "source": "part_2__voice_overoptional",
+  "src_in": 0.0,
+  "src_out": 8.394999999999998,
+  "timeline_in": 69.167,
+  "dur": 8.4,
+  "audio": "cuts/part2/07_L06.wav",
+  "text": "The next generation is booked too. SK Hynix says it has finalized its 2027 HBM volumes and prices with major customers.",
+  "take_note": "Only take, from voice_over(optional).mp4 as briefed.",
+  "removed_pauses": []
+ }
+]

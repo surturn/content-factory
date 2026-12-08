@@ -1,0 +1,141 @@
+{
+ "wav": "audio/vo/narration.wav",
+ "cues": [
+  {
+   "start": 0.25,
+   "end": 2.535,
+   "caption": "You'd notice if your best regular stopped coming.",
+   "para": 0,
+   "split": false,
+   "n": 1
+  },
+  {
+   "start": 2.907,
+   "end": 3.15,
+   "caption": "Right?",
+   "para": 0,
+   "split": false,
+   "n": 2
+  },
+  {
+   "start": 3.8,
+   "end": 7.675,
+   "caption": "Every other Saturday, Otis sat in the same chair at Brian's shop.",
+   "para": 1,
+   "split": false,
+   "n": 3
+  },
+  {
+   "start": 7.975,
+   "end": 9.863,
+   "caption": "Same cut. Same jokes.",
+   "para": 1,
+   "split": false,
+   "n": 4
+  },
+  {
+   "start": 10.163,
+   "end": 12.15,
+   "caption": "For a whole year, he was clockwork.",
+   "para": 1,
+   "split": false,
+   "n": 5
+  },
+  {
+   "start": 12.8,
+   "end": 16.001,
+   "caption": "Then one Saturday, he didn't come. Nobody noticed.",
+   "para": 2,
+   "split": false,
+   "n": 6
+  },
+  {
+   "start": 16.274,
+   "end": 19.15,
+   "caption": "Two weeks became three. His chair went cold.",
+   "para": 2,
+   "split": false,
+   "n": 7
+  },
+  {
+   "start": 19.7,
+   "end": 20.616,
+   "caption": "Brian never saw it.",
+   "para": 3,
+   "split": false,
+   "n": 8
+  },
+  {
+   "start": 21.216,
+   "end": 23.996,
+   "caption": "He was too busy doing the work, chair after chair.",
+   "para": 3,
+   "split": false,
+   "n": 9
+  },
+  {
+   "start": 24.4,
+   "end": 26.887,
+   "caption": "Otis visited 26 times a year,",
+   "para": 4,
+   "split": true,
+   "n": 10
+  },
+  {
+   "start": 26.887,
+   "end": 29.202,
+   "caption": "spending KES 800 each time.",
+   "para": 4,
+   "split": true,
+   "n": 11
+  },
+  {
+   "start": 29.5,
+   "end": 32.798,
+   "caption": "That's KES 20,800 a year, gone.",
+   "para": 5,
+   "split": false,
+   "n": 12
+  },
+  {
+   "start": 33.2,
+   "end": 34.884,
+   "caption": "And Otis is only one.",
+   "para": 6,
+   "split": false,
+   "n": 13
+  },
+  {
+   "start": 35.2,
+   "end": 37.126,
+   "caption": "Lucklotter spotted the gap,",
+   "para": 7,
+   "split": true,
+   "n": 14
+  },
+  {
+   "start": 37.126,
+   "end": 39.837,
+   "caption": "and sent Otis a note in Brian's voice.",
+   "para": 7,
+   "split": true,
+   "n": 15
+  },
+  {
+   "start": 40.2,
+   "end": 43.187,
+   "caption": "Brian didn't lift a finger. Otis just walked back in.",
+   "para": 8,
+   "split": false,
+   "n": 16
+  },
+  {
+   "start": 43.95,
+   "end": 47.838,
+   "caption": "Regulars stay, revenue builds, and it still feels personal.",
+   "para": 9,
+   "split": false,
+   "n": 17
+  }
+ ]
+}

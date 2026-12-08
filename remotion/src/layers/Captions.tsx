@@ -1,0 +1,34 @@
+import React from "react";
+import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
+import { loadFont as loadSans } from "@remotion/google-fonts/Inter";
+import { loadFont as loadSerif } from "@remotion/google-fonts/PlayfairDisplay";
+import type { Cue } from "../types";
+
+const sans = loadSans("normal", { weights: ["800"], subsets: ["latin"] }).fontFamily;
+const serif = loadSerif("italic", { weights: ["700"], subsets: ["latin"] }).fontFamily;
+
+// Safe zone: 80% wide, bottom edge at 72% of the height. The spoken word takes the accent colour.
+export const Captions: React.FC<{ cues: Cue[]; accent: string }> = ({ cues, accent }) => {
+  const { fps } = useVideoConfig();
+  const t = useCurrentFrame() / fps;
+  const cue = cues.find((c) => t >= c.start && t < c.end);
+  if (!cue) return null;
+  const spoken = cue.words.filter((w) => w.t <= t).length - 1;
+  return (
+    <AbsoluteFill>
+      <div style={{
+        position: "absolute", left: "10%", width: "80%", bottom: "28%",
+        display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "baseline", columnGap: 22,
+        lineHeight: 1.18, textShadow: "0 4px 18px rgba(0,0,0,0.85), 0 0 4px rgba(0,0,0,0.9)",
+      }}>
+        {cue.words.map((w, i) => (
+          <span key={i} style={{
+            fontFamily: w.em ? serif : sans, fontStyle: w.em ? "italic" : "normal",
+            fontWeight: w.em ? 700 : 800, fontSize: w.em ? 90 : 78,
+            color: i === spoken ? accent : "#fff",
+          }}>{w.em ? w.text : w.text.toUpperCase()}</span>
+        ))}
+      </div>
+    </AbsoluteFill>
+  );
+};

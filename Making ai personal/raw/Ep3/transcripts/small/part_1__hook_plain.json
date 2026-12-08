@@ -1,0 +1,68 @@
+[
+ {
+  "word": "The",
+  "start": 0.0,
+  "end": 0.48,
+  "prob": 0.738
+ },
+ {
+  "word": "future",
+  "start": 0.48,
+  "end": 0.88,
+  "prob": 0.976
+ },
+ {
+  "word": "is",
+  "start": 0.88,
+  "end": 1.32,
+  "prob": 0.989
+ },
+ {
+  "word": "AI",
+  "start": 1.32,
+  "end": 1.64,
+  "prob": 0.99
+ },
+ {
+  "word": "powered,",
+  "start": 1.64,
+  "end": 2.1,
+  "prob": 0.732
+ },
+ {
+  "word": "but",
+  "start": 2.7,
+  "end": 2.94,
+  "prob": 0.975
+ },
+ {
+  "word": "unfortunately",
+  "start": 2.94,
+  "end": 3.52,
+  "prob": 0.969
+ },
+ {
+  "word": "your",
+  "start": 3.52,
+  "end": 4.12,
+  "prob": 0.74
+ },
+ {
+  "word": "wallet",
+  "start": 4.12,
+  "end": 4.42,
+  "prob": 0.98
+ },
+ {
+  "word": "is",
+  "start": 4.42,
+  "end": 4.64,
+  "prob": 0.989
+ },
+ {
+  "word": "not.",
+  "start": 4.64,
+  "end": 4.86,
+  "prob": 0.966
+ }
+]

@@ -1,0 +1,28 @@
+{
+ "pass0": {
+  "input_i": "-27.31",
+  "input_tp": "-9.74",
+  "input_lra": "9.10",
+  "input_thresh": "-38.42",
+  "output_i": "-14.19",
+  "output_tp": "-1.50",
+  "output_lra": "5.70",
+  "output_thresh": "-24.98",
+  "normalization_type": "dynamic",
+  "target_offset": "0.19"
+ },
+ "pass1": {
+  "input_i": "-14.16",
+  "input_tp": "-3.10",
+  "input_lra": "8.20",
+  "input_thresh": "-25.13",
+  "output_i": "-13.36",
+  "output_tp": "-1.50",
+  "output_lra": "5.30",
+  "output_thresh": "-24.11",
+  "normalization_type": "dynamic",
+  "target_offset": "-0.64"
+ },
+ "gain_db": 14.729999999999999,
+ "foley_gain_db": -10.530000000000005
+}

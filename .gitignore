@@ -1,0 +1,37 @@
+# Code and text only. Footage, renders and generated files are not versioned.
+node_modules/
+.venv/
+venv*/
+__pycache__/
+.pytest_cache/
+.film/
+_*/
+!__init__.py
+*.bak-*
+
+# media
+*.mp4
+*.mov
+*.mkv
+*.webm
+*.wav
+*.mp3
+*.m4a
+*.aac
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.psd
+*.blend*
+*.zip
+
+# the one media asset the effects need
+!fx-assets/phantom-hand.mp4
+
+# secrets
+.env
+.env.*
+*.pem
+*.key

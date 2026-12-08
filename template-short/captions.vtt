@@ -1,0 +1,31 @@
+WEBVTT
+
+STYLE
+::cue {
+  font-family: "Arial Black", "Inter", system-ui, sans-serif;
+  font-weight: 900;
+  font-size: 76px;
+  line-height: 1.12;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: transparent;
+  -webkit-text-stroke: 7px #000000;
+  paint-order: stroke fill;
+  text-shadow: 0 6px 18px rgba(0, 0, 0, 0.55);
+  animation: cue-pop .16s cubic-bezier(.2, .9, .3, 1.3) both;
+}
+::cue(:future) { color: rgba(255, 255, 255, 0.55); }
+::cue(.em) { color: #ffd400; }
+@keyframes cue-pop { from { scale: 0.86; opacity: 0 } }
+
+c1
+00:00:00.500 --> 00:00:02.500 line:72%,end position:50%,center size:80% align:center
+<00:00:00.500>safe <00:00:01.000>zone <00:00:01.500>captions
+
+c2
+00:00:02.500 --> 00:00:05.000 line:72%,end position:50%,center size:80% align:center
+<00:00:02.500>edit <00:00:03.000>the <c.em><00:00:03.500>look</c> <00:00:04.000>here
+
+c3
+00:00:05.000 --> 00:00:08.000 line:72%,end position:50%,center size:80% align:center
+<00:00:05.000>every <00:00:05.600>project <00:00:06.200>inherits <00:00:06.800>it

@@ -1,0 +1,21 @@
+{
+  "name": "factory-remotion",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "studio": "remotion studio src/index.tsx",
+    "check": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.517",
+    "@remotion/google-fonts": "^4.0.517",
+    "@remotion/layout-utils": "^4.0.517",
+    "react": "19.2.0",
+    "react-dom": "19.2.0",
+    "remotion": "4.0.517"
+  },
+  "devDependencies": {
+    "@types/react": "19.2.2",
+    "typescript": "5.9.3"
+  }
+}

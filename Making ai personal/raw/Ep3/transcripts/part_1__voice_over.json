@@ -1,0 +1,1196 @@
+[
+ {
+  "word": "It",
+  "start": 0.0,
+  "end": 0.12,
+  "prob": 0.127
+ },
+ {
+  "word": "has",
+  "start": 0.12,
+  "end": 0.24,
+  "prob": 0.922
+ },
+ {
+  "word": "8GB.",
+  "start": 0.24,
+  "end": 0.84,
+  "prob": 0.781
+ },
+ {
+  "word": "And",
+  "start": 1.16,
+  "end": 1.4,
+  "prob": 0.751
+ },
+ {
+  "word": "in",
+  "start": 1.4,
+  "end": 1.56,
+  "prob": 0.964
+ },
+ {
+  "word": "chip",
+  "start": 1.56,
+  "end": 1.74,
+  "prob": 0.537
+ },
+ {
+  "word": "phones,",
+  "start": 1.74,
+  "end": 2.1,
+  "prob": 0.954
+ },
+ {
+  "word": "memory",
+  "start": 2.22,
+  "end": 2.52,
+  "prob": 0.988
+ },
+ {
+  "word": "used",
+  "start": 2.52,
+  "end": 2.72,
+  "prob": 0.987
+ },
+ {
+  "word": "to",
+  "start": 2.72,
+  "end": 2.86,
+  "prob": 0.995
+ },
+ {
+  "word": "be",
+  "start": 2.86,
+  "end": 2.98,
+  "prob": 0.996
+ },
+ {
+  "word": "a",
+  "start": 2.98,
+  "end": 3.12,
+  "prob": 0.925
+ },
+ {
+  "word": "fifth",
+  "start": 3.12,
+  "end": 3.32,
+  "prob": 0.92
+ },
+ {
+  "word": "of",
+  "start": 3.32,
+  "end": 3.5,
+  "prob": 0.992
+ },
+ {
+  "word": "the",
+  "start": 3.5,
+  "end": 3.64,
+  "prob": 0.965
+ },
+ {
+  "word": "part's",
+  "start": 3.64,
+  "end": 4.04,
+  "prob": 0.613
+ },
+ {
+  "word": "cost.",
+  "start": 4.04,
+  "end": 4.4,
+  "prob": 0.975
+ },
+ {
+  "word": "Now",
+  "start": 4.54,
+  "end": 4.74,
+  "prob": 0.989
+ },
+ {
+  "word": "it's",
+  "start": 4.74,
+  "end": 4.96,
+  "prob": 0.917
+ },
+ {
+  "word": "over",
+  "start": 4.96,
+  "end": 5.14,
+  "prob": 0.997
+ },
+ {
+  "word": "half.",
+  "start": 5.14,
+  "end": 5.44,
+  "prob": 0.993
+ },
+ {
+  "word": "A",
+  "start": 5.74,
+  "end": 6.26,
+  "prob": 0.993
+ },
+ {
+  "word": "PS5",
+  "start": 6.26,
+  "end": 6.72,
+  "prob": 0.985
+ },
+ {
+  "word": "has",
+  "start": 6.72,
+  "end": 7.08,
+  "prob": 0.994
+ },
+ {
+  "word": "16.",
+  "start": 7.08,
+  "end": 7.58,
+  "prob": 0.995
+ },
+ {
+  "word": "One",
+  "start": 7.9,
+  "end": 8.42,
+  "prob": 0.987
+ },
+ {
+  "word": "AI",
+  "start": 8.42,
+  "end": 8.64,
+  "prob": 0.979
+ },
+ {
+  "word": "chip",
+  "start": 8.64,
+  "end": 8.9,
+  "prob": 0.992
+ },
+ {
+  "word": "carries",
+  "start": 8.9,
+  "end": 9.3,
+  "prob": 0.999
+ },
+ {
+  "word": "28GB.",
+  "start": 9.3,
+  "end": 10.22,
+  "prob": 0.789
+ },
+ {
+  "word": "That's",
+  "start": 10.54,
+  "end": 10.88,
+  "prob": 0.998
+ },
+ {
+  "word": "18",
+  "start": 10.88,
+  "end": 11.18,
+  "prob": 0.999
+ },
+ {
+  "word": "PS5s",
+  "start": 11.18,
+  "end": 11.9,
+  "prob": 0.92
+ },
+ {
+  "word": "on",
+  "start": 11.9,
+  "end": 12.12,
+  "prob": 0.997
+ },
+ {
+  "word": "one",
+  "start": 12.12,
+  "end": 12.34,
+  "prob": 0.986
+ },
+ {
+  "word": "chip.",
+  "start": 12.34,
+  "end": 12.7,
+  "prob": 1.0
+ },
+ {
+  "word": "And",
+  "start": 14.82,
+  "end": 15.34,
+  "prob": 0.996
+ },
+ {
+  "word": "they",
+  "start": 15.34,
+  "end": 15.48,
+  "prob": 1.0
+ },
+ {
+  "word": "come",
+  "start": 15.48,
+  "end": 15.76,
+  "prob": 1.0
+ },
+ {
+  "word": "in",
+  "start": 15.76,
+  "end": 15.9,
+  "prob": 1.0
+ },
+ {
+  "word": "racks.",
+  "start": 15.9,
+  "end": 16.24,
+  "prob": 0.992
+ },
+ {
+  "word": "72",
+  "start": 16.44,
+  "end": 16.9,
+  "prob": 0.995
+ },
+ {
+  "word": "chips",
+  "start": 16.9,
+  "end": 17.26,
+  "prob": 0.997
+ },
+ {
+  "word": "per",
+  "start": 17.26,
+  "end": 17.52,
+  "prob": 1.0
+ },
+ {
+  "word": "cabinet,",
+  "start": 17.52,
+  "end": 17.96,
+  "prob": 0.999
+ },
+ {
+  "word": "plus",
+  "start": 18.18,
+  "end": 18.52,
+  "prob": 0.999
+ },
+ {
+  "word": "17",
+  "start": 18.52,
+  "end": 18.98,
+  "prob": 1.0
+ },
+ {
+  "word": "terabytes",
+  "start": 18.98,
+  "end": 19.44,
+  "prob": 0.705
+ },
+ {
+  "word": "of",
+  "start": 19.44,
+  "end": 19.62,
+  "prob": 1.0
+ },
+ {
+  "word": "high",
+  "start": 19.62,
+  "end": 19.82,
+  "prob": 1.0
+ },
+ {
+  "word": "-speed",
+  "start": 19.82,
+  "end": 20.0,
+  "prob": 0.948
+ },
+ {
+  "word": "memory",
+  "start": 20.0,
+  "end": 20.44,
+  "prob": 0.999
+ },
+ {
+  "word": "to",
+  "start": 20.44,
+  "end": 20.7,
+  "prob": 0.987
+ },
+ {
+  "word": "feed",
+  "start": 20.7,
+  "end": 20.96,
+  "prob": 0.573
+ },
+ {
+  "word": "them.",
+  "start": 20.96,
+  "end": 21.16,
+  "prob": 0.998
+ },
+ {
+  "word": "the",
+  "start": 22.0,
+  "end": 22.32,
+  "prob": 0.32
+ },
+ {
+  "word": "ai",
+  "start": 22.32,
+  "end": 22.62,
+  "prob": 0.77
+ },
+ {
+  "word": "memory",
+  "start": 22.62,
+  "end": 23.04,
+  "prob": 0.997
+ },
+ {
+  "word": "these",
+  "start": 23.04,
+  "end": 23.34,
+  "prob": 0.897
+ },
+ {
+  "word": "racks",
+  "start": 23.34,
+  "end": 23.6,
+  "prob": 0.849
+ },
+ {
+  "word": "used",
+  "start": 23.6,
+  "end": 23.98,
+  "prob": 0.983
+ },
+ {
+  "word": "is",
+  "start": 23.98,
+  "end": 24.3,
+  "prob": 0.995
+ },
+ {
+  "word": "sold",
+  "start": 24.3,
+  "end": 24.56,
+  "prob": 0.993
+ },
+ {
+  "word": "out",
+  "start": 24.56,
+  "end": 24.74,
+  "prob": 0.999
+ },
+ {
+  "word": "for",
+  "start": 24.74,
+  "end": 24.94,
+  "prob": 1.0
+ },
+ {
+  "word": "all",
+  "start": 24.94,
+  "end": 25.16,
+  "prob": 1.0
+ },
+ {
+  "word": "of",
+  "start": 25.16,
+  "end": 25.3,
+  "prob": 1.0
+ },
+ {
+  "word": "2026.",
+  "start": 25.3,
+  "end": 26.2,
+  "prob": 0.99
+ },
+ {
+  "word": "guess",
+  "start": 26.8,
+  "end": 27.44,
+  "prob": 0.942
+ },
+ {
+  "word": "how",
+  "start": 27.44,
+  "end": 27.64,
+  "prob": 0.999
+ },
+ {
+  "word": "many",
+  "start": 27.64,
+  "end": 27.88,
+  "prob": 0.999
+ },
+ {
+  "word": "extents",
+  "start": 27.88,
+  "end": 28.32,
+  "prob": 0.56
+ },
+ {
+  "word": "worth",
+  "start": 28.32,
+  "end": 28.48,
+  "prob": 0.987
+ },
+ {
+  "word": "of",
+  "start": 28.48,
+  "end": 28.66,
+  "prob": 0.997
+ },
+ {
+  "word": "memory",
+  "start": 28.66,
+  "end": 29.06,
+  "prob": 0.999
+ },
+ {
+  "word": "one",
+  "start": 29.06,
+  "end": 29.52,
+  "prob": 0.982
+ },
+ {
+  "word": "rack",
+  "start": 29.52,
+  "end": 29.78,
+  "prob": 0.968
+ },
+ {
+  "word": "eats",
+  "start": 29.78,
+  "end": 30.18,
+  "prob": 0.793
+ },
+ {
+  "word": "closest",
+  "start": 30.18,
+  "end": 31.06,
+  "prob": 0.898
+ },
+ {
+  "word": "guess",
+  "start": 31.06,
+  "end": 31.52,
+  "prob": 0.784
+ },
+ {
+  "word": "gets",
+  "start": 31.52,
+  "end": 32.04,
+  "prob": 0.985
+ },
+ {
+  "word": "pinned",
+  "start": 32.04,
+  "end": 32.44,
+  "prob": 0.961
+ },
+ {
+  "word": "ai",
+  "start": 33.7,
+  "end": 34.34,
+  "prob": 0.773
+ },
+ {
+  "word": "memory",
+  "start": 34.34,
+  "end": 34.72,
+  "prob": 0.997
+ },
+ {
+  "word": "needs",
+  "start": 34.72,
+  "end": 35.04,
+  "prob": 1.0
+ },
+ {
+  "word": "about",
+  "start": 35.04,
+  "end": 35.28,
+  "prob": 1.0
+ },
+ {
+  "word": "three",
+  "start": 35.28,
+  "end": 35.54,
+  "prob": 0.988
+ },
+ {
+  "word": "times",
+  "start": 35.54,
+  "end": 35.82,
+  "prob": 1.0
+ },
+ {
+  "word": "the",
+  "start": 35.82,
+  "end": 36.02,
+  "prob": 1.0
+ },
+ {
+  "word": "silicon",
+  "start": 36.02,
+  "end": 36.36,
+  "prob": 0.674
+ },
+ {
+  "word": "for",
+  "start": 36.36,
+  "end": 36.64,
+  "prob": 0.999
+ },
+ {
+  "word": "the",
+  "start": 36.64,
+  "end": 36.76,
+  "prob": 1.0
+ },
+ {
+  "word": "same",
+  "start": 36.76,
+  "end": 36.96,
+  "prob": 1.0
+ },
+ {
+  "word": "space",
+  "start": 36.96,
+  "end": 37.36,
+  "prob": 0.982
+ },
+ {
+  "word": "so",
+  "start": 37.36,
+  "end": 37.98,
+  "prob": 0.992
+ },
+ {
+  "word": "one",
+  "start": 37.98,
+  "end": 38.22,
+  "prob": 0.996
+ },
+ {
+  "word": "rack",
+  "start": 38.22,
+  "end": 38.48,
+  "prob": 0.957
+ },
+ {
+  "word": "eats",
+  "start": 38.48,
+  "end": 38.84,
+  "prob": 0.92
+ },
+ {
+  "word": "the",
+  "start": 38.84,
+  "end": 39.0,
+  "prob": 1.0
+ },
+ {
+  "word": "memory",
+  "start": 39.0,
+  "end": 39.32,
+  "prob": 1.0
+ },
+ {
+  "word": "of",
+  "start": 39.32,
+  "end": 39.5,
+  "prob": 1.0
+ },
+ {
+  "word": "almost",
+  "start": 39.5,
+  "end": 39.88,
+  "prob": 1.0
+ },
+ {
+  "word": "10",
+  "start": 39.88,
+  "end": 40.12,
+  "prob": 0.792
+ },
+ {
+  "word": "000",
+  "start": 40.12,
+  "end": 40.46,
+  "prob": 0.958
+ },
+ {
+  "word": "extents",
+  "start": 40.46,
+  "end": 41.14,
+  "prob": 0.82
+ },
+ {
+  "word": "who",
+  "start": 41.14,
+  "end": 42.66,
+  "prob": 0.959
+ },
+ {
+  "word": "makes",
+  "start": 42.66,
+  "end": 42.94,
+  "prob": 1.0
+ },
+ {
+  "word": "it",
+  "start": 42.94,
+  "end": 43.24,
+  "prob": 1.0
+ },
+ {
+  "word": "mostly",
+  "start": 43.24,
+  "end": 43.98,
+  "prob": 0.983
+ },
+ {
+  "word": "three",
+  "start": 43.98,
+  "end": 44.3,
+  "prob": 0.995
+ },
+ {
+  "word": "companies",
+  "start": 44.3,
+  "end": 44.88,
+  "prob": 1.0
+ },
+ {
+  "word": "samsung",
+  "start": 44.88,
+  "end": 45.7,
+  "prob": 0.982
+ },
+ {
+  "word": "sky",
+  "start": 45.7,
+  "end": 46.2,
+  "prob": 0.897
+ },
+ {
+  "word": "hynix",
+  "start": 46.2,
+  "end": 46.7,
+  "prob": 0.729
+ },
+ {
+  "word": "micron",
+  "start": 46.7,
+  "end": 47.32,
+  "prob": 0.933
+ },
+ {
+  "word": "microsoft's",
+  "start": 47.32,
+  "end": 49.28,
+  "prob": 0.99
+ },
+ {
+  "word": "budget",
+  "start": 49.28,
+  "end": 49.6,
+  "prob": 0.264
+ },
+ {
+  "word": "went",
+  "start": 49.6,
+  "end": 50.14,
+  "prob": 0.883
+ },
+ {
+  "word": "up",
+  "start": 50.14,
+  "end": 50.38,
+  "prob": 0.997
+ },
+ {
+  "word": "25",
+  "start": 50.38,
+  "end": 50.8,
+  "prob": 0.71
+ },
+ {
+  "word": "billion",
+  "start": 50.8,
+  "end": 51.32,
+  "prob": 0.976
+ },
+ {
+  "word": "because",
+  "start": 51.32,
+  "end": 51.76,
+  "prob": 0.952
+ },
+ {
+  "word": "of",
+  "start": 51.76,
+  "end": 51.98,
+  "prob": 0.994
+ },
+ {
+  "word": "cheap",
+  "start": 51.98,
+  "end": 52.24,
+  "prob": 0.917
+ },
+ {
+  "word": "prices.",
+  "start": 52.24,
+  "end": 52.74,
+  "prob": 0.958
+ },
+ {
+  "word": "Meta",
+  "start": 53.06,
+  "end": 53.66,
+  "prob": 0.951
+ },
+ {
+  "word": "added",
+  "start": 53.66,
+  "end": 54.08,
+  "prob": 0.984
+ },
+ {
+  "word": "10",
+  "start": 54.08,
+  "end": 54.4,
+  "prob": 0.952
+ },
+ {
+  "word": "billion,",
+  "start": 54.4,
+  "end": 54.72,
+  "prob": 0.994
+ },
+ {
+  "word": "blaming",
+  "start": 54.9,
+  "end": 55.24,
+  "prob": 0.926
+ },
+ {
+  "word": "memory",
+  "start": 55.24,
+  "end": 55.64,
+  "prob": 0.993
+ },
+ {
+  "word": "in",
+  "start": 55.64,
+  "end": 55.84,
+  "prob": 0.98
+ },
+ {
+  "word": "particular,",
+  "start": 55.84,
+  "end": 56.26,
+  "prob": 0.966
+ },
+ {
+  "word": "and",
+  "start": 56.84,
+  "end": 56.94,
+  "prob": 0.998
+ },
+ {
+  "word": "OpenAI",
+  "start": 56.94,
+  "end": 57.4,
+  "prob": 0.864
+ },
+ {
+  "word": "lined",
+  "start": 57.4,
+  "end": 57.74,
+  "prob": 0.993
+ },
+ {
+  "word": "up",
+  "start": 57.74,
+  "end": 57.9,
+  "prob": 0.983
+ },
+ {
+  "word": "deals",
+  "start": 57.9,
+  "end": 58.16,
+  "prob": 0.995
+ },
+ {
+  "word": "that",
+  "start": 58.16,
+  "end": 58.38,
+  "prob": 0.997
+ },
+ {
+  "word": "could",
+  "start": 58.38,
+  "end": 58.58,
+  "prob": 0.926
+ },
+ {
+  "word": "need",
+  "start": 58.58,
+  "end": 58.8,
+  "prob": 0.994
+ },
+ {
+  "word": "up",
+  "start": 58.8,
+  "end": 58.96,
+  "prob": 0.996
+ },
+ {
+  "word": "to",
+  "start": 58.96,
+  "end": 59.08,
+  "prob": 0.983
+ },
+ {
+  "word": "40",
+  "start": 59.08,
+  "end": 59.34,
+  "prob": 0.996
+ },
+ {
+  "word": "%",
+  "start": 59.34,
+  "end": 59.62,
+  "prob": 0.857
+ },
+ {
+  "word": "of",
+  "start": 59.62,
+  "end": 59.88,
+  "prob": 0.997
+ },
+ {
+  "word": "the",
+  "start": 59.88,
+  "end": 60.02,
+  "prob": 0.998
+ },
+ {
+  "word": "world's",
+  "start": 60.02,
+  "end": 60.42,
+  "prob": 0.995
+ },
+ {
+  "word": "RAM.",
+  "start": 60.42,
+  "end": 60.58,
+  "prob": 0.995
+ },
+ {
+  "word": "Up",
+  "start": 61.5,
+  "end": 61.86,
+  "prob": 0.992
+ },
+ {
+  "word": "to",
+  "start": 61.86,
+  "end": 62.0,
+  "prob": 0.999
+ },
+ {
+  "word": "70",
+  "start": 62.0,
+  "end": 62.32,
+  "prob": 0.997
+ },
+ {
+  "word": "%",
+  "start": 62.32,
+  "end": 62.66,
+  "prob": 0.988
+ },
+ {
+  "word": "of",
+  "start": 62.66,
+  "end": 62.92,
+  "prob": 0.998
+ },
+ {
+  "word": "this",
+  "start": 62.92,
+  "end": 63.12,
+  "prob": 0.997
+ },
+ {
+  "word": "year's",
+  "start": 63.12,
+  "end": 63.38,
+  "prob": 0.99
+ },
+ {
+  "word": "memory",
+  "start": 63.38,
+  "end": 63.76,
+  "prob": 0.998
+ },
+ {
+  "word": "is",
+  "start": 63.76,
+  "end": 64.02,
+  "prob": 1.0
+ },
+ {
+  "word": "expected",
+  "start": 64.02,
+  "end": 64.52,
+  "prob": 1.0
+ },
+ {
+  "word": "to",
+  "start": 64.52,
+  "end": 64.74,
+  "prob": 1.0
+ },
+ {
+  "word": "land",
+  "start": 64.74,
+  "end": 64.94,
+  "prob": 0.995
+ },
+ {
+  "word": "in",
+  "start": 64.94,
+  "end": 65.12,
+  "prob": 0.999
+ },
+ {
+  "word": "data",
+  "start": 65.12,
+  "end": 65.36,
+  "prob": 0.958
+ },
+ {
+  "word": "centers.",
+  "start": 65.36,
+  "end": 65.82,
+  "prob": 0.924
+ },
+ {
+  "word": "Your",
+  "start": 66.26,
+  "end": 66.5,
+  "prob": 0.998
+ },
+ {
+  "word": "phone,",
+  "start": 66.5,
+  "end": 66.8,
+  "prob": 0.998
+ },
+ {
+  "word": "laptop,",
+  "start": 67.08,
+  "end": 67.5,
+  "prob": 0.998
+ },
+ {
+  "word": "PS5,",
+  "start": 67.76,
+  "end": 68.28,
+  "prob": 0.983
+ },
+ {
+  "word": "even",
+  "start": 68.4,
+  "end": 68.66,
+  "prob": 0.999
+ },
+ {
+  "word": "your",
+  "start": 68.66,
+  "end": 68.84,
+  "prob": 0.999
+ },
+ {
+  "word": "car",
+  "start": 68.84,
+  "end": 69.14,
+  "prob": 0.999
+ },
+ {
+  "word": "fight",
+  "start": 69.14,
+  "end": 69.54,
+  "prob": 0.654
+ },
+ {
+  "word": "over",
+  "start": 69.54,
+  "end": 69.74,
+  "prob": 0.999
+ },
+ {
+  "word": "the",
+  "start": 69.74,
+  "end": 69.88,
+  "prob": 1.0
+ },
+ {
+  "word": "rest.",
+  "start": 69.88,
+  "end": 70.22,
+  "prob": 0.999
+ },
+ {
+  "word": "So",
+  "start": 70.58,
+  "end": 70.92,
+  "prob": 0.997
+ },
+ {
+  "word": "budget",
+  "start": 70.92,
+  "end": 71.2,
+  "prob": 0.788
+ },
+ {
+  "word": "phones",
+  "start": 71.2,
+  "end": 71.6,
+  "prob": 0.991
+ },
+ {
+  "word": "get",
+  "start": 71.6,
+  "end": 71.98,
+  "prob": 0.999
+ },
+ {
+  "word": "pricier",
+  "start": 71.98,
+  "end": 72.58,
+  "prob": 0.997
+ },
+ {
+  "word": "or",
+  "start": 72.58,
+  "end": 73.02,
+  "prob": 0.884
+ },
+ {
+  "word": "quietly",
+  "start": 73.02,
+  "end": 73.62,
+  "prob": 0.999
+ },
+ {
+  "word": "ship",
+  "start": 73.62,
+  "end": 73.94,
+  "prob": 0.905
+ },
+ {
+  "word": "with",
+  "start": 73.94,
+  "end": 74.18,
+  "prob": 1.0
+ },
+ {
+  "word": "less",
+  "start": 74.18,
+  "end": 74.46,
+  "prob": 1.0
+ },
+ {
+  "word": "RAM.",
+  "start": 74.46,
+  "end": 74.76,
+  "prob": 0.998
+ },
+ {
+  "word": "You",
+  "start": 75.16,
+  "end": 75.7,
+  "prob": 0.999
+ },
+ {
+  "word": "can",
+  "start": 75.7,
+  "end": 75.86,
+  "prob": 1.0
+ },
+ {
+  "word": "ignore",
+  "start": 75.86,
+  "end": 76.22,
+  "prob": 0.999
+ },
+ {
+  "word": "AI.",
+  "start": 76.22,
+  "end": 76.64,
+  "prob": 0.995
+ },
+ {
+  "word": "Its",
+  "start": 76.86,
+  "end": 77.06,
+  "prob": 0.974
+ },
+ {
+  "word": "supply",
+  "start": 77.06,
+  "end": 77.4,
+  "prob": 1.0
+ },
+ {
+  "word": "chain",
+  "start": 77.4,
+  "end": 77.74,
+  "prob": 1.0
+ },
+ {
+  "word": "is",
+  "start": 77.74,
+  "end": 77.98,
+  "prob": 1.0
+ },
+ {
+  "word": "not",
+  "start": 77.98,
+  "end": 78.22,
+  "prob": 1.0
+ },
+ {
+  "word": "ignoring",
+  "start": 78.22,
+  "end": 78.68,
+  "prob": 0.999
+ },
+ {
+  "word": "you.",
+  "start": 78.68,
+  "end": 78.98,
+  "prob": 1.0
+ },
+ {
+  "word": "Thank",
+  "start": 80.72,
+  "end": 80.76,
+  "prob": 0.027
+ },
+ {
+  "word": "you.",
+  "start": 80.76,
+  "end": 80.8,
+  "prob": 0.994
+ }
+]

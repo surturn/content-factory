@@ -1,0 +1,10 @@
+faster-whisper==1.2.1
+# faster-whisper 1.2.1 calls av.open(metadata_errors=...), removed in PyAV 19.
+# Keep PyAV at 18.1.1 until a faster-whisper release supports PyAV 19.
+av==18.1.1
+# CUDA 12 runtime pieces CTranslate2 needs on Windows (cuBLAS + cuDNN 9)
+nvidia-cublas-cu12
+nvidia-cudnn-cu12==9.*
+numpy
+# punch-in face detection (YuNet model in tools/models/)
+opencv-python>=5.1

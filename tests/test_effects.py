@@ -1,0 +1,96 @@
+import sys
+from pathlib import Path
+
+import pytest
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from build_short import Seg
+from fx.effects import EffectError, FxEvent, check_effects, resolve_effects
+
+WORDS = [{"word": f"w{i}", "start": i * 1.0, "end": i * 1.0 + 0.4} for i in range(12)]
+SEGS = [Seg(0.0, 4.0, at=0.0, words=[0, 1, 2, 3]), Seg(8.0, 12.0, at=4.0, words=[8, 9, 10, 11])]
+
+
+def one(**kw):
+    return {"effects": [{"name": "text-behind", "intent": "emphasis", "first": 8, "last": 10,
+                         "text": "HI", **kw}]}
+
+
+def ev(a, b):
+    return FxEvent("text-behind", "emphasis", a, b, "x", None)
+
+
+def test_words_map_to_film_time():
+    [e] = resolve_effects(one(), WORDS, SEGS)
+    assert (e.start, e.end) == (4.0, 6.4)
+
+
+def test_cut_word_is_named():
+    with pytest.raises(EffectError, match=r"text-behind.*word 5"):
+        resolve_effects(one(first=5), WORDS, SEGS)
+
+
+@pytest.mark.parametrize("kw", [{"name": "glitch"}, {"intent": "decoration"}, {"text": ""}])
+def test_bad_effect_refused(kw):
+    with pytest.raises(EffectError):
+        resolve_effects(one(**kw), WORDS, SEGS)
+
+
+def test_one_short_word_is_held_long_enough_to_read():
+    [e] = resolve_effects(one(first=1, last=1), WORDS, SEGS)
+    assert e.end - e.start == pytest.approx(1.2)
+
+
+def test_zoom_through_stays_under_half_a_second():
+    [e] = resolve_effects(one(name="zoom-through", intent="transition", text=None), WORDS, SEGS)
+    assert e.end - e.start < 0.5
+
+
+def test_gap_over_10s_reported():
+    assert any("10" in p for p in check_effects([ev(0, 2), ev(15, 17)], 20.0))
+
+
+def test_two_starts_within_3s_reported():
+    assert check_effects([ev(0, 1), ev(2, 3)], 8.0)
+
+
+def test_good_spacing_passes():
+    assert check_effects([ev(1, 3), ev(9, 11)], 15.0) == []
+
+
+def test_long_tail_without_effects_reported():
+    assert check_effects([ev(1, 3)], 20.0)
+
+
+# hook (words 4-5) played first, then everything, so the hook repeats
+HOOKED = [Seg(4.0, 6.0, at=0.0, words=[4, 5]), Seg(0.0, 8.0, at=2.0, words=list(range(8)))]
+# hook moved, not repeated
+MOVED = [Seg(4.0, 6.0, at=0.0, words=[4, 5]), Seg(0.0, 4.0, at=2.0, words=[0, 1, 2, 3]),
+         Seg(6.0, 8.0, at=6.0, words=[6, 7])]
+
+
+def test_range_across_a_moved_hook_is_refused():
+    for first, last in [(3, 4), (2, 5)]:
+        with pytest.raises(EffectError, match="back to back"):
+            resolve_effects(one(first=first, last=last), WORDS, MOVED)
+
+
+def test_effect_can_target_the_repeat_of_the_hook():
+    [cold] = resolve_effects(one(first=4, last=5), WORDS, HOOKED)
+    [again] = resolve_effects(one(first=4, last=5, occurrence=2), WORDS, HOOKED)
+    assert (cold.start, again.start) == (0.0, 6.0)
+
+
+def test_range_that_spans_the_cold_open_uses_the_straight_run():
+    [e] = resolve_effects(one(first=3, last=6), WORDS, HOOKED)
+    assert (e.start, e.end) == (5.0, 8.4)
+
+
+def test_missing_occurrence_is_refused():
+    with pytest.raises(EffectError, match="back to back"):
+        resolve_effects(one(first=0, last=1, occurrence=2), WORDS, HOOKED)
+
+
+def test_words_that_become_neighbours_after_a_move_are_one_run():
+    [e] = resolve_effects(one(first=3, last=6), WORDS, MOVED)
+    assert (e.start, e.end) == (5.0, 6.4)
