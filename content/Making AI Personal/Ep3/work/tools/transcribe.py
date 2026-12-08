@@ -1,5 +1,5 @@
 """Ep3 step 2: word-level transcripts for every clip (faster-whisper small, CUDA fp16).
-Reads audio/*.wav, writes transcripts/<stem>.json  [{"word","start","end","prob"}]."""
+Reads audio/*.wav, writes ep3-transcripts/<stem>.json  [{"word","start","end","prob"}]."""
 import json, sys
 from pathlib import Path
 sys.path.insert(0, r"C:\Users\semutryr\Desktop\Content")
@@ -8,7 +8,7 @@ add_cuda_dll_dirs()
 from faster_whisper import WhisperModel
 
 here = Path(__file__).resolve().parent.parent
-out = here / "transcripts"; out.mkdir(exist_ok=True)
+out = here / "ep3-transcripts"; out.mkdir(exist_ok=True)
 MODEL = sys.argv[1] if len(sys.argv) > 1 else "small"
 model = WhisperModel(MODEL, device="cuda", compute_type="float16")
 # glossary only (names), not the script, so the transcript shows what was really said

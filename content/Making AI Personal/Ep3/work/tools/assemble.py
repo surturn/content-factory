@@ -36,7 +36,7 @@ from cards import make_card  # noqa: E402
 
 EP3 = Path(__file__).resolve().parent.parent
 import os
-TRANS = EP3 / os.environ.get("EP3_TRANSCRIPTS", "transcripts")
+TRANS = EP3 / os.environ.get("EP3_TRANSCRIPTS", "ep3-transcripts")
 FPS = 30
 FADE = 6 / FPS                     # 6-frame audio fades on on-camera pieces
 VO_GAP = 0.25                      # dead air between voiceover lines

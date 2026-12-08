@@ -88,14 +88,19 @@ def refresh_finished(content: Path = CONTENT, finished: Path = FINISHED) -> list
     """Hardlink every video in every final/ into finished/. Returns warnings.
     Never removes the last copy of a file."""
     wanted: dict[Path, tuple[Path, Path]] = {}
+    warnings = []
     for ep in episodes(content):
         if not (ep / "final").is_dir():
             continue
         for video in sorted((ep / "final").iterdir()):
             if video.is_file() and video.suffix.lower() in VIDEO_EXTS:
-                wanted[finished / ep.parent.name / f"{ep.name}_{video.name}"] = (ep, video)
+                listed = finished / ep.parent.name / f"{ep.name}_{video.name}"
+                if listed in wanted:
+                    warnings.append(f"{episode_name(ep)}/final/{video.name}: not listed, another video "
+                                    f"already uses the name {listed.name}")
+                    continue
+                wanted[listed] = (ep, video)
 
-    warnings = []
     for listed in sorted(finished.glob("*/*")):
         if listed.suffix.lower() not in VIDEO_EXTS or listed in wanted:
             continue
