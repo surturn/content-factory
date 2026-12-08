@@ -48,7 +48,7 @@ LOW_Y = 1180                       # caption centre below the chin (plate ends a
 VOICE_CHAIN = ("highpass=f=80,afftdn=nf=-25,equalizer=f=250:t=q:w=1:g=-2,"
                "equalizer=f=3500:t=q:w=1.2:g=2.5,acompressor=threshold=-18dB:ratio=3:attack=5:release=80:makeup=2,"
                "deesser=i=0.4")
-DEVICE_CARE = EP3 / "Part 1" / "Screen_Recording_20261129_131248_Device care.mp4"
+DEVICE_CARE = EP3.parent / "raw" / "Part 1" / "Screen_Recording_20261129_131248_Device care.mp4"
 DC_WINDOW = (2.2, 6.0)             # Device care: settled screen, before the toggle and scroll
 DC_CROP = (0, 1010, 720, 180)      # x, y, w, h: the Memory block (heading, 64% used, 5.2 GB / 8 GB, bar)
 

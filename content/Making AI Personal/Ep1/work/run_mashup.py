@@ -128,8 +128,9 @@ def process_video_mashup(
 
 
 if __name__ == "__main__":
-    INPUT_DIR = "."  # Looks in current Ep1 folder
-    VOICEOVER_FILE = "voiceover_screenrecording.mp4"
-    OUTPUT_FILE = "Making_AI_Personal_Final_Render.mp4"
+    EPISODE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    INPUT_DIR = os.path.join(EPISODE, "raw")
+    VOICEOVER_FILE = os.path.join(INPUT_DIR, "voiceover_screenrecording.mp4")
+    OUTPUT_FILE = os.path.join(EPISODE, "final", "Making_AI_Personal_Final_Render.mp4")
     
     process_video_mashup(INPUT_DIR, VOICEOVER_FILE, OUTPUT_FILE)

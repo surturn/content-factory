@@ -36,7 +36,7 @@ def resolve_look(value: str | dict | None, presets: dict) -> dict:
     if look["backdrop"] not in BACKDROPS:
         raise LookError(f"backdrop must be one of {', '.join(BACKDROPS)}, not {look['backdrop']!r}")
     if look["backdrop"] == "image" and not look.get("image"):
-        raise LookError('backdrop "image" needs "image": a file inside the content project')
+        raise LookError('backdrop "image" needs "image": a file inside the episode folder')
     return look
 
 

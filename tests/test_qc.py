@@ -17,16 +17,18 @@ def test_box_partly_outside_is_clipped():
 
 
 def test_a_rejected_render_leaves_the_earlier_video_alone(tmp_path):
-    out, new = tmp_path / "clip.mp4", tmp_path / "final.mp4"
+    out, new = tmp_path / "final" / "clip.mp4", tmp_path / "render.mp4"
+    bad = tmp_path / "work" / "clip.rejected.mp4"
+    out.parent.mkdir()
     out.write_bytes(b"good")
     new.write_bytes(b"dark")
-    kept = publish(new, out, dark=[(1.0, 40.0)])
-    assert out.read_bytes() == b"good"
-    assert kept.name == "clip.rejected.mp4" and kept.read_bytes() == b"dark"
+    assert publish(new, out, dark=[(1.0, 40.0)], rejected=bad) == bad
+    assert out.read_bytes() == b"good" and bad.read_bytes() == b"dark"
+    assert list(out.parent.iterdir()) == [out]
 
 
 def test_a_passing_render_replaces_the_video(tmp_path):
     out, new = tmp_path / "clip.mp4", tmp_path / "final.mp4"
     out.write_bytes(b"old")
     new.write_bytes(b"new")
-    assert publish(new, out, dark=[]) == out and out.read_bytes() == b"new"
+    assert publish(new, out, dark=[], rejected=tmp_path / "bad.mp4") == out and out.read_bytes() == b"new"

@@ -1,6 +1,6 @@
 """The remotion engine: base.mp4 -> cut-out frames -> Remotion -> audio.
 
-Everything lives in <project>/projects/<name>/.fx, which survives a rebuild
+Everything lives in <episode>/work/projects/<name>/.fx, which survives a rebuild
 (make_project keeps dot folders), so a stopped cut-out run resumes.
 """
 from __future__ import annotations
