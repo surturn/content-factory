@@ -477,9 +477,7 @@ def write_vtt(cues: list[Cue], path: Path, speech: bool = False) -> None:
                 f"size:{round(sz['width'] * 100)}% align:center")
     parts = [header, ""]
     if speech:
-        first, _, styles = header.partition("
-
-")
+        first, _, styles = header.partition("\n\n")
         note = f"{SPEECH_NOTE} {speech_print([' '.join(w for _, w, _ in c.words) for c in cues])}"
         parts = [first, "", note, "", styles, ""]
     for i, c in enumerate(cues, 1):
