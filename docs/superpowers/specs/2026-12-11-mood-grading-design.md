@@ -1,6 +1,6 @@
 # Lighting and shading: warm look and mood moments
 
-2026-12-11. Status: waiting for Sydney's approval.
+2026-12-11. Status: approved by Sydney 2026-12-11.
 
 ## Intent
 
@@ -78,7 +78,7 @@ separately, and the build says so.
   `ffmpeg` to the base video and cut-out frames, and moods use CSS filters. Sydney is told.
 - The upgrade could change existing effects. All 15 are rendered again and checked.
 - Generating the LUT needs a one-off Python environment. If it will not install on Windows,
-  a ready grade from `@remotion/luts` stands in, and Sydney is told.
+  a cube made from our own curves stands in, and Sydney is told.
 - No HDR clip is on hand. The tone map is tested on a made one until Sydney films one.
 
 ## Done means
