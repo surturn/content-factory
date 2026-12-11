@@ -255,8 +255,15 @@ def render_remotion(content: Path, proj: Path, raw: Path, segs: list, cues: list
         ok, note = cutout_verdict(stats, bs.CFG["fx"]["jitter_limit"])
         if not ok:
             print(f"  WARNING  cut-out not used, so the {look['name']} backdrop is NOT in this "
-                  f"video (footage as filmed, text in front). {note}")
+                  f"video (the room is not dimmed or blurred, text in front). {note}")
     extras = stage_effects(content, work, events)
+    if look.get("lut"):
+        cube = bs.ROOT / look["lut"]
+        if not cube.is_file():
+            sys.exit(f"the {look['name']} look needs {look['lut']}")
+        (work / "fx").mkdir(exist_ok=True)
+        shutil.copyfile(cube, work / "fx" / "look.cube")
+        look = {**look, "lut": "fx/look.cube"}
     props = write_props(proj, framed, cues, events, look, cut, ok, extras,
                         stage_footage(content, work, framed, foot))
     silent = work / "silent.mp4"

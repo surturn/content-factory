@@ -2,6 +2,7 @@
 import React from "react";
 import { AbsoluteFill, OffthreadVideo, Sequence, staticFile } from "remotion";
 import { grade } from "../grade";
+import { BaseVideo } from "../grading";
 import { Speaker } from "./Speaker";
 import type { Box, FootageItem } from "../types";
 
@@ -46,7 +47,7 @@ export const Footage: React.FC<Props> = ({ item, from, shot, cutDir, base, level
         <div style={at(slot)}>{film(<Speaker dir={cutDir} level={level} />)}</div>
       ) : (
         <div style={{ ...at(slot), borderRadius: 24 }}>
-          {film(<OffthreadVideo muted src={staticFile(base)} style={{ width: "100%", height: "100%", objectFit: "cover", filter: grade(level) }} />)}
+          {film(<BaseVideo src={base} style={{ width: "100%", height: "100%", objectFit: "cover", filter: grade(level) }} />)}
         </div>
       )}
     </AbsoluteFill>

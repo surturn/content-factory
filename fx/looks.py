@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 
 TEMPLATE = Path(__file__).resolve().parents[1] / "template-short" / "template.json"
-BACKDROPS = ("original", "darken", "soft", "color", "image")
+BACKDROPS = ("original", "darken", "soft", "dim", "color", "image")
 
 
 class LookError(Exception):

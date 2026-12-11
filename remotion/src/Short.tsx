@@ -4,6 +4,7 @@ import { Background } from "./layers/Background";
 import { Speaker } from "./layers/Speaker";
 import { Captions } from "./layers/Captions";
 import { Footage } from "./layers/Footage";
+import { GradeContext, useGradeEffects } from "./grading";
 import { TextBehind } from "./effects/TextBehind";
 import { FloatingCard } from "./effects/FloatingCard";
 import { zoomThrough } from "./effects/ZoomThrough";
@@ -23,6 +24,7 @@ export const Short: React.FC<ShortProps> = (p) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
+  const graded = useGradeEffects(p.look);
 
   // Camera: slow drift, plus the punch-in framing of the current cut, anchored on the face.
   const drift = interpolate(frame, [0, Math.max(1, p.durationInFrames - 1)], [1, 1 + p.look.drift]);
@@ -50,6 +52,7 @@ export const Short: React.FC<ShortProps> = (p) => {
     </AbsoluteFill>
   );
   return (
+    <GradeContext.Provider value={graded}>
     <AbsoluteFill style={{ backgroundColor: "#05070c" }}>
       <AbsoluteFill style={{ transform: `scale(${scale})`, transformOrigin: origin }}>
         <Background src={p.base} look={p.look} cut={cut} />
@@ -85,5 +88,6 @@ export const Short: React.FC<ShortProps> = (p) => {
       })}
       <Captions cues={p.cues} accent={p.look.accent} bottomAt={showing?.boxes.captionBottom} />
     </AbsoluteFill>
+    </GradeContext.Provider>
   );
 };

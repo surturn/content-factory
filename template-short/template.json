@@ -82,10 +82,11 @@
     "jitter_limit": 0.25,
     "face_luma_floor": 80,
     "looks": {
-      "natural": {"backdrop": "original", "grade": 1.0,  "vignette": 0.0, "drift": 0.03, "accent": "#ffd400", "color": "#10141f", "image": ""},
-      "soft":    {"backdrop": "soft",     "grade": 1.05, "vignette": 0.4, "drift": 0.04, "accent": "#ffd400", "color": "#10141f", "image": ""},
-      "studio":  {"backdrop": "darken",   "grade": 1.1,  "vignette": 1.0, "drift": 0.06, "accent": "#ffd400", "color": "#10141f", "image": ""},
-      "solid":   {"backdrop": "color",    "grade": 1.08, "vignette": 0.6, "drift": 0.05, "accent": "#ffd400", "color": "#10141f", "image": ""}
+      "natural": {"backdrop": "original", "grade": 1.0,  "vignette": 0.0, "drift": 0.03, "accent": "#ffd400", "color": "#10141f", "image": "", "temperature": 0, "lut": ""},
+      "soft":    {"backdrop": "soft",     "grade": 1.05, "vignette": 0.4, "drift": 0.04, "accent": "#ffd400", "color": "#10141f", "image": "", "temperature": 0, "lut": ""},
+      "warm":    {"backdrop": "dim",      "grade": 1.05, "vignette": 0.8, "drift": 0.04, "accent": "#ffd400", "color": "#10141f", "image": "", "temperature": 0.3, "lut": "vendor/ghost-editor/portra400.cube"},
+      "studio":  {"backdrop": "darken",   "grade": 1.1,  "vignette": 1.0, "drift": 0.06, "accent": "#ffd400", "color": "#10141f", "image": "", "temperature": 0, "lut": ""},
+      "solid":   {"backdrop": "color",    "grade": 1.08, "vignette": 0.6, "drift": 0.05, "accent": "#ffd400", "color": "#10141f", "image": "", "temperature": 0, "lut": ""}
     }
   }
 }
