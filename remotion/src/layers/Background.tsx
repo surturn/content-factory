@@ -39,6 +39,6 @@ const Backdrop: React.FC<{ src: string; look: Look; cut: boolean }> = ({ src, lo
 export const Background: React.FC<{ src: string; look: Look; cut: boolean }> = (props) => (
   <>
     <Backdrop {...props} />
-    <Film />
+    <Film strength={props.cut ? 1 : 0.35} />
   </>
 );

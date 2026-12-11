@@ -69,3 +69,9 @@ def test_warm_turns_cold_in_a_mood(tmp_path):
     _, (r0, _, b0) = still(tmp_path, "warm", cut=True, frame=10, moods=gloom())
     _, (r1, _, b1) = still(tmp_path, "warm", cut=True, frame=45, moods=gloom())
     assert (r1 - b1) < (r0 - b0) / 4
+
+
+def test_without_a_cut_out_a_face_that_passes_normally_passes_in_a_mood(tmp_path):
+    # A face at the normal floor (80) must stay above the mood floor (55).
+    face, _ = still(tmp_path, "natural", frame=45, moods=gloom(), grey="0x505050")
+    assert sum(face) / 3 >= 55

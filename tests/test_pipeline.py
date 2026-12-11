@@ -9,7 +9,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from build_short import Seg, probe
-from fx.pipeline import cover, cutout_verdict, frame_ids, hdr_filter, head_top, make_base, reuse_frames
+from fx.pipeline import bare_props, cover, cutout_verdict, frame_ids, hdr_filter, head_top, make_base, reuse_frames
 
 
 @pytest.fixture(scope="module")
@@ -118,3 +118,8 @@ def test_hdr_base_comes_out_bt709(tmp_path, transfer):
     assert probe(raw)["transfer"] == transfer
     make_base(raw, [Seg(0.0, 1.0, at=0.0)], tmp_path / "base.mp4")
     assert probe(tmp_path / "base.mp4")["transfer"] == "bt709"
+
+
+def test_the_torn_page_still_keeps_the_mood():
+    bare = bare_props({"cues": [1], "effects": [1], "footage": [1], "moods": [1], "look": {}})
+    assert bare == {"cues": [], "effects": [], "footage": [], "moods": [1], "look": {}}

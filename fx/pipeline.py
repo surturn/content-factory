@@ -221,6 +221,11 @@ def stage_footage(content: Path, work: Path, segs: list, foot: list) -> list[dic
     return out
 
 
+def bare_props(props: dict) -> dict:
+    """The picture alone, for the page a tear is made of: no text, but the same colour."""
+    return {**props, "cues": [], "effects": [], "footage": []}
+
+
 def write_props(proj: Path, segs: list, cues: list, events: list, look: dict,
                 cut: str | None, matte_ok: bool, extras: list[dict] | None = None,
                 footage: list[dict] | None = None, moods: list = ()) -> Path:
@@ -269,8 +274,8 @@ def render_remotion(content: Path, proj: Path, raw: Path, segs: list, cues: list
         cut, stats = cut_speaker(raw, segs, work)
         ok, note = cutout_verdict(stats, bs.CFG["fx"]["jitter_limit"])
         if not ok:
-            print(f"  WARNING  cut-out not used, so the {look['name']} backdrop is NOT in this "
-                  f"video (the room is not dimmed or blurred, text in front). {note}")
+            print(f"  WARNING  cut-out not used with the {look['name']} look: the room is not dimmed or "
+                  f"blurred, text is in front, and a mood darkens the face too. {note}")
     extras = stage_effects(content, work, events)
     if look.get("lut"):
         cube = bs.ROOT / look["lut"]
@@ -287,8 +292,7 @@ def render_remotion(content: Path, proj: Path, raw: Path, segs: list, cues: list
     if stills:
         # The torn page is the finished picture (look and camera included), without text.
         bare = work / "props-bare.json"
-        bare.write_text(json.dumps({**json.loads(props.read_text(encoding="utf-8")),
-                                    "cues": [], "effects": [], "footage": [], "moods": []}), encoding="utf-8")
+        bare.write_text(json.dumps(bare_props(json.loads(props.read_text(encoding="utf-8")))), encoding="utf-8")
         for still in sorted(stills):
             frame = int(Path(still).stem.split("-")[1])
             bs.run([npx, "remotion", "still", "src/index.tsx", "Short", str(work / still),

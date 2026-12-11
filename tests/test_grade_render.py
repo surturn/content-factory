@@ -18,9 +18,9 @@ CUBE = ROOT / "vendor" / "ghost-editor" / "portra400.cube"
 pytestmark = pytest.mark.skipif(not (REMOTION / "node_modules").is_dir(), reason="remotion not installed")
 
 
-def still(d, look, cut=False, frame=10, **extra):
+def still(d, look, cut=False, frame=10, grey="0x808080", **extra):
     """The frame's pixel at the centre (the speaker's place) and near a side (the room)."""
-    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=0x808080:s=1080x1920:r=30:d=3",
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", f"color=c={grey}:s=1080x1920:r=30:d=3",
                     "-c:v", "libx264", "-pix_fmt", "yuv420p", str(d / "base.mp4")], check=True)
     shutil.copy(CUBE, d / "look.cube")
     if cut:  # a grey square for a speaker in the middle of a clear frame
