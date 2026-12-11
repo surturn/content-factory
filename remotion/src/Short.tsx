@@ -3,6 +3,7 @@ import { AbsoluteFill, interpolate, Sequence, useCurrentFrame, useVideoConfig } 
 import { Background } from "./layers/Background";
 import { Speaker } from "./layers/Speaker";
 import { Captions } from "./layers/Captions";
+import { Footage } from "./layers/Footage";
 import { TextBehind } from "./effects/TextBehind";
 import { FloatingCard } from "./effects/FloatingCard";
 import { zoomThrough } from "./effects/ZoomThrough";
@@ -40,6 +41,14 @@ export const Short: React.FC<ShortProps> = (p) => {
       {cut && <Speaker dir={p.cutDir as string} level={p.look.grade} />}
     </AbsoluteFill>
   );
+  const footage = p.footage ?? [];
+  const showing = footage.find((f) => t >= f.start - 1e-3 && t < f.end - 1e-3);
+  const still = (
+    <AbsoluteFill>
+      <Background src={p.base} look={p.look} cut={cut} />
+      {cut && <Speaker dir={p.cutDir as string} level={p.look.grade} />}
+    </AbsoluteFill>
+  );
   return (
     <AbsoluteFill style={{ backgroundColor: "#05070c" }}>
       <AbsoluteFill style={{ transform: `scale(${scale})`, transformOrigin: origin }}>
@@ -66,7 +75,15 @@ export const Short: React.FC<ShortProps> = (p) => {
       }))}
       {p.effects.filter((e) => e.name === "floating-card").map((e, i) =>
         timed(e, fps, i, (n) => <FloatingCard text={e.text ?? ""} frames={n} accent={p.look.accent} />))}
-      <Captions cues={p.cues} accent={p.look.accent} />
+      {footage.map((f, i) => {
+        const from = Math.round(f.start * fps);
+        return (
+          <Sequence key={i} from={from} durationInFrames={Math.max(1, Math.round(f.end * fps) - from)}>
+            <Footage item={f} from={from} shot={still} cutDir={cut ? p.cutDir : null} base={p.base} level={p.look.grade} />
+          </Sequence>
+        );
+      })}
+      <Captions cues={p.cues} accent={p.look.accent} bottomAt={showing?.boxes.captionBottom} />
     </AbsoluteFill>
   );
 };

@@ -7,8 +7,8 @@ import type { Cue } from "../types";
 const sans = loadSans("normal", { weights: ["800"], subsets: ["latin"] }).fontFamily;
 const serif = loadSerif("italic", { weights: ["700"], subsets: ["latin"] }).fontFamily;
 
-// Safe zone: 80% wide, bottom edge at 72% of the height. The spoken word takes the accent colour.
-export const Captions: React.FC<{ cues: Cue[]; accent: string }> = ({ cues, accent }) => {
+// Safe zone: 80% wide, bottom edge at 72% of the height, higher when a footage layout needs it. The spoken word takes the accent colour.
+export const Captions: React.FC<{ cues: Cue[]; accent: string; bottomAt?: number }> = ({ cues, accent, bottomAt = 1382 }) => {
   const { fps } = useVideoConfig();
   const t = useCurrentFrame() / fps;
   const cue = cues.find((c) => t >= c.start && t < c.end);
@@ -17,7 +17,7 @@ export const Captions: React.FC<{ cues: Cue[]; accent: string }> = ({ cues, acce
   return (
     <AbsoluteFill>
       <div style={{
-        position: "absolute", left: "10%", width: "80%", bottom: "28%",
+        position: "absolute", left: "10%", width: "80%", bottom: 1920 - bottomAt,
         display: "flex", flexWrap: "wrap", justifyContent: "center", alignItems: "baseline", columnGap: 22,
         lineHeight: 1.18, textShadow: "0 4px 18px rgba(0,0,0,0.85), 0 0 4px rgba(0,0,0,0.9)",
       }}>

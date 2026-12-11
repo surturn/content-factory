@@ -4,6 +4,11 @@ export type Look = {
   backdrop: "original" | "darken" | "soft" | "color" | "image";
   grade: number; vignette: number; drift: number; accent: string; color: string; image: string;
 };
+export type Box = [number, number, number, number];
+export type FootageItem = {
+  start: number; end: number; layout: "split" | "overlay" | "background"; look: "grey-dots" | "natural";
+  src: string; boxes: { footage: Box; speaker: Box; cropY: number; captionBottom: number };
+};
 export type Framing = { start: number; zoom: number; punch: number; ax: number; ay: number };
 export type ShortProps = {
   durationInFrames: number;
@@ -14,4 +19,5 @@ export type ShortProps = {
   framing: Framing[];
   cues: Cue[];
   effects: Fx[];
+  footage?: FootageItem[];
 };
