@@ -2,7 +2,8 @@
 import React from "react";
 import { AbsoluteFill, OffthreadVideo, Sequence, staticFile } from "remotion";
 import { grade } from "../grade";
-import { BaseVideo } from "../grading";
+import { BaseVideo, useGrade } from "../grading";
+import { Film } from "./Film";
 import { Speaker } from "./Speaker";
 import type { Box, FootageItem } from "../types";
 
@@ -11,10 +12,14 @@ const at = ([left, top, width, height]: Box): React.CSSProperties =>
 
 const Clip: React.FC<{ item: FootageItem; radius?: number }> = ({ item, radius = 0 }) => {
   const dots = item.look === "grey-dots";
+  const { mood, k } = useGrade();
+  // The film darkens the clip; this takes some of its colour with it.
+  const tone = mood && k > 0 ? ` brightness(${Math.pow(2, mood.exposure * k)}) saturate(${1 + (mood.saturation - 1) * k})` : "";
   return (
     <div style={{ ...at(item.boxes.footage), borderRadius: radius, boxShadow: radius ? "0 18px 60px rgba(0,0,0,0.6)" : "none" }}>
       <OffthreadVideo muted src={staticFile(item.src)}
-        style={{ width: "100%", height: "100%", objectFit: "cover", filter: dots ? "grayscale(1) contrast(1.15) brightness(0.9)" : "none" }} />
+        style={{ width: "100%", height: "100%", objectFit: "cover", filter: (dots ? "grayscale(1) contrast(1.15) brightness(0.9)" : "") + tone || "none" }} />
+      <Film />
       {dots && <AbsoluteFill style={{ backgroundImage: "radial-gradient(rgba(0,0,0,0.45) 1.2px, transparent 1.4px)", backgroundSize: "6px 6px" }} />}
     </div>
   );

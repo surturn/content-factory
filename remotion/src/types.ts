@@ -11,6 +11,10 @@ export type FootageItem = {
   src: string; boxes: { footage: Box; speaker: Box; cropY: number; captionBottom: number };
 };
 export type Framing = { start: number; zoom: number; punch: number; ax: number; ay: number };
+export type Mood = {
+  start: number; end: number; name: string; fade: number;
+  exposure: number; temperature: number; saturation: number; contrast: number; vignette: number; film: number;
+};
 export type ShortProps = {
   durationInFrames: number;
   base: string;
@@ -21,4 +25,5 @@ export type ShortProps = {
   cues: Cue[];
   effects: Fx[];
   footage?: FootageItem[];
+  moods?: Mood[];
 };

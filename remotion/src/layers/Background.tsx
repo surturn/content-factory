@@ -3,6 +3,7 @@ import { AbsoluteFill, Img, staticFile } from "remotion";
 import { grade } from "../grade";
 import { BaseVideo } from "../grading";
 import type { Look } from "../types";
+import { Film } from "./Film";
 
 const FILTERS = {
   darken: "blur(14px) brightness(0.34) saturate(0.85) contrast(1.1)",
@@ -11,7 +12,7 @@ const FILTERS = {
 };
 
 // What is behind the speaker. Without a cut-out the footage is always shown as filmed.
-export const Background: React.FC<{ src: string; look: Look; cut: boolean }> = ({ src, look, cut }) => {
+const Backdrop: React.FC<{ src: string; look: Look; cut: boolean }> = ({ src, look, cut }) => {
   const backdrop = cut ? look.backdrop : "original";
   const fill: React.CSSProperties = { width: "100%", height: "100%", objectFit: "cover" };
   if (backdrop === "color") {
@@ -33,3 +34,10 @@ export const Background: React.FC<{ src: string; look: Look; cut: boolean }> = (
     </AbsoluteFill>
   );
 };
+
+export const Background: React.FC<{ src: string; look: Look; cut: boolean }> = (props) => (
+  <>
+    <Backdrop {...props} />
+    <Film />
+  </>
+);

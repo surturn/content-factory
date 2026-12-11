@@ -24,7 +24,8 @@ export const Short: React.FC<ShortProps> = (p) => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const t = frame / fps;
-  const graded = useGradeEffects(p.look);
+  const graded = useGradeEffects(p.look, p.moods ?? [], t);
+  const vignette = p.look.vignette + ((graded.mood?.vignette ?? p.look.vignette) - p.look.vignette) * graded.k;
 
   // Camera: slow drift, plus the punch-in framing of the current cut, anchored on the face.
   const drift = interpolate(frame, [0, Math.max(1, p.durationInFrames - 1)], [1, 1 + p.look.drift]);
@@ -59,7 +60,7 @@ export const Short: React.FC<ShortProps> = (p) => {
         {cut && text}
         {cut && <Speaker dir={p.cutDir as string} level={p.look.grade} />}
       </AbsoluteFill>
-      <AbsoluteFill style={{ opacity: p.look.vignette }}>
+      <AbsoluteFill style={{ opacity: vignette }}>
         <AbsoluteFill style={{ background: "radial-gradient(ellipse 75% 60% at 50% 40%, transparent 55%, rgba(0,0,0,0.62) 100%)" }} />
         <AbsoluteFill style={{ background: "linear-gradient(100deg, rgba(0,0,0,0.38) 0%, transparent 45%, rgba(255,170,90,0.07) 100%)" }} />
       </AbsoluteFill>
