@@ -18,6 +18,7 @@ LAYOUTS = ("split", "overlay", "background")
 CORNERS = ("bottom-right", "top-left")    # overlay moments take these in turn
 LOOKS = ("grey-dots", "natural")
 W, H, FPS = 1080, 1920, 30
+CARD_BOTTOM, CARD_MIN = 1600, 300     # below this the app's own text sits; smaller is unreadable
 
 
 class FootageError(Exception):
@@ -132,7 +133,12 @@ def boxes(layout: str, corner: str | None, ay: float) -> dict:
     elif layout == "overlay":
         b.update(speaker=[0, 120, 540, 960])
     else:                                                              # a card below the chin
-        b.update(footage=[90, round(min(max(ay + 330, 880), 1060)), 900, 506])
+        top = round(max(min(max(ay + 330, 880), 1060), ay + 250))      # the chin is about ay + 250
+        h = min(506, CARD_BOTTOM - top) // 2 * 2
+        if h < CARD_MIN:
+            raise FootageError("no room for a card under the face: use split or overlay")
+        w = round(h * 16 / 9) // 2 * 2 if h < 506 else 900
+        b.update(footage=[(W - w) // 2, top, w, h])
     return b
 
 

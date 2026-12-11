@@ -123,10 +123,10 @@ def test_pick_copies_clip_and_records_source(episode, clip):
     run(episode, fetch=web(clip))
     assert run(episode, "--pick", "1a") == 0
     [m] = load_record(episode, "take1")
-    assert (m["state"], m["file"], m["creator"]) == ("approved", "raw/footage/1-2.mp4", "user2")
-    assert m["source_url"] == "https://pixabay.test/v/2/" and (episode / m["file"]).is_file()
+    assert (m["state"], m["file"], m["creator"]) == ("approved", "raw/footage/1-1.mp4", "user1")
+    assert m["source_url"] == "https://pixabay.test/v/1/" and (episode / m["file"]).is_file()
     assert run(episode, "--pick", "1b") == 0                      # a change of mind
-    assert load_record(episode, "take1")[0]["file"] == "raw/footage/1-1.mp4"
+    assert load_record(episode, "take1")[0]["file"] == "raw/footage/1-2.mp4"
 
 
 def test_add_without_key(episode, clip, monkeypatch):
@@ -183,3 +183,23 @@ def test_download_that_keeps_dropping_is_a_clear_error():
     with pytest.raises(FootageError, match="connection"):
         download("https://cdn.test/x?key=SECRET123", get)
     assert len(calls) == 3
+
+
+# ---- the slot decides which clips come first and what the sheet shows
+
+def test_wide_slots_get_wide_clips_first(tmp_path):
+    assert [h["id"] for h in search("cafe", "K", tmp_path, fetch=fake, portrait_first=False)] == [1, 2]
+
+
+@pytest.mark.parametrize("layout,first", [("overlay", 2), ("split", 1), ("background", 1)])
+def test_search_orders_by_layout(episode, clip, layout, first):
+    plan_file = episode / "work" / "plans" / "take1.json"
+    plan_file.write_text(plan_file.read_text().replace('"split"', f'"{layout}"'))
+    run(episode, fetch=web(clip))
+    assert load_record(episode, "take1")[0]["candidates"][0]["id"] == first
+
+
+@pytest.mark.parametrize("layout,size", [("overlay", (136, 240)), ("split", (240, 214)),
+                                         ("background", (240, 134))])
+def test_sheet_frames_are_cut_like_the_slot(layout, size):
+    assert footage.thumb_size(layout) == size

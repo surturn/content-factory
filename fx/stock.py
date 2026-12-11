@@ -67,8 +67,8 @@ def _rendition(videos: dict) -> dict | None:
 
 
 def search(query: str, key: str, cache: Path, *, fetch: Callable[[str], bytes] = get,
-           now: Callable[[], float] = time.time) -> list[dict]:
-    """Portrait clips first; Pixabay's popularity order within each group."""
+           now: Callable[[], float] = time.time, portrait_first: bool = True) -> list[dict]:
+    """Clips shaped like the slot first; Pixabay's popularity order within each group."""
     saved = cache / f"{hashlib.sha1(query.encode()).hexdigest()[:16]}.json"
     data = json.loads(saved.read_text(encoding="utf-8")) if saved.exists() else None
     if data is None or now() - data["at"] >= CACHE_SECONDS:
@@ -83,4 +83,4 @@ def search(query: str, key: str, cache: Path, *, fetch: Callable[[str], bytes] =
             hits.append({"source": "pixabay", "id": h["id"], "page": h["pageURL"], "creator": h["user"],
                          "url": size["url"], "width": size["width"], "height": size["height"],
                          "duration": h.get("duration", 0)})
-    return sorted(hits, key=lambda h: h["width"] >= h["height"])
+    return sorted(hits, key=lambda h: (h["width"] >= h["height"]) == portrait_first)

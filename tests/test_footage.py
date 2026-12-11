@@ -171,9 +171,15 @@ def test_split_crop_follows_the_face_and_stays_in_frame(ay, crop):
     assert boxes("split", None, ay)["cropY"] == crop
 
 
-@pytest.mark.parametrize("ay,top", [(200, 880), (700, 1030), (1500, 1060)])
-def test_background_card_stays_below_the_chin(ay, top):
-    assert boxes("background", None, ay)["footage"][1] == top
+@pytest.mark.parametrize("ay,card", [(200, [90, 880, 900, 506]), (700, [90, 1030, 900, 506]),
+                                     (900, [140, 1150, 800, 450]), (1000, [229, 1250, 622, 350])])
+def test_background_card_stays_below_the_chin(ay, card):
+    assert boxes("background", None, ay)["footage"] == card
+
+
+def test_background_card_is_refused_when_there_is_no_room_under_the_face():
+    with pytest.raises(FootageError, match="split or overlay"):
+        boxes("background", None, 1200)
 
 
 def test_conform_loops_resamples_and_scales_up(tmp_path):

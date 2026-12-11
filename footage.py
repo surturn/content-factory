@@ -27,6 +27,14 @@ from fx.stock import api_key, download, get, search
 ROOT = Path(__file__).resolve().parent
 PER_MOMENT = 3          # downloads per moment
 THUMB, LABEL = 240, 260
+SLOTS = {"split": (1080, 960), "overlay": (1080, 1920), "background": (900, 506)}
+
+
+def thumb_size(layout: str) -> tuple[int, int]:
+    """A thumbnail in the shape of the slot, so the sheet shows what the video will."""
+    w, h = SLOTS.get(layout, SLOTS["overlay"])
+    scale = THUMB / max(w, h)
+    return round(w * scale / 2) * 2 if w < h else THUMB, THUMB if h > w else round(h * scale / 2) * 2
 
 
 def _episode(name: str) -> Path:
@@ -82,13 +90,15 @@ def add(content: Path, moments: list[dict], number: str, path: str, source: str)
     print(f"moment {number}  approved  {file}  ({source})")
 
 
-def fetch_moments(content: Path, stem: str, moments: list[dict], key: str, fetch) -> int:
+def fetch_moments(content: Path, stem: str, moments: list[dict], layouts: list, key: str, fetch) -> int:
     failed = 0
     for number, moment in enumerate(moments, 1):
         if moment["state"] != "wanted":
             continue
         try:
-            hits = search(moment["query"], key, content / "work" / "footage" / "cache", fetch=fetch)
+            w, h = SLOTS.get(layouts[number - 1], SLOTS["overlay"])
+            hits = search(moment["query"], key, content / "work" / "footage" / "cache", fetch=fetch,
+                          portrait_first=h > w)
             found = []
             for letter, h in zip("abc", hits[:PER_MOMENT]):
                 dst = content / "raw" / "footage" / "candidates" / f"{number}{letter}-{h['id']}.mp4"
@@ -107,15 +117,16 @@ def fetch_moments(content: Path, stem: str, moments: list[dict], key: str, fetch
     return failed
 
 
-def _frame(video: Path, at: float, out: Path) -> Image.Image:
+def _frame(video: Path, at: float, out: Path, size: tuple[int, int]) -> Image.Image:
+    w, h = size
     subprocess.run(["ffmpeg", "-y", "-v", "error", "-ss", f"{at:.2f}", "-i", str(video), "-frames:v", "1",
-                    "-vf", f"scale={THUMB}:{THUMB}:force_original_aspect_ratio=decrease,"
+                    "-vf", f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},"
                            f"pad={THUMB}:{THUMB}:(ow-iw)/2:(oh-ih)/2", str(out)], check=True)
     with Image.open(out) as im:
         return im.convert("RGB")
 
 
-def sheet(content: Path, stem: str, moments: list[dict]) -> Path | None:
+def sheet(content: Path, stem: str, moments: list[dict], layouts: list) -> Path | None:
     """One picture: a row per candidate, three frames each."""
     rows = [(n, m, c) for n, m in enumerate(moments, 1) if m["state"] == "fetched" for c in m["candidates"]]
     if not rows:
@@ -129,7 +140,8 @@ def sheet(content: Path, stem: str, moments: list[dict]) -> Path | None:
                     f"   {c['duration']}s\n\n{moment['query']}")
             draw.multiline_text((12, y + 20), text, fill="black", font_size=20)
             for i, part in enumerate((0.2, 0.5, 0.8)):
-                shot = _frame(content / c["file"], c["duration"] * part, Path(tmp) / "f.png")
+                shot = _frame(content / c["file"], c["duration"] * part, Path(tmp) / "f.png",
+                              thumb_size(layouts[number - 1]))
                 page.paste(shot, (LABEL + i * THUMB, y))
     out = content / "work" / "footage" / f"{stem}.jpg"
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -158,6 +170,7 @@ def main(argv: list[str] | None = None, content: Path | None = None, fetch=get) 
         sys.exit('the plan has no "footage" moments')
     moments = sync(load_record(content, stem), plan)
     save_record(content, stem, moments)
+    layouts = [entry.get("layout") for entry in plan["footage"]]
 
     if args.pick or args.add:
         if args.pick:
@@ -174,8 +187,8 @@ def main(argv: list[str] | None = None, content: Path | None = None, fetch=get) 
             print("no PIXABAY_API_KEY: put it in .env, "
                   "or add clips by hand with --add N PATH --source URL")
             return 1
-        failed = fetch_moments(content, stem, moments, key, fetch)
-    if out := sheet(content, stem, moments):
+        failed = fetch_moments(content, stem, moments, layouts, key, fetch)
+    if out := sheet(content, stem, moments, layouts):
         print(f"sheet  {out}")
         print("check: no logos or brands, and nobody recognisable shown badly. Then --pick 1a 2b")
     return 1 if failed else 0

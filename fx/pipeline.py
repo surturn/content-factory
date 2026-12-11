@@ -16,7 +16,7 @@ import numpy as np
 from PIL import Image
 
 import build_short as bs
-from fx.footage import boxes, conform
+from fx.footage import FootageError, boxes, conform
 from fx.looks import needs_matte
 from fx.matte import VERSION as MATTE_VERSION
 
@@ -194,7 +194,12 @@ def stage_footage(content: Path, work: Path, segs: list, foot: list) -> list[dic
     out = []
     for e in foot:
         under = [s.ay for s in segs if s.at < e.end and s.at + s.length > e.start]
-        slot = boxes(e.layout, e.corner, float(np.median(under)))
+        # A card must clear the face in every cut it covers, so it follows the lowest one.
+        ay = max(under) if e.layout == "background" else float(np.median(under))
+        try:
+            slot = boxes(e.layout, e.corner, float(ay))
+        except FootageError as err:
+            sys.exit(f"footage {e.number}: {err}")
         name = f"fx/footage-{e.number}.mp4"
         frames = max(1, round(e.end * bs.FPS) - round(e.start * bs.FPS))
         conform(content / e.file, work / name, slot["footage"][2], slot["footage"][3], frames / bs.FPS)
