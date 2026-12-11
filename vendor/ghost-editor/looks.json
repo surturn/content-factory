@@ -1,0 +1,41 @@
+{
+ "portra400": {
+  "title": "Kodak Portra 400 (scan)",
+  "what": "Warm, soft, pink-leaning skin; the modern scanned-negative Portra look.",
+  "negative": "Kodak Portra 400",
+  "print": "Inversion (ACES like)",
+  "params": {
+   "input_colorspace": "ITU-R BT.709",
+   "output_gamut": "Rec. 709",
+   "gamma_func": "Gamma 2.4",
+   "projector_kelvin": 6500,
+   "exp_comp": 0.0,
+   "white_clip": false,
+   "white_balance": 0,
+   "exp_kelvin": 6500,
+   "red_light": 0.0,
+   "green_light": 0.0,
+   "blue_light": 0.0,
+   "shadow_comp": -0.5,
+   "color_masking": 1.0,
+   "tint": 0.0,
+   "sat_adjust": 1.0,
+   "push_pull": 0.0,
+   "inversion_gamma": 3.0,
+   "idealized_curve": false,
+   "apd_intermediate": true,
+   "upsampling_method": "SFL upsampling"
+  },
+  "adx_scaling": 2.0,
+  "size": 33,
+  "rms": 3.7,
+  "bw": false,
+  "film_look": {
+   "grain": 1.0
+  },
+  "files": {
+   "full": "portra400.cube"
+  },
+  "generator": "spectral_film_lut 0.18.12"
+ }
+}
