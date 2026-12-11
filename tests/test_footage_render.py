@@ -35,7 +35,7 @@ def still(d, layout, corner, look="natural"):
     (d / "props.json").write_text(json.dumps(props))
     out = d / "still.png"
     subprocess.run([NPX, "remotion", "still", "src/index.tsx", "Short", str(out), f"--public-dir={d}",
-                    f"--props={d / 'props.json'}", "--frame=10", "--log=error"], cwd=REMOTION, check=True)
+                    f"--props={d / 'props.json'}", "--frame=10", "--gl=angle", "--log=error"], cwd=REMOTION, check=True)
     return Image.open(out).convert("RGB")
 
 

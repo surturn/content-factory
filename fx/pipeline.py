@@ -271,10 +271,9 @@ def render_remotion(content: Path, proj: Path, raw: Path, segs: list, cues: list
             frame = int(Path(still).stem.split("-")[1])
             bs.run([npx, "remotion", "still", "src/index.tsx", "Short", str(work / still),
                     f"--public-dir={work}", f"--props={bare}", f"--frame={frame}",
-                    "--image-format=jpeg", "--log=error"], cwd=REMOTION)
+                    "--image-format=jpeg", "--gl=angle", "--log=error"], cwd=REMOTION)
     bs.run([npx, "remotion", "render", "src/index.tsx", "Short", str(silent),
             f"--public-dir={work}", f"--props={props}", "--concurrency=4", "--crf=16",
-            "--muted", "--log=error",
-            *(["--gl=angle"] if any(e.name == "tear-paper" for e in events) else [])], cwd=REMOTION)
+            "--muted", "--gl=angle", "--log=error"], cwd=REMOTION)
     bs.mux_audio(proj, silent, segs, music, out)
     return note
