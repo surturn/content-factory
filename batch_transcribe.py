@@ -20,6 +20,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import time
 from pathlib import Path
@@ -29,6 +30,8 @@ from factory import CONTENT, ROOT, ensure_layout, episode_name, episodes, raw_vi
 MODEL_NAME = "small"
 DEVICE = "cuda"
 COMPUTE_TYPE = "float16"
+# Names Whisper gets wrong: heard -> written. Whole words only.
+NAMES = {"Sidney": "Sydney"}
 
 
 def add_cuda_dll_dirs() -> None:
@@ -70,6 +73,12 @@ def pending_files(projects: list[Path], force: bool) -> list[Path]:
     return [v for v in files if not transcript_path(v).exists()]
 
 
+def spell(word: str) -> str:
+    for heard, written in NAMES.items():
+        word = re.sub(rf"{heard}", written, word)
+    return word
+
+
 def transcribe(model, path: Path) -> list[dict]:
     segments, info = model.transcribe(
         str(path),
@@ -80,7 +89,7 @@ def transcribe(model, path: Path) -> list[dict]:
     words: list[dict] = []
     for seg in segments:  # generator: decoding happens while iterating
         for w in seg.words or []:
-            text = w.word.strip()
+            text = spell(w.word.strip())
             if not text:
                 continue
             words.append({
