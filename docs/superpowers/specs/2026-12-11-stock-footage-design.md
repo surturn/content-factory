@@ -85,13 +85,19 @@ python footage.py "P/E" take1.mp4                search, download, make the shee
 python footage.py "P/E" take1.mp4 --pick 1b 2a   record Sydney's choices
 ```
 
-- Up to 3 candidates per moment, from both sites, portrait first. Downloaded, never hotlinked.
+- Up to 3 candidates per moment, portrait first. `footage.py` searches Pixabay through its API.
+  Downloaded, never hotlinked.
+- Pexels has no key yet, so it is searched in Sydney's Chrome during a chat, not by the script.
+  Claude shows the candidates there, and only the chosen clip is downloaded, after Sydney's yes
+  to that file (name, source, size). A bot check is never bypassed. `footage.py ... --add 2
+  path/to/clip.mp4 --source URL` registers the file for moment 2. With a Pexels key later, the
+  script searches Pexels too.
 - The sheet is one picture, `work/footage/<stem>.jpg`, with a few frames of each candidate.
 - Chosen clips are kept in `raw/footage/`. Source URL and creator of each are recorded in
   `work/footage/<stem>.json`.
-- Keys: `PEXELS_API_KEY` and `PIXABAY_API_KEY` in `.env` (not versioned). Sydney creates them.
-  Never printed or logged. A missing key skips that site with a warning, and with no key at all
-  the command stops and says what to set.
+- Keys: `PIXABAY_API_KEY` (and later `PEXELS_API_KEY`) in `.env` (not versioned). Sydney
+  creates them. Never printed or logged. Without a key, the script says which site it skipped.
+  Clips added by hand or through the browser work with no key.
 - Search approach follows `app/services/material.py` of harry0703/MoneyPrinterTurbo (MIT).
 - Both sites' licence and API terms are read before the code is written.
 
@@ -106,6 +112,7 @@ One status type per footage moment, moved by one function, a test per move.
 | approved | Sydney picked one |
 
 Moves: wanted to fetched (search), fetched to approved (`--pick`, only on Sydney's choice),
+wanted to approved (`--add`, a file Sydney chose),
 fetched or approved to wanted (query changed, or none of the candidates will do).
 A build with any moment not approved does not render: the video goes to `waiting_assets`.
 
@@ -113,6 +120,6 @@ A build with any moment not approved does not render: the video goes to `waiting
 
 - Tests for the moves, the search (against recorded responses), the plan checks and each layout's
   geometry pass.
-- A real clip built with all three layouts and clips from both sites, checked on frames and
+- A real clip built with all three layouts, a searched clip and an added clip, checked on frames and
   watched in motion.
 - The export meets the CLAUDE.md specs.
