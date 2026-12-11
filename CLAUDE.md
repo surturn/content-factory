@@ -240,11 +240,25 @@ python batch_transcribe.py; Get-ChildItem content\*\* -Directory | ForEach-Objec
 
 ## Session state
 
+2026-12-08 (stopped here, at Sydney's request): building the shared OpenFilm timeline, the
+editor Sydney and Claude both work in. Branch `agent/shared-timeline`; design (approved) and
+plan in `docs/superpowers/*/2026-12-08-shared-timeline*`. The folder is checked out on that
+branch.
+- Done: the trial in Studio (linked shots trim and move with voice and captions, and our
+  caption look survives), and task 1 of 4 (speech captions, shots linked to voice).
+  139 tests passed. Its two commits (`3348481`, `61d3842`) are not pushed.
+- Task 2 of 4 done: the none/draft/edited states in `timeline.py` with tests in
+  `tests/test_timeline.py`, 149 tests passed on 2026-12-11. Not pushed.
+- Not started: task 3 (`--studio`, `--export`, `--redraft`, export) and task 4 (real run,
+  docs). Until then a rebuild still overwrites Studio edits.
+- Resume with task 3. Paused on 2026-12-11 for stock footage (branch `agent/stock-footage`).
+- Also this session: PR #6 (content layout) merged; hand-made episodes are skipped by a bare
+  transcribe; draft PR #7 (closes #3, #4) waits for Sydney to merge.
+
 2026-12-08: content moved to `content/<Project>/<Episode>/{raw,final,work}` with a root
 `finished/` listing; git added. Design and plan in `docs/superpowers/`. To reverse it: run
 `python tools/move_content.py --undo` first (before any `git revert`, which would delete the
-move journal), then restore the old code with `git checkout 5145d53 -- .`. PR open from
-`agent/content-layout`, waiting for Sydney to merge. Dated entries below use the old paths:
+move journal), then restore the old code with `git checkout 5145d53 -- .`. Dated entries below use the old paths:
 `lucklotter/edit/Ep1` is now `content/Lucklotter/Ep1/work`, `Making ai personal/raw/Ep3`
 is `content/Making AI Personal/Ep3/work` (its clips are in `Ep3/raw`), loose `Why ME/` files
 are in `content/Why ME/Reel1`, and `output/` is now `final/`.
@@ -254,7 +268,11 @@ are in `content/Why ME/Reel1`, and `output/` is now `final/`.
 This list replaces the "Next", "Still open" and "Open decisions" lines in the dated entries
 below. Keep it current.
 
+**In progress**
+- Shared OpenFilm timeline: tasks 2 to 4 of its plan (see the entry above).
+
 **Waiting on Sydney**
+- Merge PR #7.
 - Film the first real take: one side lamp, other lights off, away from a plain wall, fixed
   focus and exposure, SDR (HDR is not handled), 4K 30 fps.
 - Approve the first real `--engine remotion` video. `ffmpeg` stays the default until then.
@@ -286,7 +304,7 @@ below. Keep it current.
 - `--name` splits the status across two files.
 - An effect without `first` raises `KeyError`.
 - `--engine openfilm` fails: the OpenFilm CLI changed (GitHub issue #1).
-- Layout leftovers: GitHub issues #3 to #5.
+- Layout leftovers: GitHub issues #3 and #4 (fixed in PR #7, not merged) and #5.
 
 **Older factory items**
 - rules.md upgrades 4 to 8 (contextual b-roll, sound design, caption craft, QC gate,
