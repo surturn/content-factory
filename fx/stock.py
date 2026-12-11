@@ -7,6 +7,7 @@ https://pixabay.com/api/docs/
 from __future__ import annotations
 
 import hashlib
+import http.client
 import json
 import os
 import time
@@ -22,6 +23,7 @@ ROOT = Path(__file__).resolve().parents[1]
 API = "https://pixabay.com/api/videos/"
 CACHE_SECONDS = 24 * 60 * 60
 SHORT_SIDE = 1080
+TRIES = 3
 
 
 def get(url: str) -> bytes:
@@ -44,13 +46,16 @@ def api_key(name: str = "PIXABAY_API_KEY", root: Path = ROOT) -> str | None:
 
 
 def download(url: str, fetch: Callable[[str], bytes] = get) -> bytes:
-    """fetch(url), with errors that never carry the URL (it holds the key)."""
-    try:
-        return fetch(url)
-    except urllib.error.HTTPError as e:
-        raise FootageError(f"pixabay answered {e.code}") from None
-    except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
-        raise FootageError(f"cannot reach pixabay: {getattr(e, 'reason', type(e).__name__)}") from None
+    """fetch(url), tried again if the connection drops. Errors never carry the URL (it holds the key)."""
+    for attempt in range(1, TRIES + 1):
+        try:
+            return fetch(url)
+        except urllib.error.HTTPError as e:           # an answer, so asking again will not help
+            raise FootageError(f"pixabay answered {e.code}") from None
+        except (OSError, http.client.HTTPException) as e:
+            if attempt == TRIES:
+                raise FootageError(f"connection to pixabay failed: "
+                                   f"{getattr(e, 'reason', type(e).__name__)}") from None
 
 
 def _rendition(videos: dict) -> dict | None:

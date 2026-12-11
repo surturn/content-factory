@@ -1,3 +1,4 @@
+import http.client
 import io
 import json
 import subprocess
@@ -10,7 +11,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import footage
 from fx.footage import FootageError, load_record
-from fx.stock import api_key, search
+from fx.stock import api_key, download, search
 
 
 def hit(i, w, h):
@@ -156,3 +157,29 @@ def test_bad_pick_or_add_is_refused(episode, clip, args):
     run(episode, fetch=web(clip))
     with pytest.raises(SystemExit):
         run(episode, *args)
+
+
+# ---- a connection that drops
+
+def dropping(times):
+    calls = []
+
+    def get(url):
+        calls.append(url)
+        if len(calls) <= times:
+            raise http.client.IncompleteRead(b"half", 100)
+        return BODY
+
+    return get, calls
+
+
+def test_dropped_download_is_tried_again():
+    get, calls = dropping(2)
+    assert (download("https://cdn.test/x", get), len(calls)) == (BODY, 3)
+
+
+def test_download_that_keeps_dropping_is_a_clear_error():
+    get, calls = dropping(9)
+    with pytest.raises(FootageError, match="connection"):
+        download("https://cdn.test/x?key=SECRET123", get)
+    assert len(calls) == 3
