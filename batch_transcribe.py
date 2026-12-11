@@ -75,7 +75,7 @@ def pending_files(projects: list[Path], force: bool) -> list[Path]:
 
 def spell(word: str) -> str:
     for heard, written in NAMES.items():
-        word = re.sub(rf"{heard}", written, word)
+        word = re.sub(rf"\b{heard}\b", written, word)
     return word
 
 
