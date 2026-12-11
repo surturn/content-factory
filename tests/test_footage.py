@@ -142,3 +142,75 @@ def test_footage_never_overlaps_another_effect(name):
 
 def test_two_footage_moments_cannot_overlap():
     assert any("overlap" in p for p in check_effects([foot(0, 3), foot(2, 5)], 10.0))
+
+
+# ---- layouts, conforming and the build gate
+
+import argparse
+import json
+import subprocess
+
+import build_short as bs
+from fx.footage import boxes, conform
+from fx.looks import needs_matte
+from fx.qc import in_spans
+
+
+@pytest.mark.parametrize("layout,corner,footage,speaker,caption", [
+    ("split", None, [0, 0, 1080, 960], [0, 960, 1080, 960], 1040),
+    ("overlay", "bottom-right", [0, 0, 1080, 1920], [480, 960, 540, 960], 960),
+    ("overlay", "top-left", [0, 0, 1080, 1920], [0, 120, 540, 960], 1382),
+    ("background", None, [90, 1030, 900, 506], [0, 0, 1080, 1920], 1382)])
+def test_boxes(layout, corner, footage, speaker, caption):
+    b = boxes(layout, corner, 700)
+    assert (b["footage"], b["speaker"], b["captionBottom"]) == (footage, speaker, caption)
+
+
+@pytest.mark.parametrize("ay,crop", [(100, 0), (700, 316), (1800, 960)])
+def test_split_crop_follows_the_face_and_stays_in_frame(ay, crop):
+    assert boxes("split", None, ay)["cropY"] == crop
+
+
+@pytest.mark.parametrize("ay,top", [(200, 880), (700, 1030), (1500, 1060)])
+def test_background_card_stays_below_the_chin(ay, top):
+    assert boxes("background", None, ay)["footage"][1] == top
+
+
+def test_conform_loops_resamples_and_scales_up(tmp_path):
+    src, out = tmp_path / "s.mp4", tmp_path / "o.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=s=320x180:r=24:d=1",
+                    "-f", "lavfi", "-i", "sine=d=1", "-shortest", str(src)], check=True)
+    conform(src, out, 1080, 960, 3.0)
+    got = bs.probe(out)
+    assert (got["width"], got["height"], got["has_audio"]) == (1080, 960, False)
+    assert got["duration"] == pytest.approx(3.0, abs=0.05)
+
+
+def test_overlay_needs_the_cutout():
+    assert needs_matte({"backdrop": "original"}, ["footage:overlay"]) is True
+    assert needs_matte({"backdrop": "original"}, ["footage:split"]) is False
+
+
+def test_face_check_ignores_footage():
+    assert in_spans(3.0, [(1.0, 4.0)]) and not in_spans(4.5, [(1.0, 4.0)])
+
+
+def test_unapproved_clip_stops_the_build(tmp_path, capsys):
+    content = tmp_path / "Proj" / "Ep"
+    for d in ("raw", "work/transcripts", "work/plans"):
+        (content / d).mkdir(parents=True)
+    raw = content / "raw" / "take1.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=gray:s=1080x1920:r=30:d=4",
+                    "-f", "lavfi", "-i", "sine=d=4", "-shortest", str(raw)], check=True)
+    words = [{"word": f"w{i}", "start": 0.2 + i * 0.5, "end": 0.6 + i * 0.5} for i in range(6)]
+    (content / "work" / "transcripts" / "take1.json").write_text(json.dumps(words))
+    (content / "work" / "plans" / "take1.json").write_text(json.dumps({
+        "reviewed": True, "look": "natural", "sentences": [{"id": 0, "first": 0, "last": 5, "keep": True}],
+        "footage": [{"first": 1, "last": 3, "query": "busy cafe", "layout": "split"}]}))
+    args = argparse.Namespace(name=None, engine="remotion", no_plan=False, insert=[], draft_ok=False,
+                              no_punch=True, look=None, music=None, beats=None)
+    bs.build_one(content, bs.ensure_layout(content), raw, args)
+    out = capsys.readouterr().out
+    assert "waiting" in out and "footage 1" in out and "busy cafe" in out
+    assert json.loads((content / "work" / "status" / "take1.json").read_text())["state"] == "waiting_assets"
+    assert not (content / "final" / "take1.mp4").exists()

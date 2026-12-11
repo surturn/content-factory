@@ -41,4 +41,5 @@ def resolve_look(value: str | dict | None, presets: dict) -> dict:
 
 
 def needs_matte(look: dict, effect_names: list[str]) -> bool:
-    return look["backdrop"] != "original" or bool({"text-behind", "retro-print"} & set(effect_names))
+    needs = {"text-behind", "retro-print", "footage:overlay"}
+    return look["backdrop"] != "original" or bool(needs & set(effect_names))

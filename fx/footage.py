@@ -5,6 +5,7 @@ One moment per plan["footage"] entry, stored in <episode>/work/footage/<stem>.js
 from __future__ import annotations
 
 import json
+import subprocess
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -16,6 +17,7 @@ SAME = ("first", "last", "query")   # change one of these and the moment starts 
 LAYOUTS = ("split", "overlay", "background")
 CORNERS = ("bottom-right", "top-left")    # overlay moments take these in turn
 LOOKS = ("grey-dots", "natural")
+W, H, FPS = 1080, 1920, 30
 
 
 class FootageError(Exception):
@@ -115,3 +117,29 @@ def resolve_footage(plan: dict, words: list[dict], segs: list, moments: list[dic
         events.append(FootageEvent("footage", round(start, 3), round(end, 3), layout, corner, look,
                                    entry["query"], moment["file"], number))
     return events
+
+
+def boxes(layout: str, corner: str | None, ay: float) -> dict:
+    """Where footage and speaker go (x, y, w, h), and how low captions may sit.
+    ay is the height of the face in the 1080x1920 shot."""
+    full = [0, 0, W, H]
+    b = {"footage": full, "speaker": full, "cropY": 0, "captionBottom": 1382}    # 72% of the height
+    if layout == "split":
+        b.update(footage=[0, 0, W, H // 2], speaker=[0, H // 2, W, H // 2],
+                 cropY=round(min(max(ay - 384, 0), H // 2)), captionBottom=1040)
+    elif layout == "overlay" and corner == "bottom-right":
+        b.update(speaker=[480, 960, 540, 960], captionBottom=960)      # inset from the app buttons
+    elif layout == "overlay":
+        b.update(speaker=[0, 120, 540, 960])
+    else:                                                              # a card below the chin
+        b.update(footage=[90, round(min(max(ay + 330, 880), 1060)), 900, 506])
+    return b
+
+
+def conform(src: Path, dst: Path, w: int, h: int, seconds: float) -> None:
+    """The clip as its slot needs it: filled, 30 fps, silent, looped if short."""
+    subprocess.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-stream_loop", "-1", "-i", str(src),
+                    "-t", f"{seconds:.3f}", "-an",
+                    "-vf", f"scale={w}:{h}:force_original_aspect_ratio=increase,crop={w}:{h},setsar=1,fps={FPS}",
+                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "16", "-pix_fmt", "yuv420p", str(dst)],
+                   check=True)
