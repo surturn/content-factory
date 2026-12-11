@@ -63,3 +63,9 @@ def test_a_stock_clip_darkens_too(tmp_path):
         return Image.open(tmp_path / "still.png").convert("RGB").getpixel((540, 200))[0]
 
     assert red(10) - red(45) > 40
+
+
+def test_warm_turns_cold_in_a_mood(tmp_path):
+    _, (r0, _, b0) = still(tmp_path, "warm", cut=True, frame=10, moods=gloom())
+    _, (r1, _, b1) = still(tmp_path, "warm", cut=True, frame=45, moods=gloom())
+    assert (r1 - b1) < (r0 - b0) / 4

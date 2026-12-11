@@ -264,7 +264,8 @@ def render_remotion(content: Path, proj: Path, raw: Path, segs: list, cues: list
         bs.link_or_copy(picture, work / f"backdrop{picture.suffix}")
         look = {**look, "image": f"backdrop{picture.suffix}"}
     cut, ok, note = None, False, "not needed"
-    if needs_matte(look, [e.name for e in events] + [f"footage:{f.layout}" for f in foot]):
+    if needs_matte(look, [e.name for e in events] + [f"footage:{f.layout}" for f in foot]
+                   + ["mood"] * len(moods)):
         cut, stats = cut_speaker(raw, segs, work)
         ok, note = cutout_verdict(stats, bs.CFG["fx"]["jitter_limit"])
         if not ok:

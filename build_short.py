@@ -935,6 +935,8 @@ def build_one(content: Path, dirs: dict[str, Path], raw: Path, args) -> None:
                           low=[(m.start, m.end) for m in moods], low_floor=CFG["fx"]["mood_face_luma_floor"])
         rejected = publish(candidate, out, dark, dirs["work"] / f"{name}.rejected.mp4")
         if dark:
+            if moods:
+                floor = f"{floor}, {CFG['fx']['mood_face_luma_floor']} in a mood"
             sys.exit(f"face too dark (floor {floor}) at " + ", ".join(f"{t}s ({v})" for t, v in dark)
                      + f"\nkept as {rejected.relative_to(ROOT)}: use a brighter look or more light")
         if plan.get("reviewed"):

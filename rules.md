@@ -93,6 +93,9 @@ Over-processing is worse than none: no pumping, no lisping from the de-esser,
 no underwater denoise. If the source is bad (echo, clipping, wind), tell Sydney
 and ask for a cleaner take or a separate mic track before polishing.
 
+Colour carries the story (`--engine remotion`): when reviewing the plan, propose the look
+and mark the moments that need a mood, such as `gloomy` on bad news. Sydney approves both.
+
 ## 3. Punch-in framing on cuts [built]
 
 Jump cuts should look intentional. Alternate framing on consecutive talking-head

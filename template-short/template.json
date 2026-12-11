@@ -83,7 +83,7 @@
     "face_luma_floor": 80,
     "mood_face_luma_floor": 55,
     "moods": {
-      "gloomy": {"exposure": -0.7, "temperature": -0.35, "saturation": 0.55, "contrast": 1.08, "vignette": 1.0, "film": 0.32, "fade": 0.4}
+      "gloomy": {"exposure": -0.55, "temperature": -0.35, "saturation": 0.55, "contrast": 1.08, "vignette": 1.0, "film": 0.32, "fade": 0.4}
     },
     "looks": {
       "natural": {"backdrop": "original", "grade": 1.0,  "vignette": 0.0, "drift": 0.03, "accent": "#ffd400", "color": "#10141f", "image": "", "temperature": 0, "lut": ""},
