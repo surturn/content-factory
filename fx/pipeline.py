@@ -40,6 +40,16 @@ def cover(seg, info: dict) -> tuple[int, int, int, int]:
     return round(cx), round(cy), round(ax), round(ay)
 
 
+# HDR phone footage (PQ or HLG) is tone mapped to normal colour first, as kajisho5/ffmpeg-skill does.
+HDR_TRANSFERS = ("smpte2084", "arib-std-b67")
+TONEMAP = ("zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable:desat=0,"
+           "zscale=t=bt709:m=bt709:r=tv,format=yuv420p,")
+
+
+def hdr_filter(info: dict) -> str:
+    return TONEMAP if info.get("transfer") in HDR_TRANSFERS else ""
+
+
 def make_base(raw: Path, segs: list, dst: Path) -> None:
     """The kept segments, back to back: silent, upright, 1080x1920, 30 fps.
     Cropped only when the source is not 9:16."""
@@ -50,7 +60,7 @@ def make_base(raw: Path, segs: list, dst: Path) -> None:
         frames = round(s.length * FPS)
         x, y, *_ = cover(s, info)
         inputs += ["-ss", f"{s.src_in}", "-t", f"{s.length + 0.5:.3f}", "-i", str(raw)]
-        graph.append(f"[{i}:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}:{x}:{y},"
+        graph.append(f"[{i}:v]{hdr_filter(info)}scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}:{x}:{y},"
                      f"setsar=1,fps={FPS},tpad=stop_mode=clone:stop_duration=1,"
                      f"trim=end_frame={frames},setpts=PTS-STARTPTS[v{i}]")
     graph.append("".join(f"[v{i}]" for i in range(len(segs))) + f"concat=n={len(segs)}:v=1:a=0[v]")
@@ -59,7 +69,9 @@ def make_base(raw: Path, segs: list, dst: Path) -> None:
     script.write_text(";\n".join(graph), encoding="utf-8")
     bs.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", *inputs,
             "-/filter_complex", script.name, "-map", "[v]", "-c:v", "libx264", "-preset", "veryfast",
-            "-crf", "14", "-pix_fmt", "yuv420p", str(dst.resolve())], cwd=dst.parent)
+            "-crf", "14", "-pix_fmt", "yuv420p",
+            *(["-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709"] if hdr_filter(info) else []),
+            str(dst.resolve())], cwd=dst.parent)
 
 
 def frame_ids(segs: list, info: dict) -> list[str]:

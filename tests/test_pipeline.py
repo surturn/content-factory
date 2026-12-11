@@ -9,7 +9,7 @@ from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from build_short import Seg, probe
-from fx.pipeline import cover, cutout_verdict, frame_ids, head_top, make_base, reuse_frames
+from fx.pipeline import cover, cutout_verdict, frame_ids, hdr_filter, head_top, make_base, reuse_frames
 
 
 @pytest.fixture(scope="module")
@@ -103,3 +103,18 @@ def test_stage_effects_copies_pictures_and_the_still_before_a_tear(tmp_path):
     assert (work / extra[0]["assets"][0]).is_file()
     assert (work / extra[1]["still"]).is_file()
     assert "hand" not in extra[1]
+
+
+def test_sdr_gets_no_tonemap():
+    assert hdr_filter({"transfer": "bt709"}) == "" and hdr_filter({"transfer": ""}) == ""
+
+
+@pytest.mark.parametrize("transfer", ["smpte2084", "arib-std-b67"])
+def test_hdr_base_comes_out_bt709(tmp_path, transfer):
+    raw = tmp_path / "hdr.mp4"
+    subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "testsrc=s=720x1280:r=30:d=2",
+                    "-vf", f"format=yuv420p10le,setparams=color_primaries=bt2020:color_trc={transfer}:colorspace=bt2020nc",
+                    "-c:v", "libx264", str(raw)], check=True)
+    assert probe(raw)["transfer"] == transfer
+    make_base(raw, [Seg(0.0, 1.0, at=0.0)], tmp_path / "base.mp4")
+    assert probe(tmp_path / "base.mp4")["transfer"] == "bt709"

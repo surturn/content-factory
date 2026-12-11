@@ -61,7 +61,7 @@ def run(cmd: list[str], cwd: Path | None = None) -> None:
 def probe(path: Path) -> dict:
     out = subprocess.run(
         ["ffprobe", "-v", "error", "-show_entries",
-         "stream=codec_type,width,height,r_frame_rate:stream_side_data=rotation:format=duration",
+         "stream=codec_type,width,height,r_frame_rate,color_transfer:stream_side_data=rotation:format=duration",
          "-of", "json", str(path)], capture_output=True, text=True, check=True)
     info = json.loads(out.stdout)
     v = next((s for s in info["streams"] if s["codec_type"] == "video"), {})
@@ -71,6 +71,7 @@ def probe(path: Path) -> dict:
         width, height = height, width
     return {"duration": float(info["format"]["duration"]),
             "width": width, "height": height,
+            "transfer": v.get("color_transfer", ""),
             "has_audio": any(s["codec_type"] == "audio" for s in info["streams"])}
 
 
