@@ -264,7 +264,7 @@ python batch_transcribe.py; Get-ChildItem content\*\* -Directory | ForEach-Objec
 
 2026-12-11: stock footage built on branch `agent/stock-footage` (design and plan in
 `docs/superpowers/*/2026-12-11-stock-footage*`). Real run on a 10 s take in
-`content/Test/Footage1` (delete only on Sydney's yes). Not tried: a Pexels clip through the
+`content/Test/Footage1` (deleted 2026-12-11 on Sydney's yes). Not tried: a Pexels clip through the
 browser, a second corner in one real video, watching it in motion. Dark clips go nearly black
 with `grey-dots`: set `"look": "natural"` on that moment. Next, as Sydney set it: lighting
 and shading, then camera shots. The shared-timeline work is on `agent/shared-timeline`
