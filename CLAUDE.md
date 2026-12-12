@@ -273,6 +273,23 @@ python batch_transcribe.py; Get-ChildItem content\*\* -Directory | ForEach-Objec
 
 ## Session state
 
+2026-12-12: Making AI Personal Ep3 Part 3 rebuilt (content batching, Part 3 first). Draft
+`content/Making AI Personal/Ep3/work/exports/ep3-part3-draft.mp4`, 91.6 s, -14.0 LUFS, true peak
+-2.1 dBTP; the placeholder-card version is kept as `ep3-part3-draft-placeholder.mp4`.
+- Voiceover lines: one continuous whiteboard like Part 1 (`ep3-wb/film3.js`, 16 beats under 6 s,
+  `sh build.sh 3`, foley from `ep3-wb/events_part3.json`). `main.js` loads `film<N>.js` per part.
+- Hook, bumper and outro: first real `--engine remotion` use, look `soft`, built with the new
+  `build_short.py --piece` (no captions, output `work/projects/<name>/piece.mp4`, not final/).
+  Hook has text-behind "HIGHER PRICES"; outro has a floating-card CTA. Sources are hardlinks in
+  `Ep3/work/fxsrc/p3_*.mp4`, plans in `Ep3/work/plans/`. `tools/assemble.py` takes a segment's
+  picture and keep ranges from `"fx": "projects/<name>"`, and `"cap_y"` places its captions
+  (bumper above the head at 540, the others 1320).
+- Sydney's calls: no pickups (line 2 ends at "higher price", outro drops the broken business
+  sentence and keeps the clipped "If your"), off-script hook kept, foley only, no music.
+- Not checked: nobody has listened to it or watched it in motion; the outro CTA card sits near
+  the top edge (check against the TikTok and Reels top bar); the hook caption repeats the
+  text-behind words. Next: Sydney's verdict on Part 3, then Part 2 the same way.
+
 2026-12-11 (later): `warm` look and `gloomy` moments built on `agent/mood-grading`, which sits
 on `agent/stock-footage` (PR #9, merge that first). Remotion is now 4.0.549; every render uses
 `--gl=angle`. Spec and plan: `docs/superpowers/*/2026-12-11-mood-grading*`. Test episode
