@@ -31,7 +31,8 @@ below (for example, glitch loops as short transitions only), `rules.md` wins.
   Never zoom beyond that, and never crop to change the aspect ratio.
   The `remotion` engine differs, approved by Sydney 2026-12-07: a source that is not
   9:16 is cropped around the face to fill the frame, and a `zoom-through` effect may
-  pass 115% for under 0.5 s.
+  pass 115% for under 0.5 s. The `split` footage layout crops the speaker to the half
+  frame around the face (approved by Sydney 2026-12-11).
 - Mandatory export flags for every file in a `final/` folder:
   `-c:v h264_nvenc -preset p4 -cq 20 -c:a aac -b:a 192k`
   (plus `-pix_fmt yuv420p -r 30 -movflags +faststart`).
@@ -116,6 +117,27 @@ fixed length.
 they may fill at most 20% of the video (one 2.5 s scene needs a video of 12.5 s or
 more). Full-screen effects may not overlap. The tear effects are transitions: put
 `first` on the first word of a new thought.
+
+### Stock footage
+
+`"footage": [{"first": 12, "last": 19, "query": "busy restaurant", "layout": "split"}]` in
+the plan. `layout`: `split` (footage on top, speaker below), `overlay` (footage full screen,
+speaker cut out in a corner, bottom right and top left in turn, or set `corner`),
+`background` (footage as a card below the chin). `look`: `grey-dots` (default) or `natural`.
+Footage never overlaps another effect.
+
+```
+python footage.py "P/E" take1.mp4                  search Pixabay, make work/footage/take1.jpg
+python footage.py "P/E" take1.mp4 --pick 1b 2a     only on Sydney's choice
+python footage.py "P/E" take1.mp4 --add 2 clip.mp4 --source URL    a clip got by hand
+```
+
+- The key is `PIXABAY_API_KEY` in `.env`. The script reads it itself; never print it.
+- No Pexels key yet: search Pexels in Sydney's Chrome, download only after Sydney's yes to
+  that file, then `--add`.
+- A moment without an approved clip keeps the video at `waiting_assets`.
+- Check the sheet for logos, brands and people shown badly before offering it.
+- The face brightness check skips footage moments.
 
 ```
 python build_short.py "Why ME/Reel1" take1.mp4 --engine remotion
@@ -239,6 +261,14 @@ python batch_transcribe.py; Get-ChildItem content\*\* -Directory | ForEach-Objec
 - Docker is not used here.
 
 ## Session state
+
+2026-12-11: stock footage built on branch `agent/stock-footage` (design and plan in
+`docs/superpowers/*/2026-12-11-stock-footage*`). Real run on a 10 s take in
+`content/Test/Footage1` (deleted 2026-12-11 on Sydney's yes). Not tried: a Pexels clip through the
+browser, a second corner in one real video, watching it in motion. Dark clips go nearly black
+with `grey-dots`: set `"look": "natural"` on that moment. Next, as Sydney set it: lighting
+and shading, then camera shots. The shared-timeline work is on `agent/shared-timeline`
+(task 3 next).
 
 2026-12-08: content moved to `content/<Project>/<Episode>/{raw,final,work}` with a root
 `finished/` listing; git added. Design and plan in `docs/superpowers/`. To reverse it: run

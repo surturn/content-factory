@@ -16,6 +16,7 @@ import numpy as np
 from PIL import Image
 
 import build_short as bs
+from fx.footage import FootageError, boxes, conform
 from fx.looks import needs_matte
 from fx.matte import VERSION as MATTE_VERSION
 
@@ -187,8 +188,29 @@ def stage_effects(content: Path, work: Path, events: list) -> list[dict]:
     return extras
 
 
+def stage_footage(content: Path, work: Path, segs: list, foot: list) -> list[dict]:
+    """Put each approved clip into the render folder, sized for its slot."""
+    (work / "fx").mkdir(parents=True, exist_ok=True)
+    out = []
+    for e in foot:
+        under = [s.ay for s in segs if s.at < e.end and s.at + s.length > e.start]
+        # A card must clear the face in every cut it covers, so it follows the lowest one.
+        ay = max(under) if e.layout == "background" else float(np.median(under))
+        try:
+            slot = boxes(e.layout, e.corner, float(ay))
+        except FootageError as err:
+            sys.exit(f"footage {e.number}: {err}")
+        name = f"fx/footage-{e.number}.mp4"
+        frames = max(1, round(e.end * bs.FPS) - round(e.start * bs.FPS))
+        conform(content / e.file, work / name, slot["footage"][2], slot["footage"][3], frames / bs.FPS)
+        out.append({"start": e.start, "end": e.end, "layout": e.layout, "look": e.look,
+                    "src": name, "boxes": slot})
+    return out
+
+
 def write_props(proj: Path, segs: list, cues: list, events: list, look: dict,
-                cut: str | None, matte_ok: bool, extras: list[dict] | None = None) -> Path:
+                cut: str | None, matte_ok: bool, extras: list[dict] | None = None,
+                footage: list[dict] | None = None) -> Path:
     FPS, work = bs.FPS, proj / ".fx"
     info_frames = sum(round(s.length * FPS) for s in segs)
     effects = []
@@ -199,7 +221,7 @@ def write_props(proj: Path, segs: list, cues: list, events: list, look: dict,
         effects.append(fx)
     props = {
         "durationInFrames": info_frames, "base": "base.mp4", "cutDir": cut, "matteOk": matte_ok,
-        "look": look, "effects": effects,
+        "look": look, "effects": effects, "footage": footage or [],
         "framing": [{"start": s.at, "zoom": s.zoom, "punch": s.punch, "ax": s.ax, "ay": s.ay}
                     for s in segs],
         "cues": [{"start": c.start, "end": c.end,
@@ -211,7 +233,7 @@ def write_props(proj: Path, segs: list, cues: list, events: list, look: dict,
 
 
 def render_remotion(content: Path, proj: Path, raw: Path, segs: list, cues: list, events: list,
-                    look: dict, music: Path | None, out: Path) -> str:
+                    look: dict, music: Path | None, out: Path, foot: list = ()) -> str:
     """Render to `out`. Returns what happened to the cut-out."""
     work = proj / ".fx"
     work.mkdir(exist_ok=True)
@@ -228,14 +250,15 @@ def render_remotion(content: Path, proj: Path, raw: Path, segs: list, cues: list
         bs.link_or_copy(picture, work / f"backdrop{picture.suffix}")
         look = {**look, "image": f"backdrop{picture.suffix}"}
     cut, ok, note = None, False, "not needed"
-    if needs_matte(look, [e.name for e in events]):
+    if needs_matte(look, [e.name for e in events] + [f"footage:{f.layout}" for f in foot]):
         cut, stats = cut_speaker(raw, segs, work)
         ok, note = cutout_verdict(stats, bs.CFG["fx"]["jitter_limit"])
         if not ok:
             print(f"  WARNING  cut-out not used, so the {look['name']} backdrop is NOT in this "
                   f"video (footage as filmed, text in front). {note}")
     extras = stage_effects(content, work, events)
-    props = write_props(proj, framed, cues, events, look, cut, ok, extras)
+    props = write_props(proj, framed, cues, events, look, cut, ok, extras,
+                        stage_footage(content, work, framed, foot))
     silent = work / "silent.mp4"
     npx = shutil.which("npx") or "npx"
     stills = {x["still"] for x in extras if "still" in x}
@@ -243,7 +266,7 @@ def render_remotion(content: Path, proj: Path, raw: Path, segs: list, cues: list
         # The torn page is the finished picture (look and camera included), without text.
         bare = work / "props-bare.json"
         bare.write_text(json.dumps({**json.loads(props.read_text(encoding="utf-8")),
-                                    "cues": [], "effects": []}), encoding="utf-8")
+                                    "cues": [], "effects": [], "footage": []}), encoding="utf-8")
         for still in sorted(stills):
             frame = int(Path(still).stem.split("-")[1])
             bs.run([npx, "remotion", "still", "src/index.tsx", "Short", str(work / still),

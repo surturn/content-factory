@@ -118,7 +118,9 @@ Cutaways still land every 6 to 10 s (2 to 4 s each), but they show something
 that matches what is being said. Fill them in this order:
 1. The project's own material in its episode folders (screen recordings, screenshots, Figma,
    GitHub, product footage), matched to keywords in the transcript.
-2. Assets Sydney provides after the rule 0 ask.
+2. Assets Sydney provides after the rule 0 ask. Then stock footage Sydney approved from
+   the sheet (`footage.py`, `--engine remotion` only). Stock never goes in without that
+   approval.
 3. Kinetic text cards on key claims (OpenFilm pages) or Lemo-Opuscar / WebGL
    inserts, strictly under 6 s.
 

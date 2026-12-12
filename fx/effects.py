@@ -60,10 +60,25 @@ def _runs(first: int, last: int, played: list[tuple[int, object]]) -> list[tuple
     return runs
 
 
-def resolve_effects(plan: dict, words: list[dict], segs: list) -> list[FxEvent]:
-    total = segs[-1].at + segs[-1].length if segs else 0.0
+def word_span(label: str, entry: dict, words: list[dict], segs: list) -> tuple[float, float]:
+    """Film time of words entry["first"]..entry["last"]."""
     played = [(i, s) for s in segs for i in s.words]
     kept = {i for i, _ in played}
+    first, last = entry["first"], entry.get("last", entry["first"])
+    for i in (first, last):
+        if i not in kept:
+            raise EffectError(f"{label}: word {i} was cut from the film")
+    runs, nth = _runs(first, last, played), entry.get("occurrence", 1)
+    if not 1 <= nth <= len(runs):
+        raise EffectError(f"{label}: words {first}-{last} do not play back to back "
+                          f"(occurrence {nth}); a moved or repeated hook splits them")
+    a, b = runs[nth - 1]
+    return (a.at + max(0.0, words[first]["start"] - a.src_in),
+            b.at + min(b.length, words[last]["end"] - b.src_in))
+
+
+def resolve_effects(plan: dict, words: list[dict], segs: list) -> list[FxEvent]:
+    total = segs[-1].at + segs[-1].length if segs else 0.0
     events = []
     for fx in plan.get("effects", []):
         name, intent, text = fx.get("name"), fx.get("intent"), fx.get("text")
@@ -79,17 +94,7 @@ def resolve_effects(plan: dict, words: list[dict], segs: list) -> list[FxEvent]:
         if bad := [a for a in assets if Path(a).suffix.lower() not in PICTURES]:
             raise EffectError(f"{name}: not a picture: {', '.join(bad)}")
 
-        first, last = fx["first"], fx.get("last", fx["first"])
-        for i in (first, last):
-            if i not in kept:
-                raise EffectError(f"{name}: word {i} was cut from the film")
-        runs, nth = _runs(first, last, played), fx.get("occurrence", 1)
-        if not 1 <= nth <= len(runs):
-            raise EffectError(f"{name}: words {first}-{last} do not play back to back "
-                              f"(occurrence {nth}); a moved or repeated hook splits them")
-        a, b = runs[nth - 1]
-        start = a.at + max(0.0, words[first]["start"] - a.src_in)
-        end = b.at + min(b.length, words[last]["end"] - b.src_in)
+        start, end = word_span(name, fx, words, segs)
         if name == "zoom-through":
             end = start + ZOOM_SECONDS
         elif name in SCREEN:
@@ -116,13 +121,21 @@ def check_effects(events: list[FxEvent], total: float) -> list[str]:
         problems.append(f"nothing happens from {quiet_from:.1f}s to the end at {total:.1f}s "
                         f"(limit {MAX_GAP:.0f}s)")
     for a, b in zip(events, events[1:]):
-        if b.start - a.start < MIN_STEP:
+        if b.start - a.start < MIN_STEP and not a.name == b.name == "footage":
             problems.append(f"{a.name} at {a.start:.1f}s and {b.name} at {b.start:.1f}s start "
                             f"within {MIN_STEP:.0f}s")
     screens = [e for e in events if e.name in SCREEN]
     for a, b in zip(screens, screens[1:]):
         if b.start < a.end - 1e-3:
             problems.append(f"{a.name} and {b.name} overlap at {b.start:.1f}s")
+    # Footage takes the picture, so nothing else may run with it.
+    foot = [e for e in events if e.name == "footage"]
+    clash = ("footage", "text-behind", "floating-card", *SCREEN)
+    for f in foot:
+        for e in events:
+            if e is not f and e.name in clash and (e.name != "footage" or e.start >= f.start) \
+                    and e.start < f.end - 1e-3 and f.start < e.end - 1e-3:
+                problems.append(f"footage and {e.name} overlap at {max(e.start, f.start):.1f}s")
     hidden = sum(e.end - e.start for e in events if e.name in COVERS)
     if total and hidden > total * MAX_HIDDEN + 1e-3:
         problems.append(f"the speaker is hidden for {hidden:.1f}s of {total:.1f}s "

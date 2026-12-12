@@ -828,36 +828,47 @@ def build_one(content: Path, dirs: dict[str, Path], raw: Path, args) -> None:
     if not args.no_punch:
         plan_framing(segs, raw, info)
 
-    look, events = None, []
+    look, events, foot = None, [], []
+    if plan and plan.get("footage") and not fx_engine:
+        print("  note: footage ignored (needs --engine remotion)")
     if fx_engine:
         from fx.effects import EffectError, check_effects, missing_assets, resolve_effects
+        from fx.footage import FootageError, load_record, resolve_footage, save_record, sync
         from fx.looks import LookError, load_presets, resolve_look
         from fx.status import move, read_status, update_record
         try:
             look = resolve_look(args.look or plan.get("look"), load_presets())
             events = resolve_effects(plan, words, segs)
-        except (LookError, EffectError) as e:
+            moments = sync(load_record(content, raw.stem), plan)
+            if moments:
+                save_record(content, raw.stem, moments)
+            foot = resolve_footage(plan, words, segs, moments)
+        except (LookError, EffectError, FootageError) as e:
             print(f"  skip {raw.name}: {e}")
             return
-        if problems := check_effects(events, total):
+        if problems := check_effects(events + foot, total):
             sys.exit(f"{raw.name}: fix the effects in the plan:\n  " + "\n  ".join(problems))
         missing = missing_assets(events, content)
         if look["backdrop"] == "image" and not (content / look["image"]).is_file():
             missing.insert(0, look["image"])
         wanted = ", ".join(f"{episode_name(content)}/{m}" for m in missing)
+        unapproved = [f"footage {f.number} ({f.query})" for f in foot
+                      if not f.file or not (content / f.file).is_file()]
+        waiting = ([f"picture(s) missing: {wanted}"] if missing else []) + (
+            [f"not approved (run footage.py): {', '.join(unapproved)}"] if unapproved else [])
         if plan.get("reviewed"):
             state = read_status(content, name)
             if state == "transcribed":
                 state = move(content, name, "planned")
             if state == "planned":
                 state = move(content, name, "reviewed")
-            if missing:
+            if waiting:
                 if state == "reviewed":
                     move(content, name, "waiting_assets")
-                print(f"  waiting  {raw.name}: picture(s) missing: {wanted}")
+                print(f"  waiting  {raw.name}: {'; '.join(waiting)}")
                 return
-        elif missing:
-            sys.exit(f"picture(s) missing: {wanted}")
+        elif waiting:
+            sys.exit("; ".join(waiting))
 
     music = Path(args.music).resolve() if args.music else None
     beats = None
@@ -913,9 +924,9 @@ def build_one(content: Path, dirs: dict[str, Path], raw: Path, args) -> None:
         from fx.pipeline import render_remotion
         from fx.qc import dark_faces, publish
         candidate = proj / ".fx" / "final.mp4"
-        cutout = render_remotion(content, proj, raw, segs, cues, events, look, music, candidate)
+        cutout = render_remotion(content, proj, raw, segs, cues, events, look, music, candidate, foot)
         floor = CFG["fx"]["face_luma_floor"]
-        dark = dark_faces(candidate, floor, total)
+        dark = dark_faces(candidate, floor, total, skip=[(f.start, f.end) for f in foot])
         rejected = publish(candidate, out, dark, dirs["work"] / f"{name}.rejected.mp4")
         if dark:
             sys.exit(f"face too dark (floor {floor}) at " + ", ".join(f"{t}s ({v})" for t, v in dark)
@@ -923,7 +934,7 @@ def build_one(content: Path, dirs: dict[str, Path], raw: Path, args) -> None:
         if plan.get("reviewed"):
             move(content, name, "built")
             update_record(content, name, look=look["name"], cutout=cutout, effects=[e.name for e in events],
-                          hook=plan.get("hook"), seconds=total,
+                          hook=plan.get("hook"), seconds=total, footage=[f.file for f in foot],
                           first_3s=[e.name for e in events if e.start < 3] or ["captions only"])
     if args.engine != "none":
         got = probe(out)

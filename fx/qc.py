@@ -24,8 +24,14 @@ def publish(candidate: Path, out: Path, dark: list, rejected: Path) -> Path:
     return target
 
 
-def dark_faces(video: Path, floor: float, duration: float, step: float = 2.0) -> list[tuple[float, float]]:
-    """(time, brightness) of every sampled frame whose face is under the floor."""
+def in_spans(t: float, spans) -> bool:
+    return any(a <= t < b for a, b in spans)
+
+
+def dark_faces(video: Path, floor: float, duration: float, step: float = 2.0,
+               skip=()) -> list[tuple[float, float]]:
+    """(time, brightness) of every sampled frame whose face is under the floor.
+    Times in skip are not checked: a face there may belong to a stock clip."""
     import cv2
 
     from build_short import FaceFinder
@@ -34,7 +40,7 @@ def dark_faces(video: Path, floor: float, duration: float, step: float = 2.0) ->
     try:
         t = min(1.0, duration / 2)
         while t < duration:
-            face = finder.at(t)
+            face = None if in_spans(t, skip) else finder.at(t)
             cap.set(cv2.CAP_PROP_POS_MSEC, t * 1000)
             ok, frame = cap.read()
             if face and ok:
