@@ -286,7 +286,7 @@ below. Keep it current.
 - `--name` splits the status across two files.
 - An effect without `first` raises `KeyError`.
 - `--engine openfilm` fails: the OpenFilm CLI changed (GitHub issue #1).
-- Layout leftovers: GitHub issues #3 to #5.
+- Move journal is not crash-safe (GitHub issue #5).
 
 **Older factory items**
 - rules.md upgrades 4 to 8 (contextual b-roll, sound design, caption craft, QC gate,

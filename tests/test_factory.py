@@ -145,3 +145,14 @@ def test_a_stale_listing_that_is_open_is_a_warning_not_a_crash(tmp_path, monkeyp
 
     monkeypatch.setattr(Path, "unlink", locked)
     assert "file is open" in run(tmp_path)[0]
+
+
+def test_two_videos_with_one_listed_name_are_reported(tmp_path):
+    for episode, name, data in (("Ep1", "x_y.mp4", b"first"), ("Ep1_x", "y.mp4", b"second")):
+        f = tmp_path / "content" / "P" / episode / "final" / name
+        f.parent.mkdir(parents=True)
+        f.write_bytes(data)
+    warnings = run(tmp_path)
+    assert len(warnings) == 1 and "Ep1_x/final/y.mp4" in warnings[0] and "Ep1_x_y.mp4" in warnings[0]
+    assert (tmp_path / "finished" / "P" / "Ep1_x_y.mp4").read_bytes() == b"first"
+    assert run(tmp_path) == warnings

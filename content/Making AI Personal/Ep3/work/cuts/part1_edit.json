@@ -33,7 +33,7 @@
    "id": "L01",
    "kind": "vo",
    "clip": "part_1__voice_over",
-   "tr": "transcripts/small",
+   "tr": "ep3-transcripts/small",
    "speech": [
     0.0,
     5.52
@@ -57,7 +57,7 @@
    "id": "L02",
    "kind": "vo",
    "clip": "part_1__voice_over",
-   "tr": "transcripts/small",
+   "tr": "ep3-transcripts/small",
    "speech": [
     6.1,
     7.58
@@ -76,7 +76,7 @@
    "id": "L03",
    "kind": "vo",
    "clip": "part_1__voice_over",
-   "tr": "transcripts/small",
+   "tr": "ep3-transcripts/small",
    "speech": [
     8.1,
     12.7
@@ -95,7 +95,7 @@
    "id": "L04",
    "kind": "vo",
    "clip": "part_1__voice_over",
-   "tr": "transcripts/small",
+   "tr": "ep3-transcripts/small",
    "speech": [
     14.86,
     21.18
@@ -119,7 +119,7 @@
    "id": "L05",
    "kind": "vo",
    "clip": "part_1__voice_over",
-   "tr": "transcripts/small",
+   "tr": "ep3-transcripts/small",
    "speech": [
     22.1,
     26.12
@@ -138,7 +138,7 @@
    "id": "L06",
    "kind": "vo",
    "clip": "part_1__voice_over",
-   "tr": "transcripts/small",
+   "tr": "ep3-transcripts/small",
    "speech": [
     27.04,
     32.48
@@ -157,7 +157,7 @@
    "id": "L07",
    "kind": "vo",
    "clip": "part_1__voice_over",
-   "tr": "transcripts/small",
+   "tr": "ep3-transcripts/small",
    "speech": [
     33.66,
     40.98
@@ -181,7 +181,7 @@
    "id": "L08",
    "kind": "vo",
    "clip": "part_1__voice_over",
-   "tr": "transcripts/small",
+   "tr": "ep3-transcripts/small",
    "speech": [
     42.34,
     47.38
@@ -200,7 +200,7 @@
    "id": "L09",
    "kind": "vo",
    "clip": "part_1__voice_over",
-   "tr": "transcripts/small",
+   "tr": "ep3-transcripts/small",
    "speech": [
     48.6,
     60.6
@@ -229,7 +229,7 @@
    "id": "L10",
    "kind": "vo",
    "clip": "part_1__voice_over",
-   "tr": "transcripts/small",
+   "tr": "ep3-transcripts/small",
    "speech": [
     61.42,
     70.2
@@ -253,7 +253,7 @@
    "id": "L11",
    "kind": "vo",
    "clip": "part_1__voice_over",
-   "tr": "transcripts/small",
+   "tr": "ep3-transcripts/small",
    "speech": [
     70.82,
     74.76
@@ -272,7 +272,7 @@
    "id": "L12",
    "kind": "vo",
    "clip": "part_1__voice_over",
-   "tr": "transcripts/small",
+   "tr": "ep3-transcripts/small",
    "speech": [
     75.58,
     79.02

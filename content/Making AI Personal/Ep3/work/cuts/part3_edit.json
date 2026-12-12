@@ -8,7 +8,7 @@
  {"id":"L02","kind":"vo","clip":"part_3__voice_over","speech":[11.16,18.28],"visual":[{"type":"card","note":"price tag +13%"}],
   "take_note":"Only take. Missing the last sentence 'That's shrinkflation inside a spec sheet.'",
   "text":"Gartner expects phone prices to end the year about 13% above last year. Same spec, higher price."},
- {"id":"L03","kind":"vo","clip":"part_3__voice_over","tr":"transcripts/small","speech":[19.20,34.90],"visual":[{"type":"card","note":"laptop tag"}],
+ {"id":"L03","kind":"vo","clip":"part_3__voice_over","tr":"ep3-transcripts/small","speech":[19.20,34.90],"visual":[{"type":"card","note":"laptop tag"}],
   "take_note":"Only take.","text":"Laptops. Dell, Lenovo and HP warned of 15 to 20% hikes. HP's CFO said memory went from about 15% of its PC build cost to about 35%. Gartner expects PC prices up about 17%."},
  {"id":"L04","kind":"vo","clip":"part_3__voice_over","speech":[36.70,50.14],"visual":[{"type":"card","note":"console and GPU"}],
   "take_note":"Only take. 'no new gaming GPU' confirmed by large-v3-turbo (the small model heard 'a new').",
