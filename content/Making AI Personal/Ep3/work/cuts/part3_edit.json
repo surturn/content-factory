@@ -1,25 +1,196 @@
-{"part": 3, "segments": [
- {"id":"hook","kind":"oncam","clip":"part_3__hook","speech":[0.96,5.48],
-  "text":"Same story, same phone, higher prices. This is the final Part 3."},
- {"id":"bumper","kind":"oncam","clip":"part_3__series_intro","speech":[0.0,6.60],"in":0.0,
-  "text":"I'm Sydney and this is Making AI Personal, Not Boring. Part 3, The Memory Saga."},
- {"id":"L01","kind":"vo","clip":"part_3__voice_over","speech":[0.05,10.64],"in":0.0,"visual":[{"type":"card","note":"spec sheet, RAM row"}],
-  "take_note":"Only take.","text":"Phones first. TrendForce expects top-end phones to settle at 12GB, with fewer 16GB models. Mid-range goes to 8GB, entry-level to 4GB."},
- {"id":"L02","kind":"vo","clip":"part_3__voice_over","speech":[11.16,18.28],"visual":[{"type":"card","note":"price tag +13%"}],
-  "take_note":"Only take. Missing the last sentence 'That's shrinkflation inside a spec sheet.'",
-  "text":"Gartner expects phone prices to end the year about 13% above last year. Same spec, higher price."},
- {"id":"L03","kind":"vo","clip":"part_3__voice_over","tr":"ep3-transcripts/small","speech":[19.20,34.90],"visual":[{"type":"card","note":"laptop tag"}],
-  "take_note":"Only take.","text":"Laptops. Dell, Lenovo and HP warned of 15 to 20% hikes. HP's CFO said memory went from about 15% of its PC build cost to about 35%. Gartner expects PC prices up about 17%."},
- {"id":"L04","kind":"vo","clip":"part_3__voice_over","speech":[36.70,50.14],"visual":[{"type":"card","note":"console and GPU"}],
-  "take_note":"Only take. 'no new gaming GPU' confirmed by large-v3-turbo (the small model heard 'a new').",
-  "text":"Gaming. Sony raised the PS5 by $100 in March, and Nintendo and Microsoft raised console prices too. Nvidia reportedly planned no new gaming GPU this year, a first in about 30 years."},
- {"id":"L05","kind":"vo","clip":"part_3__voice_over","speech":[50.92,55.66],"visual":[{"type":"card","note":"PS6 delay (optional line, no graphic note in the script)"}],
-  "take_note":"Optional line, kept: clean read and Part 3 stays under 120 s.","text":"Sony is reportedly weighing a PS6 delay to 2028 or 2029."},
- {"id":"L06","kind":"vo","clip":"part_3__voice_over","speech":[55.88,68.68],"visual":[{"type":"card","note":"forecast split"}],
-  "take_note":"Only take.","text":"How long? Forecasts disagree. Micron's CEO expects 2027 and 2028 to be tighter than this year. Gartner expects relief from late 2027, with bigger drops in 2028."},
- {"id":"L08","kind":"vo","clip":"part_3__voice_over","speech":[79.15,87.50],"visual":[{"type":"card","note":"black screen"}],
-  "take_note":"Only take. Optional line 7 (69.4 to 78.1 s) dropped: rushed and quieter, and it repeats Part 2 line 6 almost word for word.",
-  "text":"This isn't a glitch. Long-term contracts let the biggest buyers lock up supply years ahead, and everyone else pays for what's left."},
- {"id":"outro","kind":"oncam","clip":"part_3__outro","speech":[0.0,12.26],"in":0.0,
-  "text":"Laptop or phone still works, keeping it a bit longer may be your cheapest upgrade. And if your business depends on hardware, put higher memory costs now. Comment down below the device you're keeping alive."}
-]}
+{
+ "part": 3,
+ "segments": [
+  {
+   "id": "hook",
+   "kind": "oncam",
+   "clip": "part_3__hook",
+   "text": "Same story, same phone, higher prices. This is the final Part 3.",
+   "fx": "projects/p3_hook",
+   "cap_y": 1320
+  },
+  {
+   "id": "bumper",
+   "kind": "oncam",
+   "clip": "part_3__series_intro",
+   "text": "I'm Sydney and this is Making AI Personal, Not Boring. Part 3, The Memory Saga.",
+   "fx": "projects/p3_series_intro",
+   "cap_y": 540
+  },
+  {
+   "id": "L01",
+   "kind": "vo",
+   "clip": "part_3__voice_over",
+   "speech": [
+    0.05,
+    10.64
+   ],
+   "in": 0.0,
+   "visual": [
+    {
+     "type": "mg",
+     "beat": "L01a",
+     "until_word": 9
+    },
+    {
+     "type": "mg",
+     "beat": "L01b"
+    }
+   ],
+   "take_note": "Only take.",
+   "text": "Phones first. TrendForce expects top-end phones to settle at 12GB, with fewer 16GB models. Mid-range goes to 8GB, entry-level to 4GB."
+  },
+  {
+   "id": "L02",
+   "kind": "vo",
+   "clip": "part_3__voice_over",
+   "speech": [
+    11.16,
+    18.28
+   ],
+   "visual": [
+    {
+     "type": "mg",
+     "beat": "L02a",
+     "until_word": 12
+    },
+    {
+     "type": "mg",
+     "beat": "L02b"
+    }
+   ],
+   "take_note": "Only take. Missing the last sentence 'That's shrinkflation inside a spec sheet.'",
+   "text": "Gartner expects phone prices to end the year about 13% above last year. Same spec, higher price."
+  },
+  {
+   "id": "L03",
+   "kind": "vo",
+   "clip": "part_3__voice_over",
+   "tr": "ep3-transcripts/small",
+   "speech": [
+    19.2,
+    34.9
+   ],
+   "visual": [
+    {
+     "type": "mg",
+     "beat": "L03a",
+     "until_word": 9
+    },
+    {
+     "type": "mg",
+     "beat": "L03b",
+     "until_word": 23
+    },
+    {
+     "type": "mg",
+     "beat": "L03c"
+    }
+   ],
+   "take_note": "Only take.",
+   "text": "Laptops. Dell, Lenovo and HP warned of 15 to 20% hikes. HP's CFO said memory went from about 15% of its PC build cost to about 35%. Gartner expects PC prices up about 17%."
+  },
+  {
+   "id": "L04",
+   "kind": "vo",
+   "clip": "part_3__voice_over",
+   "speech": [
+    36.7,
+    50.14
+   ],
+   "visual": [
+    {
+     "type": "mg",
+     "beat": "L04a",
+     "until_word": 8
+    },
+    {
+     "type": "mg",
+     "beat": "L04b",
+     "until_word": 16
+    },
+    {
+     "type": "mg",
+     "beat": "L04c"
+    }
+   ],
+   "take_note": "Only take. 'no new gaming GPU' confirmed by large-v3-turbo (the small model heard 'a new').",
+   "text": "Gaming. Sony raised the PS5 by $100 in March, and Nintendo and Microsoft raised console prices too. Nvidia reportedly planned no new gaming GPU this year, a first in about 30 years."
+  },
+  {
+   "id": "L05",
+   "kind": "vo",
+   "clip": "part_3__voice_over",
+   "speech": [
+    50.92,
+    55.66
+   ],
+   "visual": [
+    {
+     "type": "mg",
+     "beat": "L05"
+    }
+   ],
+   "take_note": "Optional line, kept: clean read and Part 3 stays under 120 s.",
+   "text": "Sony is reportedly weighing a PS6 delay to 2028 or 2029."
+  },
+  {
+   "id": "L06",
+   "kind": "vo",
+   "clip": "part_3__voice_over",
+   "speech": [
+    55.88,
+    68.68
+   ],
+   "visual": [
+    {
+     "type": "mg",
+     "beat": "L06a",
+     "until_word": 3
+    },
+    {
+     "type": "mg",
+     "beat": "L06b",
+     "until_word": 15
+    },
+    {
+     "type": "mg",
+     "beat": "L06c"
+    }
+   ],
+   "take_note": "Only take.",
+   "text": "How long? Forecasts disagree. Micron's CEO expects 2027 and 2028 to be tighter than this year. Gartner expects relief from late 2027, with bigger drops in 2028."
+  },
+  {
+   "id": "L08",
+   "kind": "vo",
+   "clip": "part_3__voice_over",
+   "speech": [
+    79.15,
+    87.5
+   ],
+   "visual": [
+    {
+     "type": "mg",
+     "beat": "L08a",
+     "until_word": 9
+    },
+    {
+     "type": "mg",
+     "beat": "L08b"
+    }
+   ],
+   "take_note": "Only take. Optional line 7 (69.4 to 78.1 s) dropped: rushed and quieter, and it repeats Part 2 line 6 almost word for word.",
+   "text": "This isn't a glitch. Long-term contracts let the biggest buyers lock up supply years ahead, and everyone else pays for what's left."
+  },
+  {
+   "id": "outro",
+   "kind": "oncam",
+   "clip": "part_3__outro",
+   "text": "Laptop or phone still works. Keeping it a bit longer may be your cheapest upgrade. Comment down below the device you're keeping alive.",
+   "fx": "projects/p3_outro",
+   "cap_y": 1320,
+   "take_note": "Remotion piece. Clipped 'If your' kept, broken business sentence dropped (Sydney, 2026-12-12)."
+  }
+ ]
+}

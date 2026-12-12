@@ -237,7 +237,13 @@ def build(part):
         clip = sg["clip"]
         wav = Wav(EP3 / "audio" / f"{clip}.wav")
         words = json.loads(((EP3 / sg["tr"]) if "tr" in sg else TRANS).joinpath(f"{clip}.json").read_text(encoding="utf-8"))
-        if "speech" in sg:
+        if "fx" in sg:
+            # a remotion piece (build_short.py --engine remotion --piece): its own cut decides the
+            # keep ranges, so audio and captions follow the picture it rendered
+            fx_edit = json.loads((EP3 / sg["fx"] / "edit.json").read_text(encoding="utf-8"))
+            fx_keep = [(snap(x["src_in"]), snap(x["src_out"])) for x in fx_edit["segments"]]
+            s_in, s_out = fx_keep[0][0], fx_keep[-1][1]
+        elif "speech" in sg:
             # first word start and last word end of the take; edges refined on the waveform,
             # then padded (never into a neighbouring word outside the take)
             s0, s1 = sg["speech"]
@@ -267,6 +273,8 @@ def build(part):
             t0 = b
         keep.append((t0, s_out))
         keep = [(snap(a), snap(b)) for a, b in keep if b - a > 0.05]
+        if "fx" in sg:
+            keep = fx_keep
 
         def to_tl(t):
             acc = 0.0
@@ -289,7 +297,12 @@ def build(part):
               f"afade=t=out:st={max(0, dur - fade):.3f}:d={fade},apad,atrim=0:{dur:.3f}[a]")
         ff("-i", EP3 / "audio" / f"{clip}.wav", "-filter_complex", af, "-map", "[a]", "-ac", "1", "-ar", 48000, seg_wav)
         # ---- video
-        if sg["kind"] == "oncam":
+        if "fx" in sg:
+            ff("-i", EP3 / sg["fx"] / ".fx" / "silent.mp4", "-i", seg_wav, "-map", "0:v", "-map", "1:a",
+               "-vf", f"fps={FPS},scale=1080:1920,setsar=1,format=yuv420p,tpad=stop_mode=clone:stop_duration=1",
+               "-t", f"{dur:.3f}", "-c:v", "libx264", "-preset", "veryfast", "-crf", 16, "-c:a", "pcm_s16le", seg_mp4)
+            y = sg.get("cap_y", LOW_Y)
+        elif sg["kind"] == "oncam":
             proxy = EP3 / "proxies" / f"{clip}.mp4"
             f = faces.get(clip, {"cx": 540, "cy": 700})
             zooms = sorted(sg.get("zoom", []))

@@ -1,0 +1,38 @@
+{
+ "reviewed": true,
+ "sentences": [
+  {
+   "id": 1,
+   "first": 0,
+   "last": 9,
+   "start": 0.0,
+   "end": 3.9,
+   "text": "I'm Sydney and this is Making AI Personal, Not Boring.",
+   "keep": true,
+   "note": ""
+  },
+  {
+   "id": 2,
+   "first": 10,
+   "last": 14,
+   "start": 4.12,
+   "end": 6.6,
+   "text": "Part 3, The Memory Saga.",
+   "keep": true,
+   "note": ""
+  }
+ ],
+ "hook": null,
+ "hook_repeat": false,
+ "hook_candidates": [
+  2,
+  1
+ ],
+ "emphasis": [
+  13
+ ],
+ "drop_words": [],
+ "look": "soft",
+ "effects": [],
+ "notes": "Ep3 Part 3 bumper piece. Look matches the hook."
+}
