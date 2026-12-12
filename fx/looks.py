@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 
 TEMPLATE = Path(__file__).resolve().parents[1] / "template-short" / "template.json"
-BACKDROPS = ("original", "darken", "soft", "color", "image")
+BACKDROPS = ("original", "darken", "soft", "dim", "color", "image")
 
 
 class LookError(Exception):
@@ -41,5 +41,5 @@ def resolve_look(value: str | dict | None, presets: dict) -> dict:
 
 
 def needs_matte(look: dict, effect_names: list[str]) -> bool:
-    needs = {"text-behind", "retro-print", "footage:overlay"}
+    needs = {"text-behind", "retro-print", "footage:overlay", "mood"}
     return look["backdrop"] != "original" or bool(needs & set(effect_names))

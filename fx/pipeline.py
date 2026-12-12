@@ -19,6 +19,7 @@ import build_short as bs
 from fx.footage import FootageError, boxes, conform
 from fx.looks import needs_matte
 from fx.matte import VERSION as MATTE_VERSION
+from fx.moods import load_moods
 
 REMOTION = bs.ROOT / "remotion"
 VENV_PY = bs.ROOT / "tools" / "venv-matte" / "Scripts" / "python.exe"
@@ -39,6 +40,16 @@ def cover(seg, info: dict) -> tuple[int, int, int, int]:
     return round(cx), round(cy), round(ax), round(ay)
 
 
+# HDR phone footage (PQ or HLG) is tone mapped to normal colour first, as kajisho5/ffmpeg-skill does.
+HDR_TRANSFERS = ("smpte2084", "arib-std-b67")
+TONEMAP = ("zscale=t=linear:npl=100,format=gbrpf32le,zscale=p=bt709,tonemap=tonemap=hable:desat=0,"
+           "zscale=t=bt709:m=bt709:r=tv,format=yuv420p,")
+
+
+def hdr_filter(info: dict) -> str:
+    return TONEMAP if info.get("transfer") in HDR_TRANSFERS else ""
+
+
 def make_base(raw: Path, segs: list, dst: Path) -> None:
     """The kept segments, back to back: silent, upright, 1080x1920, 30 fps.
     Cropped only when the source is not 9:16."""
@@ -49,7 +60,7 @@ def make_base(raw: Path, segs: list, dst: Path) -> None:
         frames = round(s.length * FPS)
         x, y, *_ = cover(s, info)
         inputs += ["-ss", f"{s.src_in}", "-t", f"{s.length + 0.5:.3f}", "-i", str(raw)]
-        graph.append(f"[{i}:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}:{x}:{y},"
+        graph.append(f"[{i}:v]{hdr_filter(info)}scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}:{x}:{y},"
                      f"setsar=1,fps={FPS},tpad=stop_mode=clone:stop_duration=1,"
                      f"trim=end_frame={frames},setpts=PTS-STARTPTS[v{i}]")
     graph.append("".join(f"[v{i}]" for i in range(len(segs))) + f"concat=n={len(segs)}:v=1:a=0[v]")
@@ -58,7 +69,9 @@ def make_base(raw: Path, segs: list, dst: Path) -> None:
     script.write_text(";\n".join(graph), encoding="utf-8")
     bs.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", *inputs,
             "-/filter_complex", script.name, "-map", "[v]", "-c:v", "libx264", "-preset", "veryfast",
-            "-crf", "14", "-pix_fmt", "yuv420p", str(dst.resolve())], cwd=dst.parent)
+            "-crf", "14", "-pix_fmt", "yuv420p",
+            *(["-color_primaries", "bt709", "-color_trc", "bt709", "-colorspace", "bt709"] if hdr_filter(info) else []),
+            str(dst.resolve())], cwd=dst.parent)
 
 
 def frame_ids(segs: list, info: dict) -> list[str]:
@@ -208,9 +221,14 @@ def stage_footage(content: Path, work: Path, segs: list, foot: list) -> list[dic
     return out
 
 
+def bare_props(props: dict) -> dict:
+    """The picture alone, for the page a tear is made of: no text, but the same colour."""
+    return {**props, "cues": [], "effects": [], "footage": []}
+
+
 def write_props(proj: Path, segs: list, cues: list, events: list, look: dict,
                 cut: str | None, matte_ok: bool, extras: list[dict] | None = None,
-                footage: list[dict] | None = None) -> Path:
+                footage: list[dict] | None = None, moods: list = ()) -> Path:
     FPS, work = bs.FPS, proj / ".fx"
     info_frames = sum(round(s.length * FPS) for s in segs)
     effects = []
@@ -222,6 +240,7 @@ def write_props(proj: Path, segs: list, cues: list, events: list, look: dict,
     props = {
         "durationInFrames": info_frames, "base": "base.mp4", "cutDir": cut, "matteOk": matte_ok,
         "look": look, "effects": effects, "footage": footage or [],
+        "moods": [{"start": m.start, "end": m.end, "name": m.name, **load_moods()[m.name]} for m in moods],
         "framing": [{"start": s.at, "zoom": s.zoom, "punch": s.punch, "ax": s.ax, "ay": s.ay}
                     for s in segs],
         "cues": [{"start": c.start, "end": c.end,
@@ -233,7 +252,7 @@ def write_props(proj: Path, segs: list, cues: list, events: list, look: dict,
 
 
 def render_remotion(content: Path, proj: Path, raw: Path, segs: list, cues: list, events: list,
-                    look: dict, music: Path | None, out: Path, foot: list = ()) -> str:
+                    look: dict, music: Path | None, out: Path, foot: list = (), moods: list = ()) -> str:
     """Render to `out`. Returns what happened to the cut-out."""
     work = proj / ".fx"
     work.mkdir(exist_ok=True)
@@ -250,31 +269,37 @@ def render_remotion(content: Path, proj: Path, raw: Path, segs: list, cues: list
         bs.link_or_copy(picture, work / f"backdrop{picture.suffix}")
         look = {**look, "image": f"backdrop{picture.suffix}"}
     cut, ok, note = None, False, "not needed"
-    if needs_matte(look, [e.name for e in events] + [f"footage:{f.layout}" for f in foot]):
+    if needs_matte(look, [e.name for e in events] + [f"footage:{f.layout}" for f in foot]
+                   + ["mood"] * len(moods)):
         cut, stats = cut_speaker(raw, segs, work)
         ok, note = cutout_verdict(stats, bs.CFG["fx"]["jitter_limit"])
         if not ok:
-            print(f"  WARNING  cut-out not used, so the {look['name']} backdrop is NOT in this "
-                  f"video (footage as filmed, text in front). {note}")
+            print(f"  WARNING  cut-out not used with the {look['name']} look: the room is not dimmed or "
+                  f"blurred, text is in front, and a mood darkens the face too. {note}")
     extras = stage_effects(content, work, events)
+    if look.get("lut"):
+        cube = bs.ROOT / look["lut"]
+        if not cube.is_file():
+            sys.exit(f"the {look['name']} look needs {look['lut']}")
+        (work / "fx").mkdir(exist_ok=True)
+        shutil.copyfile(cube, work / "fx" / "look.cube")
+        look = {**look, "lut": "fx/look.cube"}
     props = write_props(proj, framed, cues, events, look, cut, ok, extras,
-                        stage_footage(content, work, framed, foot))
+                        stage_footage(content, work, framed, foot), moods)
     silent = work / "silent.mp4"
     npx = shutil.which("npx") or "npx"
     stills = {x["still"] for x in extras if "still" in x}
     if stills:
         # The torn page is the finished picture (look and camera included), without text.
         bare = work / "props-bare.json"
-        bare.write_text(json.dumps({**json.loads(props.read_text(encoding="utf-8")),
-                                    "cues": [], "effects": [], "footage": []}), encoding="utf-8")
+        bare.write_text(json.dumps(bare_props(json.loads(props.read_text(encoding="utf-8")))), encoding="utf-8")
         for still in sorted(stills):
             frame = int(Path(still).stem.split("-")[1])
             bs.run([npx, "remotion", "still", "src/index.tsx", "Short", str(work / still),
                     f"--public-dir={work}", f"--props={bare}", f"--frame={frame}",
-                    "--image-format=jpeg", "--log=error"], cwd=REMOTION)
+                    "--image-format=jpeg", "--gl=angle", "--log=error"], cwd=REMOTION)
     bs.run([npx, "remotion", "render", "src/index.tsx", "Short", str(silent),
             f"--public-dir={work}", f"--props={props}", "--concurrency=4", "--crf=16",
-            "--muted", "--log=error",
-            *(["--gl=angle"] if any(e.name == "tear-paper" for e in events) else [])], cwd=REMOTION)
+            "--muted", "--gl=angle", "--log=error"], cwd=REMOTION)
     bs.mux_audio(proj, silent, segs, music, out)
     return note

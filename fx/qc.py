@@ -29,26 +29,30 @@ def in_spans(t: float, spans) -> bool:
 
 
 def dark_faces(video: Path, floor: float, duration: float, step: float = 2.0,
-               skip=()) -> list[tuple[float, float]]:
+               skip=(), low=(), low_floor: float = 55.0) -> list[tuple[float, float]]:
     """(time, brightness) of every sampled frame whose face is under the floor.
-    Times in skip are not checked: a face there may belong to a stock clip."""
+    Times in skip are not checked: a face there may belong to a stock clip.
+    Inside a low span (a mood) the floor is low_floor, and its middle is always sampled."""
     import cv2
 
     from build_short import FaceFinder
 
     finder, cap, dark = FaceFinder(video), cv2.VideoCapture(str(video)), []
     try:
-        t = min(1.0, duration / 2)
+        times, t = [], min(1.0, duration / 2)
         while t < duration:
+            times.append(t)
+            t += step
+        times += [m for m in ((a + b) / 2 for a, b in low) if m < duration]
+        for t in sorted(times):
             face = None if in_spans(t, skip) else finder.at(t)
             cap.set(cv2.CAP_PROP_POS_MSEC, t * 1000)
             ok, frame = cap.read()
             if face and ok:
                 cx, cy, fh = face
                 luma = face_luma(frame, (int(cx - 0.375 * fh), int(cy - fh / 2), int(0.75 * fh), int(fh)))
-                if luma < floor:
+                if luma < (low_floor if in_spans(t, low) else floor):
                     dark.append((round(t, 1), round(luma, 1)))
-            t += step
     finally:
         finder.close()
         cap.release()

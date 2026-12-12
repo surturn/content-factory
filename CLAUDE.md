@@ -74,6 +74,16 @@ the plan, or override one build with `--look`:
 - `soft`: room lightly blurred and dimmed.
 - `studio`: room dark and blurred, warm light, vignette (the approved proof).
 - `solid`: flat colour backdrop (`color`).
+- `warm`: Kodak Portra film look (`vendor/ghost-editor/portra400.cube`), room dimmed and
+  tinted amber, dark corners.
+- Mood moments, timed to words: `"moods": [{"first": 12, "last": 19, "name": "gloomy"}]`
+  in the plan (`occurrence` works as for effects). `gloomy` fades in a dark film over the
+  room and stock clips, turns the colour cold and flat and closes the corners; captions,
+  text and cards stay clean. Claude proposes moods when reviewing the plan; Sydney approves
+  them. Numbers are in `fx.moods`. A video with a mood always gets the cut-out, so the face
+  stays brighter than the room. Moods do not overlap and do not count as "something
+  changes". Only `--engine remotion`.
+- HDR phone footage (PQ or HLG) is tone mapped to normal colour in this engine only.
 - Override any setting: `"look": {"preset": "studio", "accent": "#00e0ff"}`. A picture
   backdrop: `{"preset": "studio", "backdrop": "image", "image": "raw/bg.png"}`.
   New presets go in `fx.looks` in `template-short/template.json`.
@@ -148,7 +158,8 @@ python build_short.py "Why ME/Reel1" take1.mp4 --engine remotion
 - If any frame has no person or the edges jitter too much, the video is built without
   the cut-out, a WARNING says so and the status file records it under `cutout`. Check
   that field before sending a video: a fallback also drops the backdrop of the look.
-- A face darker than `fx.face_luma_floor` rejects the render
+- A face darker than `fx.face_luma_floor` (inside a mood, `fx.mood_face_luma_floor`)
+  rejects the render
   (`work/<name>.rejected.mp4`).
 - `work/status/<name>.json` holds the state (planned, reviewed, waiting_assets,
   built, approved) and, once built, look, effects, hook and length. Only Sydney's yes
@@ -261,6 +272,13 @@ python batch_transcribe.py; Get-ChildItem content\*\* -Directory | ForEach-Objec
 - Docker is not used here.
 
 ## Session state
+
+2026-12-11 (later): `warm` look and `gloomy` moments built on `agent/mood-grading`, which sits
+on `agent/stock-footage` (PR #9, merge that first). Remotion is now 4.0.549; every render uses
+`--gl=angle`. Spec and plan: `docs/superpowers/*/2026-12-11-mood-grading*`. Test episode
+`content/Test/Mood1` (delete only on Sydney's yes). Not tried: watching it in motion, a real
+HDR clip, a gloomy moment over stock footage in a real video. Next, as Sydney asked: see
+whether WebMCP helps browse Pexels, then camera shots.
 
 2026-12-11: stock footage built on branch `agent/stock-footage` (design and plan in
 `docs/superpowers/*/2026-12-11-stock-footage*`). Real run on a 10 s take in

@@ -44,3 +44,17 @@ def test_matte_only_when_something_goes_behind_the_speaker():
     assert needs_matte(natural, []) is False
     assert needs_matte(natural, ["text-behind"]) is True
     assert needs_matte(studio, []) is True
+
+
+def test_warm_needs_the_cut_out():
+    warm = resolve_look("warm", PRESETS)
+    assert warm["backdrop"] == "dim" and warm["lut"].endswith("portra400.cube")
+    assert needs_matte(warm, []) is True
+
+
+def test_every_preset_has_every_setting():
+    assert len({frozenset(p) for p in PRESETS.values()}) == 1
+
+
+def test_a_mood_needs_the_cut_out_so_the_face_stays_clear():
+    assert needs_matte(resolve_look("natural", PRESETS), ["mood"]) is True
