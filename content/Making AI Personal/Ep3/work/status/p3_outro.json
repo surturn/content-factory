@@ -1,0 +1,16 @@
+{
+ "state": "built",
+ "look": "warm",
+ "cutout": "used",
+ "effects": [
+  "tear-paper",
+  "floating-card"
+ ],
+ "hook": null,
+ "seconds": 8.1,
+ "footage": [],
+ "moods": [],
+ "first_3s": [
+  "tear-paper"
+ ]
+}

@@ -1,0 +1,17 @@
+{
+ "state": "built",
+ "look": "warm",
+ "cutout": "used",
+ "effects": [
+  "text-behind"
+ ],
+ "hook": null,
+ "seconds": 4.867,
+ "footage": [],
+ "moods": [
+  "gloomy"
+ ],
+ "first_3s": [
+  "text-behind"
+ ]
+}

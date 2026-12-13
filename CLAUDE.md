@@ -196,6 +196,7 @@ is the only code that knows this layout.
 ├── batch_transcribe.py     raw/ -> work/transcripts/*.json (faster-whisper small, CUDA, fp16)
 ├── plan_edit.py            drafts / shows the content-aware edit plan
 ├── build_short.py          one raw video + transcript -> work/projects/<name>/ + final/<name>.mp4
+├── review.py               a Gemini model watches a finished video -> <video>.review.md
 ├── fx/, remotion/, vendor/, fx-assets/, tests/, docs/     remotion engine, tests, design notes
 ├── tools/
 │   ├── make_broll.py       regenerates the 5 artifact loops in broll-library/ (ffmpeg only)
@@ -260,6 +261,13 @@ python batch_transcribe.py; Get-ChildItem content\*\* -Directory | ForEach-Objec
   MIT, 232,589 bytes, SHA-256 8F2383E4DD3CFBB4553EA8718107FC0423210DC964F9F4280604804ED2552FA4).
   OpenCV 5 no longer bundles Haar cascades, so this file is required.
 - Whisper model cache: `C:\Users\semutryr\.cache\huggingface\hub` (Systran/faster-whisper-small).
+- Gemini review (`python review.py <video>`): a Gemini Flash model watches a finished video
+  (2 frames a second, sound on) and writes `<video>.review.md` and `.review.json` beside it:
+  hook verdict, then notes with time, kind, severity 1 to 10 and a fix. The key is
+  `GOOGLE_API_KEY` in `.env` (free tier; the script reads it, never print it). Google may use
+  free-tier uploads, so review only videos that will be posted anyway, never client footage.
+  The upload is deleted after the review. Machine notes: check each one by eye.
+  Whisper stays for word timings (Gemini times are whole seconds).
 - Node 26, OpenFilm 0.4.1, always run as `npx -y openfilm@latest`. Manual:
   `npx -y openfilm@latest` and `npx -y openfilm@latest skill film`.
   Protocol spec in the npx cache: `node_modules/openfilm/SPEC.md` (caption tracks, CSS rules).
@@ -272,6 +280,15 @@ python batch_transcribe.py; Get-ChildItem content\*\* -Directory | ForEach-Objec
 - Docker is not used here.
 
 ## Session state
+
+2026-12-13 (night): `review.py` built on branch `agent/gemini-review` (draft PR). Gemini watches a
+finished video and writes a review page. The key reaches 2.5 to 3.8 Flash, the 4.x models and the
+image models; `gemini-3.8-flash` is picked by default and fell back cleanly after a 503 "high
+demand" on the first try. First real run, on the posted Ep3 Part 3 draft: 5 notes. Spot-checked
+two against frames: the right-edge photo card reaching about 94% of the width is real; the
+severity-8 "bottom text under the app UI" note is wrong (the typed line sits at about 66% of the
+height), and its time pointed at the bumper. So the notes are leads, not facts. Not tried: a
+video with music, `--fps` above 2, the free-tier daily quota.
 
 2026-12-11 (later): `warm` look and `gloomy` moments built on `agent/mood-grading`, which sits
 on `agent/stock-footage` (PR #9, merge that first). Remotion is now 4.0.549; every render uses
