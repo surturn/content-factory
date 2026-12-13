@@ -35,7 +35,7 @@ Ask for, whenever it applies:
 - **Cover frame preference** and any text for it.
 
 First look in the project's own episode folders (for example
-`content/Why ME/Reel1/raw/` already has screen recordings and screenshots), then propose: "I found X and Y for
+`content/Why ME/Reel1/` already has screen recordings and screenshots), then propose: "I found X and Y for
 these moments; still missing Z." If Sydney has nothing for a moment, say what
 will stand in (a kinetic text card, a Lemo-Opuscar insert under 6 s) and get a
 yes before using it.

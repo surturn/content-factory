@@ -33,7 +33,7 @@ below (for example, glitch loops as short transitions only), `rules.md` wins.
   9:16 is cropped around the face to fill the frame, and a `zoom-through` effect may
   pass 115% for under 0.5 s. The `split` footage layout crops the speaker to the half
   frame around the face (approved by Sydney 2026-12-11).
-- Mandatory export flags for every file in a `final/` folder:
+- Mandatory export flags for every video the factory writes to an `exports/` folder:
   `-c:v h264_nvenc -preset p4 -cq 20 -c:a aac -b:a 192k`
   (plus `-pix_fmt yuv420p -r 30 -movflags +faststart`).
 - Loudness target -14 LUFS, true peak under -1.5 dBTP (loudnorm in the ffmpeg
@@ -85,7 +85,7 @@ the plan, or override one build with `--look`:
   changes". Only `--engine remotion`.
 - HDR phone footage (PQ or HLG) is tone mapped to normal colour in this engine only.
 - Override any setting: `"look": {"preset": "studio", "accent": "#00e0ff"}`. A picture
-  backdrop: `{"preset": "studio", "backdrop": "image", "image": "raw/bg.png"}`.
+  backdrop: `{"preset": "studio", "backdrop": "image", "image": "bg.png"}`.
   New presets go in `fx.looks` in `template-short/template.json`.
 
 Claude proposes the look when reviewing the plan, from the topic and the footage, and
@@ -122,7 +122,7 @@ fixed length.
 | `paper-scraps` | torn scraps lift off the shot | | 1.8 s |
 
 `assets` is a list of pictures inside the episode folder, e.g.
-`"assets": ["raw/dashboard.png"]`. A reviewed plan with a missing picture goes to
+`"assets": ["dashboard.png"]`. A reviewed plan with a missing picture goes to
 `waiting_assets`. The picture effects and `canvas-flip` hide the speaker, so together
 they may fill at most 20% of the video (one 2.5 s scene needs a video of 12.5 s or
 more). Full-screen effects may not overlap. The tear effects are transitions: put
@@ -171,38 +171,43 @@ python build_short.py "Why ME/Reel1" take1.mp4 --engine remotion
 
 ## Folder map
 
-All content is under `content/<Project>/<Episode>/` (changed 2026-12-08). `factory.py`
-is the only code that knows this layout.
+All content is under `content/<Project>/<Episode>/`. Since 2026-12-13 an episode folder
+holds the takes themselves, one `exports/` folder and `work/`. `factory.py` is the only
+code that knows this layout. A take is a video file directly in the episode folder;
+subfolders (like Ep3's `Part 1/`) are never read as takes.
 
 ```
 ./
 ├── content/<Project>/<Episode>/
-│   ├── raw/                DROP HERE: footage, screenshots, music (factory reads videos directly in raw/)
-│   ├── final/              finished videos
+│   ├── <takes>             DROP HERE: footage, screenshots, music, folders like "Part 1"
+│   ├── exports/            FIND HERE: every video worth watching, factory renders and hand-made drafts
 │   └── work/               everything else
-│       ├── transcripts/    <raw stem>.json  [{"word": "...", "start": 0.0, "end": 0.0}]
-│       ├── plans/          <raw stem>.json  reviewed edit plan: keep/drop, hook, emphasis
+│       ├── transcripts/    <take stem>.json  [{"word": "...", "start": 0.0, "end": 0.0}]
+│       ├── plans/          <take stem>.json  reviewed edit plan: keep/drop, hook, emphasis
 │       ├── status/         <video>.json     where the video is in the factory
+│       ├── stock/          approved stock clips (footage.py), candidates/ for the sheet
+│       ├── footage/        stock moments and contact sheets per take
 │       ├── projects/<name>/  one OpenFilm project per video, rebuilt by build_short.py
 │       │   ├── film.html       tracks: captions / overlays / footage segments (#t=in,out) / ducked music
 │       │   ├── captions.vtt    film-time captions, safe-zone cue settings
 │       │   ├── captions.ass    same captions for the ffmpeg engine
 │       │   ├── edit.json       full decision list: segments, overlays, beats, removed seconds
-│       │   └── assets/         hardlinks to the raw file, loops, music, inserts (never re-encoded)
-│       └── replaced/       earlier renders that were only left in finished/
-├── finished/<Project>/<Episode>_<video>   FIND HERE: every video in every final/ (hardlinks)
+│       │   └── assets/         hardlinks to the take, loops, music, inserts (never re-encoded)
+│       └── .handmade       marks an episode made outside the factory (batch runs skip it)
 ├── CLAUDE.md               this file
 ├── requirements.txt        Python deps for transcription (with the PyAV pin)
-├── factory.py              the layout; run it to refresh finished/ after hand-made videos
+├── factory.py              the layout: episodes, takes, exports/, work/
 ├── new_episode.py          python new_episode.py <Project> <Episode>
-├── batch_transcribe.py     raw/ -> work/transcripts/*.json (faster-whisper small, CUDA, fp16)
+├── batch_transcribe.py     takes -> work/transcripts/*.json (faster-whisper small, CUDA, fp16)
 ├── plan_edit.py            drafts / shows the content-aware edit plan
-├── build_short.py          one raw video + transcript -> work/projects/<name>/ + final/<name>.mp4
+├── build_short.py          one take + transcript -> work/projects/<name>/ + exports/<name>.mp4
 ├── review.py               a Gemini model watches a finished video -> <video>.review.md
 ├── fx/, remotion/, vendor/, fx-assets/, tests/, docs/     remotion engine, tests, design notes
 ├── tools/
 │   ├── make_broll.py       regenerates the 5 artifact loops in broll-library/ (ffmpeg only)
-│   └── move_content.py     the 2026-12-08 move; `--undo` reverses it (journal in docs/superpowers/)
+│   ├── move_episodes.py    the 2026-12-13 move to this layout; `--undo` reverses it (journal and
+│   │                        SHA-256 manifest in docs/superpowers/)
+│   └── move_content.py     the 2026-12-08 move; only undo it after undoing move_episodes.py
 ├── broll-library/          shared 4 s 1080x1920 30 fps loops (artifact + glitch)
 │   ├── vhs-static-glitch.mp4      overlay (screen)  analog noise + scanline displacement
 │   ├── rgb-chromatic-pulse.mp4    overlay (screen)  RGB split pulse on a safe-zone frame
@@ -221,8 +226,8 @@ renders are not versioned.
 
 ## Batch-processing new files
 
-1. `python new_episode.py "Why ME" Reel2`, then drop footage into
-   `content/Why ME/Reel2/raw/`.
+1. `python new_episode.py "Why ME" Reel2` (or make the folder by hand), then drop footage
+   straight into `content/Why ME/Reel2/`.
 2. `python batch_transcribe.py` transcribes every episode except hand-made ones (a
    `work/.handmade` file: Lucklotter Ep1, Making AI Personal Ep1, Why ME Reel1); a project
    or `"Project/Episode"` argument narrows it and includes them. It skips anything that already has a
@@ -231,13 +236,13 @@ renders are not versioned.
    `work/plans/take1.json`; Claude reviews it (`--show --index`), fixes it and
    sets `"reviewed": true`. Ask Sydney for missing assets now (rule 0).
 4. `python build_short.py "Why ME/Reel2" --all` builds every transcribed video that has
-   a reviewed plan and no final video yet, or one video:
+   a reviewed plan and no export yet, or one video:
    `python build_short.py "Why ME/Reel2" take1.mp4` (`--no-plan` = silence and filler cuts only)
    - with music: `--music path/to/bed.mp3 --beats auto`
    - with a Lemo-Opuscar insert (one video only): `--insert path/to/insert.mp4@12.5` (under 6 s)
    - `--engine openfilm` renders through OpenFilm instead of plain ffmpeg;
      `--engine none` only builds the project.
-5. Check `final/<name>.mp4` (also listed in `finished/`). To fine-tune by hand, open the
+5. Check `exports/<name>.mp4` in the episode folder. To fine-tune by hand, open the
    project in Studio: `cd "content/Why ME/Reel2/work/projects/<name>"; npx -y openfilm@latest open .`
    then `npx -y openfilm@latest render --loudness=-14` (or rerun with `--engine openfilm`).
    Rerunning `build_short.py` rebuilds the project and overwrites Studio edits.
@@ -282,6 +287,23 @@ python batch_transcribe.py; Get-ChildItem content\*\* -Directory | ForEach-Objec
 - Docker is not used here.
 
 ## Session state
+
+2026-12-13 (latest): episode layout simplified on branch `agent/content-restructure` (design and
+plan `docs/superpowers/*/2026-12-13-episode-layout*`). Sydney opens the episode folder and could
+never find exports. Now takes sit loose in the episode folder (as Sydney already dropped Ep4 to
+Ep6), every video worth watching is in the episode's `exports/`, and `raw/`, `final/`,
+`work/exports/` and the root `finished/` are gone. Stock clips moved from `raw/footage/` to
+`work/stock/`. `tools/move_episodes.py --apply` moved 50 entries and checked all 80 files (2 GB) by
+size and SHA-256; `--undo` puts the old layout back (run it before any `git revert`, and before
+`move_content.py --undo`). Its journal is written before and after every step through a
+temporary file, and `move_content.py` got the same fix (issue #5). Factory code, tests and the Ep3
+hand-made scripts follow the new paths. `batch_transcribe.py --dry-run` now finds the 32 takes in
+Ep4, Ep5 and Ep6 (nothing transcribed yet). Older entries below use the old paths: `<episode>/raw/X`
+is now `<episode>/X`, `final/` and `work/exports/` are now `exports/`.
+Same day, before this: PRs #13 and #15 merged by Sydney; `agent/shared-timeline` archived as tag
+`archive/shared-timeline` (restore: `git checkout -b agent/shared-timeline archive/shared-timeline`);
+all three old branches deleted. Not decided: `_captures/2026-w50/` (this week's screen recordings)
+and `_proof/` still sit at the root; which episode each capture belongs to is Sydney's call.
 
 2026-12-13 (later): branch `agent/ep3-part3-fx` tidied. Piece transcripts committed (plans index
 their words); `work/projects/` and `work/status/` are now in `.gitignore` as build output. PR #13
@@ -398,7 +420,7 @@ below. Keep it current.
 
 **Planned in the upgrade design, not built**
 - Google Flow prompt handoff (prompts in the episode's `work/assets-needed/<video>.md`,
-  files saved to its `raw/`).
+  files saved in the episode folder).
 - Lemo-Opuscar inserts in the remotion engine (`--insert` is refused there).
 - B-roll in the remotion engine.
 - Chart grow effect.
@@ -419,7 +441,6 @@ below. Keep it current.
 - `--name` splits the status across two files.
 - An effect without `first` raises `KeyError`.
 - `--engine openfilm` fails: the OpenFilm CLI changed (GitHub issue #1).
-- Move journal is not crash-safe (GitHub issue #5).
 
 **Older factory items**
 - rules.md upgrades 4 to 8 (contextual b-roll, sound design, caption craft, QC gate,
