@@ -8,3 +8,5 @@ nvidia-cudnn-cu12==9.*
 numpy
 # punch-in face detection (YuNet model in tools/models/)
 opencv-python>=5.1
+# review.py: a Gemini model watches a finished short (key GOOGLE_API_KEY in .env)
+google-genai>=3.9

@@ -39,3 +39,7 @@ _*/
 # factory build output, rebuilt by build_short.py on every run
 content/*/*/work/projects/
 content/*/*/work/status/
+
+# Gemini reviews of a video, written beside it by review.py
+*.review.json
+*.review.md
