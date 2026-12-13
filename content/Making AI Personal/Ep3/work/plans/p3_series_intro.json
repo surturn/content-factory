@@ -32,7 +32,14 @@
   13
  ],
  "drop_words": [],
- "look": "soft",
- "effects": [],
- "notes": "Ep3 Part 3 bumper piece. Look matches the hook."
+ "look": "warm",
+ "effects": [
+  {
+   "name": "tear-away",
+   "intent": "transition",
+   "first": 0,
+   "page": "work/fxsrc/page_bumper.jpg"
+  }
+ ],
+ "notes": "Ep3 Part 3 bumper piece. Look matches the hook. 2026-12-13: warm look; tear-away opens it (transition from the hook)."
 }

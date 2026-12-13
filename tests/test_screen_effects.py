@@ -86,3 +86,16 @@ def test_retro_print_needs_the_cut_out():
     natural = resolve_look("natural", load_presets())
     assert needs_matte(natural, ["retro-print"]) is True
     assert needs_matte(natural, ["old-tv"]) is False
+
+
+def test_a_tear_can_name_the_page_it_tears():
+    [e] = resolve_effects(plan("tear-paper", page="work/page.jpg"), WORDS, SEGS)
+    assert e.page == "work/page.jpg"
+    assert missing_assets([e], Path("/nowhere")) == ["work/page.jpg"]
+
+
+def test_page_is_only_for_tears_and_only_a_picture():
+    with pytest.raises(EffectError, match="page"):
+        resolve_effects(plan("old-tv", page="work/page.jpg"), WORDS, SEGS)
+    with pytest.raises(EffectError, match="not a picture"):
+        resolve_effects(plan("tear-away", page="work/page.mp4"), WORDS, SEGS)

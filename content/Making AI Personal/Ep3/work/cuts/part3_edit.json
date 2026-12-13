@@ -1,5 +1,8 @@
 {
  "part": 3,
+ "vo_captions": "typed",
+ "foley": "part3_sfx.wav",
+ "foley_db": -9.0,
  "segments": [
   {
    "id": "hook",

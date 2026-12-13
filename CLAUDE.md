@@ -126,7 +126,9 @@ fixed length.
 `waiting_assets`. The picture effects and `canvas-flip` hide the speaker, so together
 they may fill at most 20% of the video (one 2.5 s scene needs a video of 12.5 s or
 more). Full-screen effects may not overlap. The tear effects are transitions: put
-`first` on the first word of a new thought.
+`first` on the first word of a new thought. A tear tears the frame before it; a piece that opens on
+a tear has none, so give it `"page": "<picture in the episode folder>"`: the last frame
+of whatever plays before the piece.
 
 ### Stock footage
 
@@ -272,6 +274,26 @@ python batch_transcribe.py; Get-ChildItem content\*\* -Directory | ForEach-Objec
 - Docker is not used here.
 
 ## Session state
+
+2026-12-13: Making AI Personal Ep3 Part 3 restyled after Sydney's reference video (paper desk).
+Draft `content/Making AI Personal/Ep3/work/exports/ep3-part3-draft.mp4`, 91.6 s, -14.0 LUFS, peak
+-2.9 dB, no black or frozen frames. The whiteboard version is kept as `ep3-part3-draft-whiteboard.mp4`.
+- Voiceover lines: `Ep3/work/ep3-paper/` (own Remotion project, `npm install` once, `sh tools/build.sh`,
+  then `EP3_MG=ep3-paper python tools/assemble.py 3`). One desk of 16 panels, B&W Pexels clips in
+  photo cards, typed captions (`"vo_captions": "typed"` in the edit plan drops the ASS captions on
+  voiceover lines), window-blind light, pull-back to the whole desk at the end. All timing comes
+  from `tools/spec.py`, keyed to the spoken words.
+- 13 Pexels clips picked by Sydney (my recommendations), in `Ep3/raw/pexels/`, ids and file URLs in
+  `sources.txt`. Checked on stills: no logos; F1 has banknotes beside the GPU.
+- Sound: `ep3-paper/tools/sfx.py` (synthesised, no licence needed), events from the same spec, no
+  scribble sounds. The edit plan names it (`"foley": "part3_sfx.wav"`, `"foley_db": -9`).
+- On-camera pieces: look `warm`, a `gloomy` mood on "higher prices" in the hook, `tear-away` opening
+  the bumper and `tear-paper` opening the outro. New factory option: a tear's `page` picture (tests added).
+- Not checked: nobody has listened to it or watched it in motion; the sound levels are set by
+  numbers only; the outro CTA card still sits near the top edge; the lower third of the paper
+  frames is empty paper, as in the reference. Next: Sydney's verdict, then Part 2 the same way.
+- `ep3-paper/node_modules` was installed with npm because a junction to the factory's
+  node_modules was refused.
 
 2026-12-12: Making AI Personal Ep3 Part 3 rebuilt (content batching, Part 3 first). Draft
 `content/Making AI Personal/Ep3/work/exports/ep3-part3-draft.mp4`, 91.6 s, -14.0 LUFS, true peak

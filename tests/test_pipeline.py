@@ -105,6 +105,20 @@ def test_stage_effects_copies_pictures_and_the_still_before_a_tear(tmp_path):
     assert "hand" not in extra[1]
 
 
+def test_stage_effects_uses_a_named_page_instead_of_the_frame_before(tmp_path):
+    from fx.effects import FxEvent
+    from fx.pipeline import stage_effects
+
+    content, work = tmp_path / "content", tmp_path / "work"
+    content.mkdir()
+    work.mkdir()
+    Image.new("RGB", (40, 30), "blue").save(content / "page.jpg")
+    [extra] = stage_effects(content, work, [FxEvent("tear-away", "transition", 0.0, 1.2, None, None,
+                                                    page="page.jpg")])
+    assert extra["page"] and extra["still"] == "fx/page.jpg"
+    assert Image.open(work / extra["still"]).getpixel((5, 5))[2] > 200
+
+
 def test_sdr_gets_no_tonemap():
     assert hdr_filter({"transfer": "bt709"}) == "" and hdr_filter({"transfer": ""}) == ""
 

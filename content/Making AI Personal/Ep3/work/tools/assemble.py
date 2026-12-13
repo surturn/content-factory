@@ -383,8 +383,10 @@ def build(part):
                                "text": sg["text"], "take_note": sg.get("take_note", ""),
                                "removed_pauses": sg.get("remove", [])})
         files.append(seg_mp4)
-        # captions on the timeline
-        for c in cues_from(toks):
+        # captions on the timeline; "vo_captions": "typed" leaves the voiceover lines to the
+        # inserts, which type their own captions (Part 3 paper desk)
+        typed = sg["kind"] == "vo" and edit.get("vo_captions") == "typed"
+        for c in ([] if typed else cues_from(toks)):
             cs = timeline + to_tl(c[0]["start"])
             ce = timeline + to_tl(c[-1]["end"]) + 0.12
             cues.append({"toks": [{"tok": t["tok"], "start": timeline + to_tl(t["start"])} for t in c],
@@ -425,13 +427,15 @@ def export(part, rough, ass):
     # Board foley (ep3-wb/tools/foley.py) is mixed after the voice chain, so the denoiser never eats
     # the marker hiss: voice -> chain, foley at FOLEY_REL_DB under the voice's loudness, then the
     # shared gain + limiter + two-pass loudnorm below. EP3_FOLEY=0 leaves it out.
-    foley = cuts / f"part{part}_foley.wav"
+    # the edit plan may name another effects track (Part 3: ep3-paper/tools/sfx.py, part3_sfx.wav)
+    edit = json.loads((cuts / f"part{part}_edit.json").read_text(encoding="utf-8"))
+    foley = cuts / edit.get("foley", f"part{part}_foley.wav")
     src, chain, fg = rough, VOICE_CHAIN, None
     if foley.exists() and os.environ.get("EP3_FOLEY", "1") != "0":
         voice, mixw = cuts / f"part{part}_voice.wav", cuts / f"part{part}_mix.wav"
         ff("-i", rough, "-vn", "-af", VOICE_CHAIN + ",aresample=48000", "-ac", "2", "-c:a", "pcm_s16le", voice)
         iv, i_f = float(_measure(voice, "anull")["input_i"]), float(_measure(foley, "anull")["input_i"])
-        fg = iv + FOLEY_REL_DB - i_f
+        fg = iv + edit.get("foley_db", FOLEY_REL_DB) - i_f
         ff("-i", voice, "-i", foley, "-filter_complex",
            f"[1:a]volume={fg:.2f}dB[f];[0:a][f]amix=inputs=2:normalize=0:duration=first[a]", "-map", "[a]", "-c:a", "pcm_s16le", mixw)
         src, chain = mixw, "anull"

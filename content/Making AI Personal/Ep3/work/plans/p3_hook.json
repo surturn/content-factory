@@ -33,7 +33,7 @@
   5
  ],
  "drop_words": [],
- "look": "soft",
+ "look": "warm",
  "effects": [
   {
    "name": "text-behind",
@@ -43,5 +43,12 @@
    "text": "HIGHER\nPRICES"
   }
  ],
- "notes": "Ep3 Part 3 hook piece (remotion, no captions; assemble.py draws captions). Off-script take kept on Sydney's call 2026-12-12."
+ "notes": "Ep3 Part 3 hook piece (remotion, no captions; assemble.py draws captions). Off-script take kept on Sydney's call 2026-12-12. 2026-12-13: warm look and a gloomy mood on 'higher prices' (Sydney: lighting, grade and our effects).",
+ "moods": [
+  {
+   "first": 4,
+   "last": 5,
+   "name": "gloomy"
+  }
+ ]
 }

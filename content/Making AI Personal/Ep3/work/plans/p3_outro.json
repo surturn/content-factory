@@ -54,8 +54,14 @@
   34
  ],
  "drop_words": [],
- "look": "soft",
+ "look": "warm",
  "effects": [
+  {
+   "name": "tear-paper",
+   "intent": "transition",
+   "first": 0,
+   "page": "work/fxsrc/page_outro.jpg"
+  },
   {
    "name": "floating-card",
    "intent": "emphasis",
@@ -64,5 +70,5 @@
    "text": "COMMENT THE DEVICE\nYOU'RE KEEPING ALIVE"
   }
  ],
- "notes": "Ep3 Part 3 outro piece. Clipped 'If your' at the start kept (no pickup)."
+ "notes": "Ep3 Part 3 outro piece. Clipped 'If your' at the start kept (no pickup). 2026-12-13: warm look; tear-paper opens it (transition from the paper-desk graphics)."
 }
