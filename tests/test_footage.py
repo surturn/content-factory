@@ -24,8 +24,8 @@ def approved():
 def test_search_then_pick():
     m = fresh()
     move(m, "fetched", candidates=[{"letter": "a"}])
-    move(m, "approved", file="raw/footage/x.mp4", by_sydney=True)
-    assert (m["state"], m["file"]) == ("approved", "raw/footage/x.mp4")
+    move(m, "approved", file="work/stock/x.mp4", by_sydney=True)
+    assert (m["state"], m["file"]) == ("approved", "work/stock/x.mp4")
 
 
 def test_add_skips_search():
@@ -95,8 +95,8 @@ def test_film_time():
 def test_approved_file_reaches_the_event():
     p = plan({})
     moments = sync([], p)
-    move(moments[0], "approved", file="raw/footage/x.mp4", by_sydney=True)
-    assert resolve_footage(p, WORDS, SEGS, moments)[0].file == "raw/footage/x.mp4"
+    move(moments[0], "approved", file="work/stock/x.mp4", by_sydney=True)
+    assert resolve_footage(p, WORDS, SEGS, moments)[0].file == "work/stock/x.mp4"
 
 
 def test_corners_alternate_and_can_be_set():
@@ -203,9 +203,9 @@ def test_face_check_ignores_footage():
 
 def test_unapproved_clip_stops_the_build(tmp_path, capsys):
     content = tmp_path / "Proj" / "Ep"
-    for d in ("raw", "work/transcripts", "work/plans"):
+    for d in ("work/transcripts", "work/plans"):
         (content / d).mkdir(parents=True)
-    raw = content / "raw" / "take1.mp4"
+    raw = content / "take1.mp4"
     subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "lavfi", "-i", "color=c=gray:s=1080x1920:r=30:d=4",
                     "-f", "lavfi", "-i", "sine=d=4", "-shortest", str(raw)], check=True)
     words = [{"word": f"w{i}", "start": 0.2 + i * 0.5, "end": 0.6 + i * 0.5} for i in range(6)]
@@ -219,4 +219,4 @@ def test_unapproved_clip_stops_the_build(tmp_path, capsys):
     out = capsys.readouterr().out
     assert "waiting" in out and "footage 1" in out and "busy cafe" in out
     assert json.loads((content / "work" / "status" / "take1.json").read_text())["state"] == "waiting_assets"
-    assert not (content / "final" / "take1.mp4").exists()
+    assert not (content / "exports" / "take1.mp4").exists()

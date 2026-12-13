@@ -33,4 +33,4 @@ if __name__ == "__main__":
     if len(sys.argv) != 3:
         sys.exit(__doc__)
     made = new_episode(sys.argv[1], sys.argv[2])
-    print(f"drop your files in {made / 'raw'}")
+    print(f"drop your files in {made}")

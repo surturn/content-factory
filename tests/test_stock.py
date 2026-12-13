@@ -123,10 +123,10 @@ def test_pick_copies_clip_and_records_source(episode, clip):
     run(episode, fetch=web(clip))
     assert run(episode, "--pick", "1a") == 0
     [m] = load_record(episode, "take1")
-    assert (m["state"], m["file"], m["creator"]) == ("approved", "raw/footage/1-1.mp4", "user1")
+    assert (m["state"], m["file"], m["creator"]) == ("approved", "work/stock/1-1.mp4", "user1")
     assert m["source_url"] == "https://pixabay.test/v/1/" and (episode / m["file"]).is_file()
     assert run(episode, "--pick", "1b") == 0                      # a change of mind
-    assert load_record(episode, "take1")[0]["file"] == "raw/footage/1-2.mp4"
+    assert load_record(episode, "take1")[0]["file"] == "work/stock/1-2.mp4"
 
 
 def test_add_without_key(episode, clip, monkeypatch):

@@ -214,7 +214,7 @@ def show(plan: dict, words: list[dict], index: bool = False) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description="draft or show a content-aware edit plan")
     ap.add_argument("project")
-    ap.add_argument("raw", help="video file name in the episode's raw/ (or its stem)")
+    ap.add_argument("raw", help="video file name in the episode folder (or its stem)")
     ap.add_argument("--show", action="store_true")
     ap.add_argument("--force", action="store_true")
     ap.add_argument("--index", action="store_true", help="show word indices for editing the plan")

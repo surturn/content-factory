@@ -54,7 +54,7 @@ def _approve(moment: dict, **fields) -> None:
 
 
 def _keep(content: Path, src: Path, name: str) -> str:
-    dst = content / "raw" / "footage" / name
+    dst = content / "work" / "stock" / name
     dst.parent.mkdir(parents=True, exist_ok=True)
     shutil.copy2(src, dst)
     return dst.relative_to(content).as_posix()
@@ -101,7 +101,7 @@ def fetch_moments(content: Path, stem: str, moments: list[dict], layouts: list, 
                           portrait_first=h > w)
             found = []
             for letter, h in zip("abc", hits[:PER_MOMENT]):
-                dst = content / "raw" / "footage" / "candidates" / f"{number}{letter}-{h['id']}.mp4"
+                dst = content / "work" / "stock" / "candidates" / f"{number}{letter}-{h['id']}.mp4"
                 if not dst.exists():
                     dst.parent.mkdir(parents=True, exist_ok=True)
                     part = dst.with_suffix(".part")

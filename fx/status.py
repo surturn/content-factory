@@ -37,7 +37,7 @@ def read_status(project: Path, stem: str) -> str:
     state = read_record(project, stem).get("state")
     if state:
         return state
-    if (project / "final" / f"{stem}.mp4").exists():
+    if (project / "exports" / f"{stem}.mp4").exists():
         return "built"
     plan = project / "work" / "plans" / f"{stem}.json"
     if plan.exists():
