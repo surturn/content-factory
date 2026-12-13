@@ -290,10 +290,27 @@ Sydney posted Part 3 as built (the draft above) on 2026-12-13, so Part 3 is fini
 card (`remotion/src/effects/FloatingCard.tsx`, `padding: "9% 0 0 8%"`) starts about 97 px from the
 top, so its kicker line sits inside the TikTok and Reels top bar (often 10, bad 5). Not fixed in
 Part 3; filed as GitHub issue #14 (`needs:sydney`, placement call).
-Reference for Part 2: a reel Sydney likes (hon_walubengo, 2026-12-11) was broken down in chat:
-b-roll cut on the first word of the phrase it shows, one cut per word in the hook, long takes
-after, "Now," opening each section, talking to the editor on camera, repeats in threes.
-Next: Part 2 the same way as Part 3, with that reference in mind.
+**Ep3 (the RAM series) is closed.** Sydney made and posted Part 2 long ago, and Part 3 closed the
+series (Sydney, 2026-12-13). The "Next: Part 2" lines in older entries are stale; nothing is
+open on Ep3.
+Reference reels for future videos (not tied to any episode):
+- hon_walubengo (2026-12-11): b-roll cut on the first word of the phrase it shows, one cut per
+  word in the hook, long takes after, "Now," opening each section, talking to the editor on
+  camera, repeats in threes.
+- Two more broken down 2026-12-13 (files in the session scratchpad only, not kept):
+seo.bros "open and close loops" (56 s, 60 fps) and bymoussari "caption selling" (61 s). Both sit at
+-14.2 LUFS and have no gap between words over 0.2 s. seo.bros: two-person talk where the second
+voice plays the confused viewer, speaker in a rounded card on white paper, 1 to 3 word captions
+with the key word in red, and a strip of black icons under the captions that tells the example
+story (person, car, plane, ring) beside a spinning "open loop" ring. Full frame only for the
+banter. bymoussari: about 257 wpm, phone screens held in front of the chest, the room dimmed and
+blurred when a screen comes forward, number counters as proof (+0 to +10,000, 10 s to 40 s), one
+colour per script section kept the same all the way through, a prop gag at the midpoint
+(sombrero, "EL CAPTION"), and an end on an open loop: "check the caption" with a drawn arrow
+down. Sydney approved all six techniques drawn from them as factory tools for future videos
+(2026-12-13): icon strip with an open-loop ring, number counters, one colour per source or
+section, viewer interjection text, room dim and blur behind a card, and an outro arrow to the
+caption. GitHub issues #16 to #21 on `surturn/content-factory` (`needs:spec`).
 
 2026-12-13: Making AI Personal Ep3 Part 3 restyled after Sydney's reference video (paper desk).
 Draft `content/Making AI Personal/Ep3/work/exports/ep3-part3-draft.mp4`, 91.6 s, -14.0 LUFS, peak
@@ -415,9 +432,9 @@ below. Keep it current.
 - Two-pass loudnorm if -14 LUFS must be exact on short clips.
 - Whether the gain plus `alimiter` step from the Ep3 assembly goes into `build_short.py`.
 
-**Content in flight (last recorded 2026-11-29, not re-checked)**
-- Making AI Personal Ep3: Part 1 pickups and Sydney's verdict on the whiteboard look, then
-  graphics and pickups for Parts 2 and 3.
+**Content in flight**
+- None recorded. Making AI Personal Ep3 is closed: all three parts are posted (Sydney,
+  2026-12-13).
 
 ### History
 
