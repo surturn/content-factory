@@ -1,3 +1,0 @@
-[0:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920:0:0,setsar=1,fps=30,tpad=stop_mode=clone:stop_duration=1,trim=end_frame=95,setpts=PTS-STARTPTS[v0];
-[1:v]scale=1080:1920:force_original_aspect_ratio=increase,crop=1080:1920:0:0,setsar=1,fps=30,tpad=stop_mode=clone:stop_duration=1,trim=end_frame=51,setpts=PTS-STARTPTS[v1];
-[v0][v1]concat=n=2:v=1:a=0[v]

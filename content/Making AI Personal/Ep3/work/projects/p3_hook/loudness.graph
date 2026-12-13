@@ -1,5 +1,0 @@
-[0:a]aformat=sample_rates=48000:channel_layouts=stereo,asplit=2[x0][x1];
-[x0]atrim=start=0.833:end=4.0,asetpts=PTS-STARTPTS,afade=t=in:d=0.01,afade=t=out:st=3.155:d=0.012[a0];
-[x1]atrim=start=4.167:end=5.867,asetpts=PTS-STARTPTS,afade=t=in:d=0.01,afade=t=out:st=1.688:d=0.012[a1];
-[a0][a1]concat=n=2:v=0:a=1[ac];
-[ac]loudnorm=I=-14:TP=-1.5:LRA=11:print_format=json,aresample=48000[aout]
