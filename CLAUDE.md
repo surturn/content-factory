@@ -275,6 +275,18 @@ python batch_transcribe.py; Get-ChildItem content\*\* -Directory | ForEach-Objec
 
 ## Session state
 
+2026-12-13 (later): branch `agent/ep3-part3-fx` tidied. Piece transcripts committed (plans index
+their words); `work/projects/` and `work/status/` are now in `.gitignore` as build output. PR #13
+retitled and its description now covers all four commits; still a draft. 234 non-render tests pass.
+Sydney posted Part 3 as built (the draft above) on 2026-12-13, so Part 3 is finished. The floating
+card (`remotion/src/effects/FloatingCard.tsx`, `padding: "9% 0 0 8%"`) starts about 97 px from the
+top, so its kicker line sits inside the TikTok and Reels top bar (often 10, bad 5). Not fixed in
+Part 3; filed as GitHub issue #14 (`needs:sydney`, placement call).
+Reference for Part 2: a reel Sydney likes (hon_walubengo, 2026-12-11) was broken down in chat:
+b-roll cut on the first word of the phrase it shows, one cut per word in the hook, long takes
+after, "Now," opening each section, talking to the editor on camera, repeats in threes.
+Next: Part 2 the same way as Part 3, with that reference in mind.
+
 2026-12-13: Making AI Personal Ep3 Part 3 restyled after Sydney's reference video (paper desk).
 Draft `content/Making AI Personal/Ep3/work/exports/ep3-part3-draft.mp4`, 91.6 s, -14.0 LUFS, peak
 -2.9 dB, no black or frozen frames. The whiteboard version is kept as `ep3-part3-draft-whiteboard.mp4`.
