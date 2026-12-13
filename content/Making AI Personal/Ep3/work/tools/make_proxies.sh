@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 mkdir -p proxies audio
 slug() { echo "$1" | tr 'A-Z ' 'a-z_' | tr -d '()' ; }
-for f in "../raw/Part 1"/*.mp4 "../raw/part 2"/*.mp4 "../raw/part 3"/*.mp4; do
+for f in "../Part 1"/*.mp4 "../part 2"/*.mp4 "../part 3"/*.mp4; do
   part=$(slug "$(basename "$(dirname "$f")")"); name=$(slug "$(basename "$f" .mp4)")
   out="proxies/${part}__${name}.mp4"; wav="audio/${part}__${name}.wav"
   [ -f "$wav" ] || ffmpeg -nostdin -v error -y -i "$f" -vn -ac 1 -ar 48000 -c:a pcm_s16le "$wav"
