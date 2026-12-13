@@ -1,0 +1,92 @@
+[
+ {
+  "word": "I'm",
+  "start": 0.0,
+  "end": 0.72,
+  "prob": 0.893
+ },
+ {
+  "word": "Sydney",
+  "start": 0.72,
+  "end": 1.06,
+  "prob": 0.466
+ },
+ {
+  "word": "and",
+  "start": 1.06,
+  "end": 1.36,
+  "prob": 0.716
+ },
+ {
+  "word": "this",
+  "start": 1.36,
+  "end": 1.58,
+  "prob": 0.991
+ },
+ {
+  "word": "is",
+  "start": 1.58,
+  "end": 1.72,
+  "prob": 0.993
+ },
+ {
+  "word": "Making",
+  "start": 1.72,
+  "end": 1.96,
+  "prob": 0.358
+ },
+ {
+  "word": "AI",
+  "start": 1.96,
+  "end": 2.36,
+  "prob": 0.989
+ },
+ {
+  "word": "Personal,",
+  "start": 2.36,
+  "end": 2.82,
+  "prob": 0.928
+ },
+ {
+  "word": "Not",
+  "start": 3.12,
+  "end": 3.42,
+  "prob": 0.735
+ },
+ {
+  "word": "Boring.",
+  "start": 3.42,
+  "end": 3.9,
+  "prob": 0.962
+ },
+ {
+  "word": "Part",
+  "start": 4.12,
+  "end": 4.56,
+  "prob": 0.868
+ },
+ {
+  "word": "3,",
+  "start": 4.56,
+  "end": 4.86,
+  "prob": 0.635
+ },
+ {
+  "word": "The",
+  "start": 5.16,
+  "end": 5.78,
+  "prob": 0.537
+ },
+ {
+  "word": "Memory",
+  "start": 5.78,
+  "end": 6.12,
+  "prob": 0.911
+ },
+ {
+  "word": "Saga.",
+  "start": 6.12,
+  "end": 6.6,
+  "prob": 0.998
+ }
+]

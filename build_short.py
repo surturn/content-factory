@@ -809,6 +809,7 @@ def build_one(content: Path, dirs: dict[str, Path], raw: Path, args) -> None:
     fx_engine = args.engine == "remotion"
     if fx_engine and (args.no_plan or args.insert):
         sys.exit("--engine remotion needs a reviewed plan and does not take --insert yet")
+    piece = getattr(args, "piece", False)
     if not fx_engine and (info["width"], info["height"]) != (W, H):
         print(f"  note: source is {info['width']}x{info['height']}; it is scaled and padded "
               f"to {W}x{H}, never cropped")
@@ -920,7 +921,9 @@ def build_one(content: Path, dirs: dict[str, Path], raw: Path, args) -> None:
     print(f"project  {proj.relative_to(ROOT)}  {len(segs)} segments, "
           f"{info['duration']:.1f}s -> {total:.1f}s, {len(overlays)} overlays, {len(cues)} cues")
 
-    out = dirs["final"] / f"{name}.mp4"
+    # A piece is one part of a hand-made reel: no captions (the reel draws its own), and it
+    # stays in the project folder instead of final/ (work/projects/<name>/piece.mp4).
+    out = proj / "piece.mp4" if piece else dirs["final"] / f"{name}.mp4"
     if args.engine == "ffmpeg":
         render_into(out, dirs["work"], lambda target: render_ffmpeg(proj, raw, segs, overlays, music, target))
     elif args.engine == "openfilm":
@@ -929,7 +932,8 @@ def build_one(content: Path, dirs: dict[str, Path], raw: Path, args) -> None:
         from fx.pipeline import render_remotion
         from fx.qc import dark_faces, publish
         candidate = proj / ".fx" / "final.mp4"
-        cutout = render_remotion(content, proj, raw, segs, cues, events, look, music, candidate, foot, moods)
+        cutout = render_remotion(content, proj, raw, segs, [] if piece else cues, events, look, music,
+                                 candidate, foot, moods)
         floor = CFG["fx"]["face_luma_floor"]
         dark = dark_faces(candidate, floor, total, skip=[(f.start, f.end) for f in foot],
                           low=[(m.start, m.end) for m in moods], low_floor=CFG["fx"]["mood_face_luma_floor"])
@@ -969,12 +973,17 @@ def main() -> int:
                     help="code-generated cutaway FILE@SECONDS (under 6 s), repeatable")
     ap.add_argument("--engine", choices=["ffmpeg", "openfilm", "remotion", "none"], default="ffmpeg")
     ap.add_argument("--look", help="remotion engine: look preset for this build (overrides the plan)")
+    ap.add_argument("--piece", action="store_true",
+                    help="remotion engine: build a part of a hand-made reel, without captions, "
+                         "into work/projects/<name>/piece.mp4 instead of final/")
     ap.add_argument("--link-template", action="store_true", help="refresh template-short/assets/broll")
     args = ap.parse_args()
 
     if args.link_template:
         link_template()
         return 0
+    if args.piece and args.engine != "remotion":
+        ap.error("--piece needs --engine remotion")
     if not args.project:
         ap.error('give an episode, e.g. "Why ME/Reel1"')
     content = resolve_episode(args.project)

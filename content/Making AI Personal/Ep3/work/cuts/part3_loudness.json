@@ -1,27 +1,28 @@
 {
  "pass0": {
-  "input_i": "-29.84",
-  "input_tp": "-9.26",
-  "input_lra": "7.60",
-  "input_thresh": "-41.16",
-  "output_i": "-16.27",
+  "input_i": "-29.80",
+  "input_tp": "-12.27",
+  "input_lra": "6.90",
+  "input_thresh": "-40.81",
+  "output_i": "-15.09",
   "output_tp": "-1.50",
-  "output_lra": "4.70",
-  "output_thresh": "-27.34",
+  "output_lra": "5.40",
+  "output_thresh": "-25.99",
   "normalization_type": "dynamic",
-  "target_offset": "2.27"
+  "target_offset": "1.09"
  },
  "pass1": {
-  "input_i": "-14.23",
-  "input_tp": "-1.94",
-  "input_lra": "4.50",
-  "input_thresh": "-25.09",
-  "output_i": "-14.21",
-  "output_tp": "-1.50",
-  "output_lra": "4.60",
-  "output_thresh": "-25.03",
+  "input_i": "-14.14",
+  "input_tp": "-3.10",
+  "input_lra": "5.40",
+  "input_thresh": "-24.97",
+  "output_i": "-14.29",
+  "output_tp": "-2.62",
+  "output_lra": "5.10",
+  "output_thresh": "-25.11",
   "normalization_type": "dynamic",
-  "target_offset": "0.21"
+  "target_offset": "0.29"
  },
- "gain_db": 19.49
+ "gain_db": 17.1,
+ "foley_gain_db": -13.89
 }

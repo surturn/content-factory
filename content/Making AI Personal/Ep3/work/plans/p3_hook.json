@@ -1,0 +1,54 @@
+{
+ "reviewed": true,
+ "sentences": [
+  {
+   "id": 1,
+   "first": 0,
+   "last": 5,
+   "start": 0.96,
+   "end": 3.88,
+   "text": "Same story, same phone, higher prices.",
+   "keep": true,
+   "note": ""
+  },
+  {
+   "id": 2,
+   "first": 6,
+   "last": 11,
+   "start": 4.3,
+   "end": 5.48,
+   "text": "This is the final part 3.",
+   "keep": true,
+   "note": ""
+  }
+ ],
+ "hook": null,
+ "hook_repeat": false,
+ "hook_candidates": [
+  2,
+  1
+ ],
+ "emphasis": [
+  4,
+  5
+ ],
+ "drop_words": [],
+ "look": "warm",
+ "effects": [
+  {
+   "name": "text-behind",
+   "intent": "emphasis",
+   "first": 4,
+   "last": 5,
+   "text": "HIGHER\nPRICES"
+  }
+ ],
+ "notes": "Ep3 Part 3 hook piece (remotion, no captions; assemble.py draws captions). Off-script take kept on Sydney's call 2026-12-12. 2026-12-13: warm look and a gloomy mood on 'higher prices' (Sydney: lighting, grade and our effects).",
+ "moods": [
+  {
+   "first": 4,
+   "last": 5,
+   "name": "gloomy"
+  }
+ ]
+}

@@ -182,7 +182,12 @@ def stage_effects(content: Path, work: Path, events: list) -> list[dict]:
                 names[a] = f"fx/{len(names)}{Path(a).suffix.lower()}"
                 bs.link_or_copy(content / a, work / names[a])
             extra["assets"].append(names[a])
-        if e.name in ("tear-away", "tear-paper"):
+        if e.name in ("tear-away", "tear-paper") and e.page:
+            # the page is a picture from the plan (what the viewer saw before this piece)
+            extra["still"] = f"fx/page{Path(e.page).suffix.lower()}"
+            extra["page"] = True
+            bs.link_or_copy(content / e.page, work / extra["still"])
+        elif e.name in ("tear-away", "tear-paper"):
             frame = max(0, round(e.start * bs.FPS) - 1)   # the last frame before the tear
             extra["still"] = f"fx/still-{frame}.jpg"
             bs.run(["ffmpeg", "-y", "-hide_banner", "-loglevel", "error", "-i", str(work / "base.mp4"),
@@ -288,7 +293,7 @@ def render_remotion(content: Path, proj: Path, raw: Path, segs: list, cues: list
                         stage_footage(content, work, framed, foot), moods)
     silent = work / "silent.mp4"
     npx = shutil.which("npx") or "npx"
-    stills = {x["still"] for x in extras if "still" in x}
+    stills = {x["still"] for x in extras if "still" in x and not x.get("page")}
     if stills:
         # The torn page is the finished picture (look and camera included), without text.
         bare = work / "props-bare.json"

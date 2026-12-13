@@ -20,6 +20,7 @@ NEEDS_PICTURES = ("photo-wall", "scroll-up", "collage", "phone-showcase", "room"
 COVERS = NEEDS_PICTURES
 MAX_HIDDEN = 0.2
 PICTURES = (".png", ".jpg", ".jpeg", ".webp")
+TEARS = ("tear-away", "tear-paper")
 INTENTS = ("emphasis", "proof", "pattern-break", "transition")
 MIN_HOLD = 1.2        # seconds a text effect stays up, so it can be read
 ZOOM_SECONDS = 0.45   # zoom-through may pass 115% only for under 0.5 s
@@ -40,6 +41,7 @@ class FxEvent:
     text: str | None
     asset: str | None
     assets: tuple[str, ...] = ()
+    page: str | None = None   # tear effects: the picture torn away (default: the frame before)
 
 
 def _runs(first: int, last: int, played: list[tuple[int, object]]) -> list[tuple]:
@@ -93,6 +95,13 @@ def resolve_effects(plan: dict, words: list[dict], segs: list) -> list[FxEvent]:
             raise EffectError(f'{name}: needs "assets", picture files inside the episode folder')
         if bad := [a for a in assets if Path(a).suffix.lower() not in PICTURES]:
             raise EffectError(f"{name}: not a picture: {', '.join(bad)}")
+        # A piece that opens on a tear has no frame before it: "page" names the picture the
+        # viewer saw last (the end of the previous piece), so that is what tears away.
+        page = fx.get("page")
+        if page and name not in TEARS:
+            raise EffectError(f'{name}: "page" is for {" and ".join(TEARS)} only')
+        if page and Path(page).suffix.lower() not in PICTURES:
+            raise EffectError(f"{name}: page is not a picture: {page}")
 
         start, end = word_span(name, fx, words, segs)
         if name == "zoom-through":
@@ -103,7 +112,7 @@ def resolve_effects(plan: dict, words: list[dict], segs: list) -> list[FxEvent]:
         else:
             end = max(end, start + MIN_HOLD)
         events.append(FxEvent(name, intent, round(start, 3), round(min(end, total), 3),
-                              text, fx.get("asset"), assets))
+                              text, fx.get("asset"), assets, page))
     return sorted(events, key=lambda e: e.start)
 
 
@@ -144,5 +153,5 @@ def check_effects(events: list[FxEvent], total: float) -> list[str]:
 
 
 def missing_assets(events: list[FxEvent], content: Path) -> list[str]:
-    wanted = dict.fromkeys(a for e in events for a in e.assets)
+    wanted = dict.fromkeys([a for e in events for a in e.assets] + [e.page for e in events if e.page])
     return [a for a in wanted if not (content / a).is_file()]
