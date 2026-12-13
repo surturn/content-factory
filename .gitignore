@@ -35,3 +35,7 @@ _*/
 .env.*
 *.pem
 *.key
+
+# factory build output, rebuilt by build_short.py on every run
+content/*/*/work/projects/
+content/*/*/work/status/
