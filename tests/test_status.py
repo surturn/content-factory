@@ -10,7 +10,7 @@ from fx.status import StatusError, move, read_status
 
 @pytest.fixture
 def project(tmp_path):
-    for d in ("work/transcripts", "work/plans", "final"):
+    for d in ("work/transcripts", "work/plans", "exports"):
         (tmp_path / d).mkdir(parents=True)
     (tmp_path / "work" / "transcripts" / "t.json").write_text("[]")
     return tmp_path
@@ -69,5 +69,5 @@ def test_state_inferred_without_file(project):
     assert read_status(project, "t") == "planned"
     (project / "work" / "plans" / "t.json").write_text('{"reviewed": true}')
     assert read_status(project, "t") == "reviewed"
-    (project / "final" / "t.mp4").write_bytes(b"x")
+    (project / "exports" / "t.mp4").write_bytes(b"x")
     assert read_status(project, "t") == "built"

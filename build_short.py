@@ -6,7 +6,7 @@
     python build_short.py --link-template       refresh template-short/assets/broll
 
 The first argument is an episode, content/<Project>/<Episode>/ (layout: factory.py).
-The video is looked up in its raw/ unless a path is given.
+The video is looked up in the episode folder unless a path is given.
 
 What it does, in order:
  1. Reads work/transcripts/<stem>.json (run batch_transcribe.py first) and
@@ -21,7 +21,7 @@ What it does, in order:
  4. Writes work/projects/<stem>/ as an OpenFilm project cloned from template-short/:
     film.html (tracks), captions.vtt (film-time, safe zone), captions.ass,
     edit.json (the whole decision list), assets/ (hardlinks, never re-encoded).
- 5. Renders final/<stem>.mp4 with NVENC:
+ 5. Renders exports/<stem>.mp4 with NVENC:
       ffmpeg   (default) one ffmpeg pass: cuts, overlays, burned captions,
                music sidechain-ducked under the voice, two-pass loudnorm -14 LUFS.
       openfilm `openfilm render --loudness=-14` of the project, then a final
@@ -44,7 +44,7 @@ import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from factory import ROOT, ensure_layout, episode_name, raw_videos, refresh_finished, resolve_episode
+from factory import ROOT, ensure_layout, episode_name, raw_videos, resolve_episode
 
 LIB, TEMPLATE = ROOT / "broll-library", ROOT / "template-short"
 CFG = json.loads((TEMPLATE / "template.json").read_text(encoding="utf-8"))
@@ -763,8 +763,8 @@ def render_openfilm(proj: Path, out: Path) -> None:
 
 # ----------------------------------------------------------------- main
 def render_into(out: Path, work: Path, render) -> None:
-    """Render beside the old video, then swap it in. ffmpeg -y would overwrite `out`
-    in place, which also damages its hardlinked copy in finished/."""
+    """Render beside the old video, then swap it in, so a failed render never
+    leaves a half-written video in exports/."""
     candidate = work / f"{out.stem}.rendering.mp4"
     render(candidate)
     out.parent.mkdir(parents=True, exist_ok=True)
@@ -773,13 +773,6 @@ def render_into(out: Path, work: Path, render) -> None:
     except OSError as e:
         sys.exit(f"could not replace {out.name} ({e}). Close it and build again; "
                  f"the new render is in {candidate}")
-
-
-def list_finished(engine: str) -> None:
-    """Show new renders in finished/ (factory.py)."""
-    if engine != "none":
-        for warning in refresh_finished():
-            print(f"  WARNING  {warning}")
 
 
 def build_each(todo: list[Path], build) -> list[str]:
@@ -922,8 +915,8 @@ def build_one(content: Path, dirs: dict[str, Path], raw: Path, args) -> None:
           f"{info['duration']:.1f}s -> {total:.1f}s, {len(overlays)} overlays, {len(cues)} cues")
 
     # A piece is one part of a hand-made reel: no captions (the reel draws its own), and it
-    # stays in the project folder instead of final/ (work/projects/<name>/piece.mp4).
-    out = proj / "piece.mp4" if piece else dirs["final"] / f"{name}.mp4"
+    # stays in the project folder instead of exports/ (work/projects/<name>/piece.mp4).
+    out = proj / "piece.mp4" if piece else dirs["exports"] / f"{name}.mp4"
     if args.engine == "ffmpeg":
         render_into(out, dirs["work"], lambda target: render_ffmpeg(proj, raw, segs, overlays, music, target))
     elif args.engine == "openfilm":
@@ -958,7 +951,7 @@ def build_one(content: Path, dirs: dict[str, Path], raw: Path, args) -> None:
 def main() -> int:
     ap = argparse.ArgumentParser(description="raw talking head -> finished 9:16 short")
     ap.add_argument("project", nargs="?", help='"Project/Episode", e.g. "Why ME/Reel1"')
-    ap.add_argument("raw", nargs="?", help="video file name in the episode's raw/, or a path")
+    ap.add_argument("raw", nargs="?", help="video file name in the episode folder, or a path")
     ap.add_argument("--all", action="store_true",
                     help="every raw video with a transcript and no final video yet")
     ap.add_argument("--name", help="project / output name (default: raw file stem)")
@@ -975,7 +968,7 @@ def main() -> int:
     ap.add_argument("--look", help="remotion engine: look preset for this build (overrides the plan)")
     ap.add_argument("--piece", action="store_true",
                     help="remotion engine: build a part of a hand-made reel, without captions, "
-                         "into work/projects/<name>/piece.mp4 instead of final/")
+                         "into work/projects/<name>/piece.mp4 instead of exports/")
     ap.add_argument("--link-template", action="store_true", help="refresh template-short/assets/broll")
     args = ap.parse_args()
 
@@ -994,25 +987,23 @@ def main() -> int:
             ap.error("--name and --insert apply to one video, not --all")
         todo = [v for v in raw_videos(content)
                 if (dirs["transcripts"] / f"{v.stem}.json").exists()
-                and not (dirs["final"] / f"{v.stem}.mp4").exists()]
+                and not (dirs["exports"] / f"{v.stem}.mp4").exists()]
         if not todo:
-            print(f"Nothing to build in {episode_name(content)}: no transcribed video without a final video.")
+            print(f"Nothing to build in {episode_name(content)}: no transcribed video without an export.")
         failed = build_each(todo, lambda raw: build_one(content, dirs, raw, args))
-        list_finished(args.engine)
         if failed:
             print(f"\n{len(failed)} of {len(todo)} failed: {', '.join(failed)}")
             return 1
         return 0
 
     if not args.raw:
-        ap.error("give a video in the episode's raw/ or use --all")
+        ap.error("give a video in the episode folder or use --all")
     raw = Path(args.raw)
     if not raw.is_file():
-        raw = dirs["raw"] / args.raw
+        raw = dirs["episode"] / args.raw
     if not raw.is_file():
-        sys.exit(f"no video {args.raw} (looked in {dirs['raw'].relative_to(ROOT)})")
+        sys.exit(f"no video {args.raw} (looked in {dirs['episode'].relative_to(ROOT)})")
     build_one(content, dirs, raw.resolve(), args)
-    list_finished(args.engine)
     return 0
 
 if __name__ == "__main__":

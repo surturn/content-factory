@@ -1,6 +1,6 @@
 """Batch word-level transcription for the short-form factory.
 
-For each episode (content/<Project>/<Episode>/), scans raw/ for
+For each episode (content/<Project>/<Episode>/), scans the takes (videos in the episode folder) for
 .mp4 / .mov / .mkv, skips any file that already has
 work/transcripts/<stem>.json, and transcribes the rest with
 faster-whisper ("small", CUDA, float16, word_timestamps=True).
@@ -9,7 +9,7 @@ Output per file: content/<Project>/<Episode>/work/transcripts/<stem>.json
     [{"word": "hello", "start": 0.42, "end": 0.71}, ...]
 
 Usage:
-    python batch_transcribe.py                      every episode with a raw/, except hand-made ones
+    python batch_transcribe.py                      every episode with takes, except hand-made ones
     python batch_transcribe.py "Why ME" ...         every episode of these projects
     python batch_transcribe.py "Why ME/Reel1" ...   only these episodes
     python batch_transcribe.py --dry-run         list what would be transcribed, load nothing
@@ -54,16 +54,16 @@ def add_cuda_dll_dirs() -> None:
 
 def chosen(args: list[str], content: Path = CONTENT) -> list[Path]:
     """The episodes to work on. A bare run leaves out hand-made ones (marked with
-    work/.handmade): their raw/ holds b-roll, not takes. Naming one still runs it."""
+    work/.handmade): their videos are b-roll, not takes. Naming one still runs it."""
     if args:
         return [e for a in args for e in resolve_episodes(a, content)]
     return [e for e in episodes(content)
-            if (e / "raw").is_dir() and not (e / "work" / ".handmade").exists()]
+            if raw_videos(e) and not (e / "work" / ".handmade").exists()]
 
 
 def transcript_path(video: Path) -> Path:
-    # <episode>/raw/<file> -> <episode>/work/transcripts/<stem>.json
-    return video.parent.parent / "work" / "transcripts" / f"{video.stem}.json"
+    # <episode>/<take> -> <episode>/work/transcripts/<stem>.json
+    return video.parent / "work" / "transcripts" / f"{video.stem}.json"
 
 
 def pending_files(projects: list[Path], force: bool) -> list[Path]:
@@ -112,7 +112,7 @@ def write_json(path: Path, data: list[dict]) -> None:
 
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("projects", nargs="*", help='"Project" or "Project/Episode" (default: every episode with a raw/)')
+    ap.add_argument("projects", nargs="*", help='"Project" or "Project/Episode" (default: every episode with takes)')
     ap.add_argument("--dry-run", action="store_true", help="list pending files only")
     ap.add_argument("--force", action="store_true", help="re-transcribe existing ones")
     args = ap.parse_args()
@@ -124,8 +124,8 @@ def main() -> int:
 
     todo = pending_files(projects, args.force)
     if not todo:
-        names = ", ".join(episode_name(p) for p in projects) or "no episode has a raw/ folder yet"
-        print(f"Nothing to do ({names}): no videos in raw/ without a transcript.")
+        names = ", ".join(episode_name(p) for p in projects) or "no episode has takes yet"
+        print(f"Nothing to do ({names}): no takes without a transcript.")
         return 0
 
     print(f"{len(todo)} file(s) to transcribe:")

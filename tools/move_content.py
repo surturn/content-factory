@@ -63,6 +63,13 @@ def expand(root: Path, rules: list[tuple[str, str]]) -> tuple[list[tuple[Path, P
     return moves, problems
 
 
+def save(journal: Path, steps: list[dict]) -> None:
+    """Write through a temporary file, so the journal on disk is always whole (issue #5)."""
+    tmp = journal.with_name(journal.name + ".tmp")
+    tmp.write_text(json.dumps(steps, indent=1), encoding="utf-8")
+    os.replace(tmp, journal)
+
+
 def apply(root: Path, rules, links: list[tuple[str, str]], episode_dirs: list[str],
           old_roots: list[str], journal: Path) -> None:
     if journal.exists():
@@ -74,11 +81,13 @@ def apply(root: Path, rules, links: list[tuple[str, str]], episode_dirs: list[st
 
     done: list[dict] = []
     journal.parent.mkdir(parents=True, exist_ok=True)
-    journal.write_text("[]", encoding="utf-8")
+    save(journal, done)
 
     def note(op: str, **paths: Path) -> None:
+        """Called BEFORE the step runs, so a crash never leaves a step unrecorded.
+        undo() skips a recorded step that never ran: its destination does not exist."""
         done.append({"op": op, **{k: v.relative_to(root).as_posix() for k, v in paths.items()}})
-        journal.write_text(json.dumps(done, indent=1), encoding="utf-8")
+        save(journal, done)
 
     def make(folder: Path) -> None:
         missing = []
@@ -86,27 +95,26 @@ def apply(root: Path, rules, links: list[tuple[str, str]], episode_dirs: list[st
             missing.append(folder)
             folder = folder.parent
         for m in reversed(missing):
-            m.mkdir()
             note("mkdir", dst=m)
+            m.mkdir()
 
     for src, dst in moves:
         make(dst.parent)
-        os.rename(src, dst)
         note("move", src=src, dst=dst)
+        os.rename(src, dst)
     for episode in episode_dirs:
         for name in ("raw", "final", "work"):
             make(root / episode / name)
     for src, dst in links:
         make((root / dst).parent)
-        os.link(root / src, root / dst)
         note("link", src=root / src, dst=root / dst)
+        os.link(root / src, root / dst)
     for old in old_roots:
         for folder, _, _ in os.walk(root / old, topdown=False):
-            try:
-                os.rmdir(folder)
-            except OSError:  # not empty: leave it
+            if any(os.scandir(folder)):  # not empty: leave it
                 continue
             note("rmdir", dst=Path(folder))
+            os.rmdir(folder)
 
 
 def undo(root: Path, journal: Path) -> None:

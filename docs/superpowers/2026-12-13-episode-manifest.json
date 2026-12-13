@@ -1,0 +1,402 @@
+{
+ "content/Assetflow/Ep1/raw/assetflow1.wav": {
+  "new": "content/Assetflow/Ep1/assetflow1.wav",
+  "size": 3925916,
+  "sha256": "ab635964394846e4b4643899482bd76a5cbc169dd70b225a5a5255cab9af2aa9"
+ },
+ "content/Lucklotter/Ep1/raw/Appointment_book_pages_turning_a95410d1.mp4": {
+  "new": "content/Lucklotter/Ep1/Appointment_book_pages_turning_a95410d1.mp4",
+  "size": 2213310,
+  "sha256": "67bb99cf8f3ab93096b265b3f545175726d439bcf2bd5d1fa9164bc12a730698"
+ },
+ "content/Lucklotter/Ep1/raw/Barber_and_client_sharing_laugh_726fcd2a.mp4": {
+  "new": "content/Lucklotter/Ep1/Barber_and_client_sharing_laugh_726fcd2a.mp4",
+  "size": 3281646,
+  "sha256": "8bafebcffd19e461f26f712051fe172fe592a1433bc6260cfa310f9271ca7eaa"
+ },
+ "content/Lucklotter/Ep1/raw/Barber_cutting_client_hair_504bea12.mp4": {
+  "new": "content/Lucklotter/Ep1/Barber_cutting_client_hair_504bea12.mp4",
+  "size": 2029680,
+  "sha256": "f22305a3be9c7383a7f93d3589b69d2e119966f4b772129364e1c8ffa4ee9816"
+ },
+ "content/Lucklotter/Ep1/raw/Hairdresser_trims_client's_hair_c9560a50.mp4": {
+  "new": "content/Lucklotter/Ep1/Hairdresser_trims_client's_hair_c9560a50.mp4",
+  "size": 1747429,
+  "sha256": "c6b7a47a5270734ff9b73377e5e30cceb0253fe7255081cbdb19e50b0ca60ccf"
+ },
+ "content/Lucklotter/Ep1/raw/Lucklotter_Ep1_Edit_Plan.md": {
+  "new": "content/Lucklotter/Ep1/Lucklotter_Ep1_Edit_Plan.md",
+  "size": 15133,
+  "sha256": "c2e696ff4cd4bd7182e042f47ae70213e6458b7c965f15209c71c847b2658778"
+ },
+ "content/Lucklotter/Ep1/raw/Man_draping_cape_on_man_b5bc1444.mp4": {
+  "new": "content/Lucklotter/Ep1/Man_draping_cape_on_man_b5bc1444.mp4",
+  "size": 2738752,
+  "sha256": "2307ea6a3b07e5c01bdb294087b319aa04507d2c3abdb6e7361c5fba7cdc2a3c"
+ },
+ "content/Lucklotter/Ep1/raw/Man_walking_and_smiling_outside_469f04c8.mp4": {
+  "new": "content/Lucklotter/Ep1/Man_walking_and_smiling_outside_469f04c8.mp4",
+  "size": 3278702,
+  "sha256": "b552115d797d6a305111534dc6ad3eae32387d8158d56bbc206fd4a019228cf9"
+ },
+ "content/Lucklotter/Ep1/raw/Sunlight_shifting_across_empty_room_7dfbb8d2.mp4": {
+  "new": "content/Lucklotter/Ep1/Sunlight_shifting_across_empty_room_7dfbb8d2.mp4",
+  "size": 2342769,
+  "sha256": "03a6cefdca90ce56526a6dfaa51cc69f1b82670b3b881a2ad62ddff630b78eb7"
+ },
+ "content/Lucklotter/Ep1/final/Lucklotter_Ep1_RoughCut_v7.mp4": {
+  "new": "content/Lucklotter/Ep1/exports/Lucklotter_Ep1_RoughCut_v7.mp4",
+  "size": 87642478,
+  "sha256": "8e37b22e3c2c02be3fa65a9f56fcfaca29c1b8e5b7ecd08cb801afc45df11145"
+ },
+ "content/Lucklotter/Ep1/final/Lucklotter_Ep1_RoughCut_v7_nocaptions.mp4": {
+  "new": "content/Lucklotter/Ep1/exports/Lucklotter_Ep1_RoughCut_v7_nocaptions.mp4",
+  "size": 87738766,
+  "sha256": "62b4ef635d851fcd3e12e9512f1c98d95aff5d61fa674b032694a04890e9b244"
+ },
+ "content/Making AI Personal/Ep1/raw/1_intro.mp4": {
+  "new": "content/Making AI Personal/Ep1/1_intro.mp4",
+  "size": 86600678,
+  "sha256": "f79168cc504f02b6a936396646e462beaba1500be7d6b9c11405241291e81574"
+ },
+ "content/Making AI Personal/Ep1/raw/2_screenrecording.mp4": {
+  "new": "content/Making AI Personal/Ep1/2_screenrecording.mp4",
+  "size": 93343687,
+  "sha256": "0f894e6b3529ccccd065b0200362de80b8e9ef72d1609b1accf756d23cd78edf"
+ },
+ "content/Making AI Personal/Ep1/raw/3_broll.mp4": {
+  "new": "content/Making AI Personal/Ep1/3_broll.mp4",
+  "size": 37167197,
+  "sha256": "92b4bc2f9e8cefad0c854d927562228e0b73b280f2f6819ec66eadfa5ff10728"
+ },
+ "content/Making AI Personal/Ep1/raw/4_outro.mp4": {
+  "new": "content/Making AI Personal/Ep1/4_outro.mp4",
+  "size": 35072423,
+  "sha256": "9434a16564b36c531188f54b315a7d0e241616c2fc36f1231d431ba0e9ea7535"
+ },
+ "content/Making AI Personal/Ep1/raw/voiceover_screenrecording.mp4": {
+  "new": "content/Making AI Personal/Ep1/voiceover_screenrecording.mp4",
+  "size": 802828,
+  "sha256": "6663037dcd7482a7bdd922b7840bebdeeb3352d3f19ef94454cf617eafaa4909"
+ },
+ "content/Making AI Personal/Ep3/raw/Part 1/hook_phonehand.mp4": {
+  "new": "content/Making AI Personal/Ep3/Part 1/hook_phonehand.mp4",
+  "size": 6595504,
+  "sha256": "122ceb68a1e1f961f8920569b97aead023bc72e731e30d161413c7292196104b"
+ },
+ "content/Making AI Personal/Ep3/raw/Part 1/Hook_plain.mp4": {
+  "new": "content/Making AI Personal/Ep3/Part 1/Hook_plain.mp4",
+  "size": 7315815,
+  "sha256": "8b99f1564d4f4ad339f4fce3c19fbc8940e092c317b452fd37c662e9032fb098"
+ },
+ "content/Making AI Personal/Ep3/raw/Part 1/hook_snap.mp4": {
+  "new": "content/Making AI Personal/Ep3/Part 1/hook_snap.mp4",
+  "size": 7502481,
+  "sha256": "8f6812223a7cbff9f6a5c727f176676cfec9058d5a82f7938ec232cf5d83710f"
+ },
+ "content/Making AI Personal/Ep3/raw/Part 1/outro.mp4": {
+  "new": "content/Making AI Personal/Ep3/Part 1/outro.mp4",
+  "size": 7443016,
+  "sha256": "a64c543aa9b57acc4f07b0c3b528746cc51615ecdfed582e4d706ea6f67972e7"
+ },
+ "content/Making AI Personal/Ep3/raw/Part 1/Screen_Recording_20261129_131230_Settings.mp4": {
+  "new": "content/Making AI Personal/Ep3/Part 1/Screen_Recording_20261129_131230_Settings.mp4",
+  "size": 3018938,
+  "sha256": "f6fe82995ef203f1b04cc6aedfb42e72e0235c5c0306ec4a85940e2d1d90ea8d"
+ },
+ "content/Making AI Personal/Ep3/raw/Part 1/Screen_Recording_20261129_131248_Device care.mp4": {
+  "new": "content/Making AI Personal/Ep3/Part 1/Screen_Recording_20261129_131248_Device care.mp4",
+  "size": 1114658,
+  "sha256": "407370049d027bcdfddd273eb7c6cda09dca6814cdd3b7755bf590bcb89af3d7"
+ },
+ "content/Making AI Personal/Ep3/raw/Part 1/series-intro.mp4": {
+  "new": "content/Making AI Personal/Ep3/Part 1/series-intro.mp4",
+  "size": 9571847,
+  "sha256": "8ec6112a963036c2df5b099f350f563175925d211f016f6861a55c91c6c81133"
+ },
+ "content/Making AI Personal/Ep3/raw/Part 1/voice_over.mp4": {
+  "new": "content/Making AI Personal/Ep3/Part 1/voice_over.mp4",
+  "size": 497237614,
+  "sha256": "3f4adf1988a3d2a857d579981735ac26b296134ee9fbc7553b8075d8e0cb769f"
+ },
+ "content/Making AI Personal/Ep3/raw/part 2/hook.mp4": {
+  "new": "content/Making AI Personal/Ep3/part 2/hook.mp4",
+  "size": 7906167,
+  "sha256": "70d6c944a1008afa596e7b1b1031001f7dd161e558778f1377967ad0b4158cb0"
+ },
+ "content/Making AI Personal/Ep3/raw/part 2/outro.mp4": {
+  "new": "content/Making AI Personal/Ep3/part 2/outro.mp4",
+  "size": 15378272,
+  "sha256": "08ebc384eacda3e2d7543b31a5881d7a7c3724049d3deca5757ffd47d8a165b2"
+ },
+ "content/Making AI Personal/Ep3/raw/part 2/series_intro.mp4": {
+  "new": "content/Making AI Personal/Ep3/part 2/series_intro.mp4",
+  "size": 5488245,
+  "sha256": "90adb53783e24dce7a946fd6c09fb66ba96352c459ee88b27f16e698b66ba4dc"
+ },
+ "content/Making AI Personal/Ep3/raw/part 2/voice_over(optional).mp4": {
+  "new": "content/Making AI Personal/Ep3/part 2/voice_over(optional).mp4",
+  "size": 12054798,
+  "sha256": "29e025d7691dd4994a650addc41885081b5fc3780dd632a0edd2c27f56e6ba26"
+ },
+ "content/Making AI Personal/Ep3/raw/part 2/voice_over.mp4": {
+  "new": "content/Making AI Personal/Ep3/part 2/voice_over.mp4",
+  "size": 64589626,
+  "sha256": "7d0d5e148940ab501abb001d10375d0a2248971c68ad774448cceae0df96f950"
+ },
+ "content/Making AI Personal/Ep3/raw/part 3/hook.mp4": {
+  "new": "content/Making AI Personal/Ep3/part 3/hook.mp4",
+  "size": 6531873,
+  "sha256": "28edf587082df824d6ebfb882b9a5868c37fab21d79d754086ba703f45ead0f4"
+ },
+ "content/Making AI Personal/Ep3/raw/part 3/outro.mp4": {
+  "new": "content/Making AI Personal/Ep3/part 3/outro.mp4",
+  "size": 13370224,
+  "sha256": "6dd1339f92e2f3dfc9ea70ee47b3e4cae04ddc67cefcf02d55da2dfa8105ce00"
+ },
+ "content/Making AI Personal/Ep3/raw/part 3/series_intro.mp4": {
+  "new": "content/Making AI Personal/Ep3/part 3/series_intro.mp4",
+  "size": 7392038,
+  "sha256": "95cbc7be2314e73bc43bea3c77ef9e46f230adbb9ee3672475e7663f0f13708a"
+ },
+ "content/Making AI Personal/Ep3/raw/part 3/voice_over.mp4": {
+  "new": "content/Making AI Personal/Ep3/part 3/voice_over.mp4",
+  "size": 85527778,
+  "sha256": "6052eb8c21835ce746349f52952358a804f2a14dde8657f6e9087c8ca0cc73cd"
+ },
+ "content/Making AI Personal/Ep3/raw/pexels/A1-6115070.mp4": {
+  "new": "content/Making AI Personal/Ep3/pexels/A1-6115070.mp4",
+  "size": 21682909,
+  "sha256": "597fdd7ca29c909ecfff11d1920a285eb09c7fdd863b556be65e7d6718570145"
+ },
+ "content/Making AI Personal/Ep3/raw/pexels/B1-7669652.mp4": {
+  "new": "content/Making AI Personal/Ep3/pexels/B1-7669652.mp4",
+  "size": 5571369,
+  "sha256": "bc9b82c15bbbc083ecc6ff48241675c61dfe8382aeea1adffa35643b425eb7bd"
+ },
+ "content/Making AI Personal/Ep3/raw/pexels/C2-7191512.mp4": {
+  "new": "content/Making AI Personal/Ep3/pexels/C2-7191512.mp4",
+  "size": 2794474,
+  "sha256": "7ae482ac8ced346315ecb867d9059b8357946ec5211e811b4a3960a736e48d3f"
+ },
+ "content/Making AI Personal/Ep3/raw/pexels/D1-10470834.mp4": {
+  "new": "content/Making AI Personal/Ep3/pexels/D1-10470834.mp4",
+  "size": 6856328,
+  "sha256": "0b99b247d2cf36735a631625b9f83810593172113b99a0871ad7b3d7791fe923"
+ },
+ "content/Making AI Personal/Ep3/raw/pexels/E3-30301758.mp4": {
+  "new": "content/Making AI Personal/Ep3/pexels/E3-30301758.mp4",
+  "size": 8220228,
+  "sha256": "86046021e1fce41095d580c6aaa54880f04007e6733358c418767b7815ce24ee"
+ },
+ "content/Making AI Personal/Ep3/raw/pexels/F1-41420300.mp4": {
+  "new": "content/Making AI Personal/Ep3/pexels/F1-41420300.mp4",
+  "size": 4803913,
+  "sha256": "da9c536c4dfe3dfad4436ca85877f1b90fd4b675b96bf00c26637feec8796f8f"
+ },
+ "content/Making AI Personal/Ep3/raw/pexels/G4-8128032.mp4": {
+  "new": "content/Making AI Personal/Ep3/pexels/G4-8128032.mp4",
+  "size": 1449354,
+  "sha256": "c4279b1174d2f3e8d932fcab66af1a6498f1716b4b02866f3e69cbdc5f83af95"
+ },
+ "content/Making AI Personal/Ep3/raw/pexels/H1-35544498.mp4": {
+  "new": "content/Making AI Personal/Ep3/pexels/H1-35544498.mp4",
+  "size": 5528486,
+  "sha256": "41c51ca3a9bca07a28f8bc354c30924c933abe074cab341413899da6569956c1"
+ },
+ "content/Making AI Personal/Ep3/raw/pexels/I3-7423951.mp4": {
+  "new": "content/Making AI Personal/Ep3/pexels/I3-7423951.mp4",
+  "size": 3416181,
+  "sha256": "5c4070217476fb7aaee392e1a6165896dc4bedb0132227c358b53d7c233f165e"
+ },
+ "content/Making AI Personal/Ep3/raw/pexels/J1-7140928.mp4": {
+  "new": "content/Making AI Personal/Ep3/pexels/J1-7140928.mp4",
+  "size": 6448036,
+  "sha256": "a1bc37a6255afa0f23c33c077cd6c36abf7289252c20a43365da6b080b8f6db6"
+ },
+ "content/Making AI Personal/Ep3/raw/pexels/K1-3929080.mp4": {
+  "new": "content/Making AI Personal/Ep3/pexels/K1-3929080.mp4",
+  "size": 8021555,
+  "sha256": "df32f870d5e5ef39004215c13819ca841f5b20b23722d29bdf1bbafc32de0b1a"
+ },
+ "content/Making AI Personal/Ep3/raw/pexels/L4-7841584.mp4": {
+  "new": "content/Making AI Personal/Ep3/pexels/L4-7841584.mp4",
+  "size": 5538108,
+  "sha256": "ddcb571212199d98325291a812970936ee57120a88f0a768e1b7e0834c9a20ec"
+ },
+ "content/Making AI Personal/Ep3/raw/pexels/M1-35332817.mp4": {
+  "new": "content/Making AI Personal/Ep3/pexels/M1-35332817.mp4",
+  "size": 3109411,
+  "sha256": "57fefc30a8022de64b6689a40894e7fcc4274f12ba6afd6d382b3f2fff079b35"
+ },
+ "content/Making AI Personal/Ep3/raw/pexels/sources.txt": {
+  "new": "content/Making AI Personal/Ep3/pexels/sources.txt",
+  "size": 988,
+  "sha256": "46476e131e9c1f95c0f644ee2a05f537f2d9c3b871a39b60dc253d4040de82df"
+ },
+ "content/Making AI Personal/Ep3/work/exports/ep3-part1-draft-keynote.mp4": {
+  "new": "content/Making AI Personal/Ep3/exports/ep3-part1-draft-keynote.mp4",
+  "size": 36369970,
+  "sha256": "0b5e0b5ee271644d18e3d0440051aa826a8b1fe10c8c64b795163df2d7d5cb3e"
+ },
+ "content/Making AI Personal/Ep3/work/exports/ep3-part1-draft.mp4": {
+  "new": "content/Making AI Personal/Ep3/exports/ep3-part1-draft.mp4",
+  "size": 77734745,
+  "sha256": "494a3b51db5b1afab61a25bd897e7866d1b02038ffbb176f2bd43adf4608d9eb"
+ },
+ "content/Making AI Personal/Ep3/work/exports/ep3-part1-thumb-test.png": {
+  "new": "content/Making AI Personal/Ep3/exports/ep3-part1-thumb-test.png",
+  "size": 967051,
+  "sha256": "1d0768f7a7f7879721530650763e7d72aab694576e98001aaf5b1489cd88698b"
+ },
+ "content/Making AI Personal/Ep3/work/exports/ep3-part2-draft.mp4": {
+  "new": "content/Making AI Personal/Ep3/exports/ep3-part2-draft.mp4",
+  "size": 39779489,
+  "sha256": "7c5dd442581981e4dd03f874349de38aed6399429b34ccc3a47de8b59a0ad8db"
+ },
+ "content/Making AI Personal/Ep3/work/exports/ep3-part2-thumb-test.png": {
+  "new": "content/Making AI Personal/Ep3/exports/ep3-part2-thumb-test.png",
+  "size": 1304017,
+  "sha256": "b983c2bfe954b562b85e6bd921dbbab1be985de116443da7e6c287e0a8be74c6"
+ },
+ "content/Making AI Personal/Ep3/work/exports/ep3-part3-cover-test.png": {
+  "new": "content/Making AI Personal/Ep3/exports/ep3-part3-cover-test.png",
+  "size": 1044655,
+  "sha256": "4633ebbe996c3197492782be9bbe68853d945fc480a15a10328df0df0400d431"
+ },
+ "content/Making AI Personal/Ep3/work/exports/ep3-part3-draft-placeholder.mp4": {
+  "new": "content/Making AI Personal/Ep3/exports/ep3-part3-draft-placeholder.mp4",
+  "size": 47396593,
+  "sha256": "73f049f049ba4d4d1f87275e62c40e94a5cfbb03533ed61f10d2d0d585a1eeac"
+ },
+ "content/Making AI Personal/Ep3/work/exports/ep3-part3-draft-preview.mp4": {
+  "new": "content/Making AI Personal/Ep3/exports/ep3-part3-draft-preview.mp4",
+  "size": 24958955,
+  "sha256": "b62bf3abdf0a430146d3ffdbebd7b43ce5d43431050dab1730a482a29cb1ef42"
+ },
+ "content/Making AI Personal/Ep3/work/exports/ep3-part3-draft-whiteboard.mp4": {
+  "new": "content/Making AI Personal/Ep3/exports/ep3-part3-draft-whiteboard.mp4",
+  "size": 83271659,
+  "sha256": "6f48e2e06ca8b95db3cd7552ba99385c2119be730523b3ac11b9aad43a3ff4f6"
+ },
+ "content/Making AI Personal/Ep3/work/exports/ep3-part3-draft.mp4": {
+  "new": "content/Making AI Personal/Ep3/exports/ep3-part3-draft.mp4",
+  "size": 78554113,
+  "sha256": "bd0d4ce6be20083ad03f997fe9332f2bf4a0d8f097704b1a43d29168143f9b82"
+ },
+ "content/Making AI Personal/Ep3/work/exports/ep3-part3-draft.review.json": {
+  "new": "content/Making AI Personal/Ep3/exports/ep3-part3-draft.review.json",
+  "size": 2357,
+  "sha256": "45efccd630a53dd79c6d6593f29bc2eb93776f57ba2f5a04dd8c82c07cfda599"
+ },
+ "content/Making AI Personal/Ep3/work/exports/ep3-part3-draft.review.md": {
+  "new": "content/Making AI Personal/Ep3/exports/ep3-part3-draft.review.md",
+  "size": 2179,
+  "sha256": "cf0123b8f7801258c3cba5a282d1428d89c7f3a51d4a2b649ffda2056adf258b"
+ },
+ "content/Making AI Personal/Ep3/work/exports/ep3-part3-paper-sheet.jpg": {
+  "new": "content/Making AI Personal/Ep3/exports/ep3-part3-paper-sheet.jpg",
+  "size": 225628,
+  "sha256": "ab2e176ba341dfe9f469d7dfe53a6a0f5462313f799f519690903ccf08be41fb"
+ },
+ "content/Making AI Personal/Ep3/work/exports/ep3-part3-thumb-test.png": {
+  "new": "content/Making AI Personal/Ep3/exports/ep3-part3-thumb-test.png",
+  "size": 1469315,
+  "sha256": "8b4a9904dea90de19f35d712b762e6c735ebc7264f49a574728dac4208308cf3"
+ },
+ "content/Making AI Personal/Ep3/work/exports/qc_bump.jpg": {
+  "new": "content/Making AI Personal/Ep3/exports/qc_bump.jpg",
+  "size": 52976,
+  "sha256": "7483901ef42ccf0b7408f43c00b67a17b7b997b415e0d24edd1632fb7f8dc8a3"
+ },
+ "content/Making AI Personal/Ep3/work/exports/qc_bumper_tear.jpg": {
+  "new": "content/Making AI Personal/Ep3/exports/qc_bumper_tear.jpg",
+  "size": 24044,
+  "sha256": "add114a99a5db4ef3e93107d2625ea49a6ba7cf5a19c65a2d806c03b6b6a9a74"
+ },
+ "content/Making AI Personal/Ep3/work/exports/qc_hook.jpg": {
+  "new": "content/Making AI Personal/Ep3/exports/qc_hook.jpg",
+  "size": 51024,
+  "sha256": "f320ee81aa9b7a010e8c64cd1563d2498f308ebd1f07cf748a393d53f235cada"
+ },
+ "content/Making AI Personal/Ep3/work/exports/qc_outro.jpg": {
+  "new": "content/Making AI Personal/Ep3/exports/qc_outro.jpg",
+  "size": 71758,
+  "sha256": "92bd34f718d839954bfb5c308fc94c3e7704000d2770d3bed5f52cfe1efb0781"
+ },
+ "content/Making AI Personal/Ep3/work/exports/qc_transitions.jpg": {
+  "new": "content/Making AI Personal/Ep3/exports/qc_transitions.jpg",
+  "size": 164976,
+  "sha256": "0fd29b526975452c3abb31eb0b7197dd71de841759840c68159bd883901aafc4"
+ },
+ "content/Why ME/Reel1/raw/CutFragrance.mp4": {
+  "new": "content/Why ME/Reel1/CutFragrance.mp4",
+  "size": 38129003,
+  "sha256": "bc7a7b8b4937c55bfa2e30d623f4fbdb727ba95c3a7dc9861f23d75e971b9b3f"
+ },
+ "content/Why ME/Reel1/raw/CutHalcyne.mp4": {
+  "new": "content/Why ME/Reel1/CutHalcyne.mp4",
+  "size": 29902578,
+  "sha256": "7ae6e056e51db02097ac551fef4ffe9f7307caf9aca3ccd386a0b29399256ddd"
+ },
+ "content/Why ME/Reel1/raw/CutmyPortfolio.mp4": {
+  "new": "content/Why ME/Reel1/CutmyPortfolio.mp4",
+  "size": 52577929,
+  "sha256": "b0de6c93eaee6eac2957f037187e1c5063a54589980edb2c5aed5636abf786a3"
+ },
+ "content/Why ME/Reel1/raw/New tab - Google Chrome 2026-10-08 20-04-25.mp4": {
+  "new": "content/Why ME/Reel1/New tab - Google Chrome 2026-10-08 20-04-25.mp4",
+  "size": 29587372,
+  "sha256": "5e0ba864e74fb5fdc7d8dd04be077cfd0c135e2c9bcc837dfc244dd6c6e00572"
+ },
+ "content/Why ME/Reel1/raw/screencapture-figma-design-8LsV36NHxBl7VMXp9BJPBN-Fenn-Atelier-key-screens-concept-2026-10-08-19_59_17.png": {
+  "new": "content/Why ME/Reel1/screencapture-figma-design-8LsV36NHxBl7VMXp9BJPBN-Fenn-Atelier-key-screens-concept-2026-10-08-19_59_17.png",
+  "size": 349723,
+  "sha256": "8d54e124b3ce83e7f6b9bf479e364d319ab47c87cc11fb90157206bd6f0ecab9"
+ },
+ "content/Why ME/Reel1/raw/screencapture-figma-design-O85QH8ZGln8cGutppTBa2J-Halcyne-Ember-Hour-concept-2026-10-08-19_57_56.png": {
+  "new": "content/Why ME/Reel1/screencapture-figma-design-O85QH8ZGln8cGutppTBa2J-Halcyne-Ember-Hour-concept-2026-10-08-19_57_56.png",
+  "size": 841280,
+  "sha256": "bf75d78070626c797ff83001c172b87c8af0d77107a92025de29bbaafa94e4f6"
+ },
+ "content/Why ME/Reel1/raw/screencapture-github-surturn-fenn-atelier-2026-10-08-19_59_39.png": {
+  "new": "content/Why ME/Reel1/screencapture-github-surturn-fenn-atelier-2026-10-08-19_59_39.png",
+  "size": 506481,
+  "sha256": "4e1e4e634d8a7c495c306c7a44560072755d19d735ed5f4cc6237c12689b7a08"
+ },
+ "content/Why ME/Reel1/raw/screencapture-github-surturn-halcyne-2026-10-08-20_00_24.png": {
+  "new": "content/Why ME/Reel1/screencapture-github-surturn-halcyne-2026-10-08-20_00_24.png",
+  "size": 598303,
+  "sha256": "d1367d60a0ab4b949add87960ce7a0071c62fda0f010f9ccbc2b51ea7cc910b5"
+ },
+ "content/Why ME/Reel1/raw/screencapture-pinterest-pin-1049409150727788117-2026-10-08-17_54_42.png": {
+  "new": "content/Why ME/Reel1/screencapture-pinterest-pin-1049409150727788117-2026-10-08-17_54_42.png",
+  "size": 7118330,
+  "sha256": "85a0e5f3cec61456cb67d261e0ec9ccfb1a0f3d8f08b03e8f75b500396501963"
+ },
+ "content/Why ME/Reel1/raw/Screenshot 2026-10-08 195900.png": {
+  "new": "content/Why ME/Reel1/Screenshot 2026-10-08 195900.png",
+  "size": 1417580,
+  "sha256": "5a53500624f3484974c794fa36a0f5a1d425f3a376b7f573805ccf7d8a94acfb"
+ },
+ "content/Why ME/Reel1/final/WhyMe_Reel_v1.mp4": {
+  "new": "content/Why ME/Reel1/exports/WhyMe_Reel_v1.mp4",
+  "size": 4251039,
+  "sha256": "770e267cd7e0e93ee37e696ade28f932463ab2d5169f5657dcd1ec31f2da70ba"
+ },
+ "finished/Lucklotter/Ep1_Lucklotter_Ep1_RoughCut_v7.mp4": {
+  "new": "content/Lucklotter/Ep1/exports/Lucklotter_Ep1_RoughCut_v7.mp4",
+  "size": 87642478,
+  "sha256": "8e37b22e3c2c02be3fa65a9f56fcfaca29c1b8e5b7ecd08cb801afc45df11145"
+ },
+ "finished/Lucklotter/Ep1_Lucklotter_Ep1_RoughCut_v7_nocaptions.mp4": {
+  "new": "content/Lucklotter/Ep1/exports/Lucklotter_Ep1_RoughCut_v7_nocaptions.mp4",
+  "size": 87738766,
+  "sha256": "62b4ef635d851fcd3e12e9512f1c98d95aff5d61fa674b032694a04890e9b244"
+ },
+ "finished/Why ME/Reel1_WhyMe_Reel_v1.mp4": {
+  "new": "content/Why ME/Reel1/exports/WhyMe_Reel_v1.mp4",
+  "size": 4251039,
+  "sha256": "770e267cd7e0e93ee37e696ade28f932463ab2d5169f5657dcd1ec31f2da70ba"
+ }
+}

@@ -16,7 +16,7 @@ Edit file (written by hand after reading the transcripts):
   ]
 }
 Originals are never touched: video comes from proxies/, audio from audio/ (WAV
-copies), outputs go to cuts/ and exports/.
+copies), outputs go to cuts/ and the episode's exports/.
 """
 from __future__ import annotations
 
@@ -48,7 +48,7 @@ LOW_Y = 1180                       # caption centre below the chin (plate ends a
 VOICE_CHAIN = ("highpass=f=80,afftdn=nf=-25,equalizer=f=250:t=q:w=1:g=-2,"
                "equalizer=f=3500:t=q:w=1.2:g=2.5,acompressor=threshold=-18dB:ratio=3:attack=5:release=80:makeup=2,"
                "deesser=i=0.4")
-DEVICE_CARE = EP3.parent / "raw" / "Part 1" / "Screen_Recording_20261129_131248_Device care.mp4"
+DEVICE_CARE = EP3.parent / "Part 1" / "Screen_Recording_20261129_131248_Device care.mp4"
 DC_WINDOW = (2.2, 6.0)             # Device care: settled screen, before the toggle and scroll
 DC_CROP = (0, 1010, 720, 180)      # x, y, w, h: the Memory block (heading, 64% used, 5.2 GB / 8 GB, bar)
 
@@ -422,7 +422,7 @@ FOLEY_REL_DB = -7.0   # board foley (markers, magnets, eraser) vs the voice; Syd
 
 
 def export(part, rough, ass):
-    out = EP3 / "exports" / f"ep3-part{part}-draft.mp4"
+    out = EP3.parent / "exports" / f"ep3-part{part}-draft.mp4"
     cuts = EP3 / "cuts"
     # Board foley (ep3-wb/tools/foley.py) is mixed after the voice chain, so the denoiser never eats
     # the marker hiss: voice -> chain, foley at FOLEY_REL_DB under the voice's loudness, then the
