@@ -4,6 +4,9 @@ export type Fx = {
   hand?: { dir: string; frames: number };
   label?: string; tag?: string | null; steps?: [number, string][];   // counter (fx/overlays.py)
   accent?: string;   // a tagged effect's palette colour (#18)
+  // caption-arrow (#21): geometry from fx/overlays.py arrow_path, in frame pixels
+  curve?: [number, number][]; head?: [number, number][]; text_box?: [number, number, number, number];
+  draw?: number; size?: number; text_y?: number;
 };
 export type Look = {
   backdrop: "original" | "darken" | "soft" | "dim" | "color" | "image";
@@ -34,4 +37,5 @@ export type ShortProps = {
   footage?: FootageItem[];
   moods?: Mood[];
   focus?: Focus | null;
+  captionsUntil?: number | null;   // captions stop where the caption-arrow starts (#21)
 };

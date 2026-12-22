@@ -255,6 +255,8 @@ def write_props(proj: Path, segs: list, cues: list, events: list, look: dict,
                   "words": [_tagged({"t": t, "text": w, "em": em}, tagged) for t, w, em in c.words]}
                  for c in cues],
         "focus": focus_event(focus, **load_fx()["focus"]) if focus else None,
+        # Captions stop where the outro line starts: it repeats what is said (issue #21).
+        "captionsUntil": next((e.start for e in events if e.name == "caption-arrow"), None),
     }
     path = work / "props.json"
     path.write_text(json.dumps(props, indent=1, ensure_ascii=False), encoding="utf-8")

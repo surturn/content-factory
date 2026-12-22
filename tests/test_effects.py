@@ -175,3 +175,33 @@ def test_focus_only_on_cards_and_counters(name):
 def test_focus_spans_follow_the_card():
     events = resolve_effects(card(focus=True), WORDS, SEGS) + resolve_effects(card(), WORDS, SEGS)
     assert focus_spans(events) == [(4.0, 6.4)]
+
+
+# --- caption arrow (issue #21) -------------------------------------------------------------
+
+def arrow(first=10, **kw):
+    return {"name": "caption-arrow", "intent": "transition", "first": first,
+            "text": "SOURCES IN THE CAPTION", **kw}
+
+
+def test_caption_arrow_holds_to_the_end():
+    [e] = resolve_effects({"effects": [arrow()]}, WORDS, SEGS)
+    assert (e.start, e.end) == (6.0, 8.0)
+    assert e.extra["curve"][-1] == [238, 1536]
+
+
+def test_caption_arrow_too_early_is_refused():
+    with pytest.raises(EffectError, match="caption-arrow.*last"):
+        resolve_effects({"effects": [arrow(first=1)]}, WORDS, SEGS)
+
+
+def test_nothing_starts_after_caption_arrow():
+    a = FxEvent("caption-arrow", "transition", 6.0, 8.0, "X", None)
+    b = FxEvent("floating-card", "proof", 7.0, 8.0, "x", None)
+    assert "nothing may start after caption-arrow at 6.0s" in check_effects([a, b], 8.0)
+
+
+def test_only_one_caption_arrow():
+    a = FxEvent("caption-arrow", "transition", 6.0, 8.0, "X", None)
+    b = FxEvent("caption-arrow", "transition", 6.5, 8.0, "Y", None)
+    assert any("one caption-arrow" in p for p in check_effects([a, b], 8.0))

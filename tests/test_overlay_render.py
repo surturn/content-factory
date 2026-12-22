@@ -34,3 +34,14 @@ def test_focus_darkens_the_background(tmp_path):
     focus = {"keys": [[0, 0], [0.3, 1], [2.7, 1], [3, 0]], "blur": 12, "dim": 0.45}
     im = still(tmp_path, {"effects": [], "focus": focus}, 45)
     assert max(im.getpixel((540, 960))) < 0.6 * 128
+
+
+def test_arrow_is_drawn_at_the_tip(tmp_path):
+    import sys
+    sys.path.insert(0, str(ROOT))
+    from fx.overlays import caption_arrow_event, load_fx
+    ev = caption_arrow_event(1.0, 3.0, "SOURCES IN THE CAPTION", load_fx()["caption_arrow"])
+    im = still(tmp_path, {"effects": [{**ev, "accent": "#ff2020"}]}, 89)
+    tx, ty = ev["curve"][-1]
+    r, g, b = im.getpixel((tx + 6, ty - 20))           # on the shaft, just above the tip
+    assert r > 180 and g < 110 and b < 110, (r, g, b)

@@ -45,3 +45,9 @@ def test_demo_focus_blurs_the_pattern(tmp_path):
     sharp, soft = demo_still(tmp_path / "a", 0.1), demo_still(tmp_path / "b", 2.0)
     assert edge_step(soft) < edge_step(sharp) / 2
     assert sum(soft.getpixel((60, 1860))) < sum(sharp.getpixel((60, 1860)))   # darker too
+
+
+@pytest.mark.skipif(not LEMO, reason="LEMO_LIB is not set")
+def test_demo_draws_the_arrow(tmp_path):
+    im = demo_still(tmp_path, 3.5)
+    assert close(im.getpixel((244, 1516)), (0x4D, 0xA3, 0xFF), tol=60)   # just above the tip, tag colour

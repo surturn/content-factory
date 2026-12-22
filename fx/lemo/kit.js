@@ -113,5 +113,49 @@
     x.restore();
   };
 
+  /* Point on a cubic Bezier [p0, p1, p2, p3] at u (0..1). */
+  KIT.bezierAt = function (c, u) {
+    const v = 1 - u, a = v * v * v, b = 3 * v * v * u, d = 3 * v * u * u, e = u * u * u;
+    return [a * c[0][0] + b * c[1][0] + d * c[2][0] + e * c[3][0],
+            a * c[0][1] + b * c[1][1] + d * c[2][1] + e * c[3][1]];
+  };
+
+  /* Caption arrow (issue #21): the outro line, and an arrow drawn down to the post caption.
+     Geometry (curve, head, text_box) comes from fx/overlays.py. The page stops drawing its
+     own captions from ev.start: this line repeats what is said. */
+  KIT.drawCaptionArrow = function (x, t, ev, o = {}) {
+    if (!live(ev, t)) return;
+    const S = KIT.STYLE, accent = KIT.colour(o.palette, ev.tag, o.accent || S.accent);
+    const p = clamp((t - ev.start) / ev.draw);
+    const bob = p < 1 ? 0 : Math.sin((t - ev.start - ev.draw) / 1.2 * 2 * Math.PI) * 6;
+    const [x0, y0, x1, y1] = ev.text_box;
+    x.save();
+    x.translate(0, bob);
+    x.globalAlpha = seg(t, ev.start, 0.15);
+    let size = ev.size;
+    x.font = `900 ${size}px ${S.heavy}`;
+    const w = x.measureText(ev.text).width;
+    if (w > x1 - x0) { size *= (x1 - x0) / w; x.font = `900 ${size}px ${S.heavy}`; }
+    x.textAlign = "center"; x.textBaseline = "middle";
+    x.shadowColor = "rgba(0,0,0,0.85)"; x.shadowBlur = 18; x.shadowOffsetY = 4;
+    x.fillStyle = o.ink || S.ink;
+    x.fillText(ev.text, (x0 + x1) / 2, (y0 + y1) / 2);
+    x.shadowBlur = 10;
+    x.strokeStyle = accent; x.lineWidth = 12; x.lineCap = "round"; x.lineJoin = "round";
+    x.beginPath();
+    const n = Math.max(1, Math.round(40 * p));
+    for (let i = 0; i <= n; i++) {
+      const [px, py] = KIT.bezierAt(ev.curve, (i / n) * p);
+      if (i === 0) x.moveTo(px, py); else x.lineTo(px, py);
+    }
+    x.stroke();
+    if (p >= 1) {
+      x.beginPath();
+      ev.head.forEach(([hx, hy], i) => (i === 0 ? x.moveTo(hx, hy) : x.lineTo(hx, hy)));
+      x.stroke();
+    }
+    x.restore();
+  };
+
   if (typeof module !== "undefined" && module.exports) module.exports = KIT; else root.KIT = KIT;
 })(typeof window !== "undefined" ? window : globalThis);

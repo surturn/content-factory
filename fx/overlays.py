@@ -196,3 +196,54 @@ def focus_event(spans: list[tuple[float, float]], blur: float = 12, dim: float =
     keys = focus_keys(spans, ramp)
     return {"name": "focus", "start": keys[0][0], "end": keys[-1][0], "keys": keys,
             "blur": blur, "dim": dim}
+
+
+# --- caption arrow (issue #21): the outro points at the post caption ---------------------
+
+MAX_ARROW_TEXT = 32
+UI_BOTTOM = 0.88   # TikTok and Reels: the bottom bar starts about here
+UI_RIGHT = 0.85    # and the right-hand buttons about here
+HEAD = 46          # arrow head stroke length, px
+HEAD_ANGLE = 28    # degrees either side of the shaft
+
+
+def arrow_path(text: str, cfg: dict, W: int = 1080, H: int = 1920) -> dict:
+    """The outro line, centred at cfg["text_y"], and one curved stroke from under it to
+    cfg["tip"] (fractions of the frame), where the post caption sits."""
+    tx, ty = cfg["tip"]
+    if ty > UI_BOTTOM:
+        raise OverlayError(f"arrow tip at {ty:.0%} of the height is under the app's bottom bar "
+                           f"(keep it above {UI_BOTTOM:.0%})")
+    if tx > UI_RIGHT:
+        raise OverlayError(f"arrow tip at {tx:.0%} of the width is under the app's side buttons "
+                           f"(keep it left of {UI_RIGHT:.0%})")
+    size = cfg["size"]
+    w, h = min(900, 0.62 * size * len(text)), 1.2 * size
+    cy = cfg["text_y"] * H
+    x0, y0, x1, y1 = W / 2 - w / 2, cy - h / 2, W / 2 + w / 2, cy + h / 2
+    start = (x0 + 0.25 * w, y1 + 24)
+    tip = (tx * W, ty * H)
+    c1 = (start[0] - 120, start[1] + 140)
+    c2 = (tip[0] + 60, tip[1] - 180)
+    # The head's two strokes point back up the shaft, either side of its last direction.
+    back = math.atan2(c2[1] - tip[1], c2[0] - tip[0])
+    wing = [(tip[0] + HEAD * math.cos(back + s * math.radians(HEAD_ANGLE)),
+             tip[1] + HEAD * math.sin(back + s * math.radians(HEAD_ANGLE))) for s in (1, -1)]
+    pt = lambda p: [round(p[0]), round(p[1])]  # noqa: E731
+    return {"curve": [pt(start), pt(c1), pt(c2), pt(tip)], "head": [pt(wing[0]), pt(tip), pt(wing[1])],
+            "text_box": [round(x0), round(y0), round(x1), round(y1)]}
+
+
+def caption_arrow_event(start: float, total: float, text: str, cfg: dict, tag: str | None = None) -> dict:
+    """The video's last seconds: `text` with an arrow down to the post caption, held to the end."""
+    if not text or len(text) > MAX_ARROW_TEXT or "\n" in text:
+        raise OverlayError(f"caption-arrow text must be one line of 1 to {MAX_ARROW_TEXT} characters, "
+                           f"not {text!r}")
+    if start < total - cfg["last_seconds"]:
+        raise OverlayError(f"starts at {start:.1f}s; it belongs in the last {cfg['last_seconds']:g} s "
+                           f"(from {total - cfg['last_seconds']:.1f}s)")
+    if total - start < 1.0:
+        raise OverlayError(f"starts at {start:.1f}s, {total - start:.1f}s before the end; needs 1.0 s to be read")
+    return {"name": "caption-arrow", "start": round(start, 3), "end": round(total, 3), "text": text,
+            "tag": tag, "draw": cfg["draw"], "size": cfg["size"], "text_y": cfg["text_y"],
+            **arrow_path(text, cfg)}

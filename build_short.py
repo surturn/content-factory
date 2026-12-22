@@ -939,6 +939,9 @@ def build_one(content: Path, dirs: dict[str, Path], raw: Path, args) -> None:
                 floor = f"{floor}, {CFG['fx']['mood_face_luma_floor']} in a mood"
             sys.exit(f"face too dark (floor {floor}) at " + ", ".join(f"{t}s ({v})" for t, v in dark)
                      + f"\nkept as {rejected.relative_to(ROOT)}: use a brighter look or more light")
+        for e in events:
+            if e.name == "caption-arrow":
+                print(f"  caption  the post caption must open with: {e.text}")
         if plan.get("reviewed"):
             move(content, name, "built")
             update_record(content, name, look=look["name"], cutout=cutout, effects=[e.name for e in events],

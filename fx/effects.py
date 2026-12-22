@@ -4,7 +4,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from fx.overlays import OverlayError, check_palette, counter_event, load_fx, tag_colour, tag_spans
+from fx.overlays import (OverlayError, caption_arrow_event, check_palette, counter_event, load_fx, tag_colour,
+                         tag_spans)
 
 # name: (natural seconds, does it stretch to cover the chosen words)
 SCREEN = {
@@ -15,12 +16,12 @@ SCREEN = {
     "tear-paper": (1.6, False), "canvas-flip": (2.5, True), "paper-scraps": (1.8, False),
 }
 SECONDS = {name: seconds for name, (seconds, _) in SCREEN.items()}
-NAMES = ("text-behind", "floating-card", "zoom-through", "counter", *SCREEN)
+NAMES = ("text-behind", "floating-card", "zoom-through", "counter", "caption-arrow", *SCREEN)
 # Effects that can take a palette colour with "tag" (issue #18). #19, #21 and #23 add theirs.
-TAGGABLE = ("text-behind", "floating-card", "counter")
+TAGGABLE = ("text-behind", "floating-card", "counter", "caption-arrow")
 # Effects that can dim and blur the picture behind them with "focus": true (issue #20).
 FOCUSABLE = ("floating-card", "counter")
-NEEDS_TEXT = ("text-behind", "floating-card", "retro-print")
+NEEDS_TEXT = ("text-behind", "floating-card", "retro-print", "caption-arrow")
 NEEDS_PICTURES = ("photo-wall", "scroll-up", "collage", "phone-showcase", "room", "canvas-flip")
 # These hide the speaker; together they may take at most a fifth of the video.
 COVERS = NEEDS_PICTURES
@@ -124,6 +125,8 @@ def resolve_effects(plan: dict, words: list[dict], segs: list) -> list[FxEvent]:
         extra: dict = {}
         if name == "counter":
             end, extra = _counter(fx, words, start, end)
+        elif name == "caption-arrow":
+            end, extra = _caption_arrow(fx, start, total)
         elif name == "zoom-through":
             end = start + ZOOM_SECONDS
         elif name in SCREEN:
@@ -168,6 +171,15 @@ def resolve_tag_words(plan: dict, words: list[dict], segs: list) -> list[dict]:
         return tag_spans(spans, palette)
     except OverlayError as e:
         raise EffectError(f"tag_words: {e}") from None
+
+
+def _caption_arrow(fx: dict, start: float, total: float) -> tuple[float, dict]:
+    """Held from word "first" to the end of the video."""
+    try:
+        ev = caption_arrow_event(start, total, fx["text"], load_fx()["caption_arrow"], tag=fx.get("tag"))
+    except OverlayError as e:
+        raise EffectError(f"caption-arrow: {e}") from None
+    return total, {key: ev[key] for key in ("tag", "draw", "size", "text_y", "curve", "head", "text_box")}
 
 
 def _counter(fx: dict, words: list[dict], start: float, end: float) -> tuple[float, dict]:
@@ -217,12 +229,22 @@ def check_effects(events: list[FxEvent], total: float) -> list[str]:
                 problems.append(f"{a.name} and {b.name} overlap at {max(a.start, b.start):.1f}s")
     # Footage takes the picture, so nothing else may run with it.
     foot = [e for e in events if e.name == "footage"]
-    clash = ("footage", "text-behind", "floating-card", "counter", *SCREEN)
+    clash = ("footage", "text-behind", "floating-card", "counter", "caption-arrow", *SCREEN)
     for f in foot:
         for e in events:
             if e is not f and e.name in clash and (e.name != "footage" or e.start >= f.start) \
                     and e.start < f.end - 1e-3 and f.start < e.end - 1e-3:
                 problems.append(f"footage and {e.name} overlap at {max(e.start, f.start):.1f}s")
+    # The outro: one caption-arrow, and nothing starts after it.
+    arrows = [e for e in events if e.name == "caption-arrow"]
+    if len(arrows) > 1:
+        problems.append(f"{len(arrows)} caption-arrows; a video ends with one caption-arrow")
+    if arrows:
+        first = arrows[0]
+        for e in events:
+            if e is not first and e.start > first.start + 1e-3 and e.name != "caption-arrow":
+                problems.append(f"nothing may start after caption-arrow at {first.start:.1f}s")
+                break
     hidden = sum(e.end - e.start for e in events if e.name in COVERS)
     if total and hidden > total * MAX_HIDDEN + 1e-3:
         problems.append(f"the speaker is hidden for {hidden:.1f}s of {total:.1f}s "
