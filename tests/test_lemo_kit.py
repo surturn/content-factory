@@ -57,3 +57,13 @@ def test_demo_draws_the_arrow(tmp_path):
 def test_demo_draws_the_bubble(tmp_path):
     im = demo_still(tmp_path, 1.5)
     assert close(im.getpixel((300, 858)), (0xE9, 0xE9, 0xEB), tol=16)
+
+
+@pytest.mark.skipif(not LEMO, reason="LEMO_LIB is not set")
+def test_demo_draws_strip_and_ring(tmp_path):
+    im = demo_still(tmp_path / "a", 2.0)
+    assert close(im.getpixel((468, 1028)), (0xF2, 0xF0, 0xEA), tol=16)   # the pill, above the icons
+    im = demo_still(tmp_path / "b", 3.2)
+    cx, cy = 846, 1095                                 # right of a 4-icon pill
+    ring = [im.getpixel((cx - 57, cy)), im.getpixel((cx + 57, cy))]
+    assert all(p[0] > 200 and p[1] < 120 and p[2] < 120 for p in ring), ring

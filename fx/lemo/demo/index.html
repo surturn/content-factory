@@ -25,6 +25,7 @@ const pattern = () => {
     x.fillRect(c * 120, r * 120, 120, 120);
   }
 };
+let IMGS = {};
 window.render = (t) => {
   x.fillStyle = KIT.STYLE.bg; x.fillRect(0, 0, cv.width, cv.height);
   pattern();
@@ -33,7 +34,13 @@ window.render = (t) => {
     if (!draw) throw new Error("no draw function for " + ev.name);
     draw(x, t, ev, { palette: PALETTE });
   }
+  // The icon strip and ring (issue #16) are top-level, like props.json's strip and loop.
+  KIT.drawStrip(x, t, window.STRIP, IMGS, { loop: window.LOOP });
+  KIT.drawLoop(x, t, window.LOOP, { strip: window.STRIP });
 };
-window.render(0);
-window.READY = true;
+KIT.loadIcons(window.STRIP.svgs).then((imgs) => {
+  IMGS = imgs;
+  window.render(0);
+  window.READY = true;
+});
 </script>

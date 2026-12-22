@@ -52,3 +52,13 @@ def test_bubble_renders(tmp_path):
     im = still(tmp_path, {"effects": [ev]}, 30)
     r, g, b = im.getpixel((300, 858))                    # top padding of the bubble
     assert all(abs(c - v) < 12 for c, v in zip((r, g, b), (0xE9, 0xE9, 0xEB))), (r, g, b)
+
+
+def test_ring_is_red_while_spinning(tmp_path):
+    loop = {"name": "loop", "start": 0.0, "end": 3.0,
+            "timeline": [{"t": 0.0, "state": "opening"}, {"t": 0.4, "state": "spinning"}]}
+    im = still(tmp_path, {"effects": [], "loop": loop}, 45)
+    cx, cy, r = 540, 1095, 53                          # alone, the ring is centred in the strip's band
+    ring = [im.getpixel(p) for p in ((cx, cy - r), (cx, cy + r), (cx - r, cy), (cx + r, cy))]
+    red = [p for p in ring if p[0] > 200 and p[1] < 110 and p[2] < 110]
+    assert len(red) >= 3, ring                         # the 60-degree gap hides at most one

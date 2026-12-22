@@ -5,7 +5,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from fx.overlays import (OverlayError, caption_arrow_event, check_palette, counter_event, interjection_event,
-                         load_fx, tag_colour, tag_spans)
+                         load_fx, load_icons, loop_event, strip_event, tag_colour, tag_spans)
 
 # name: (natural seconds, does it stretch to cover the chosen words)
 SCREEN = {
@@ -33,6 +33,8 @@ MIN_HOLD = 1.2        # seconds a text effect stays up, so it can be read
 ZOOM_SECONDS = 0.45   # zoom-through may pass 115% only for under 0.5 s
 MAX_GAP = 10.0
 MIN_STEP = 3.0
+STRIP_HOLD = 4.0      # s the strip stays after its last icon
+PACED_ONLY = ("icon", "loop")   # count for the 10 s rule, exempt from the 3 s rule
 
 
 class EffectError(Exception):
@@ -156,6 +158,57 @@ def focus_spans(events: list[FxEvent]) -> list[tuple[float, float]]:
     return [(e.start, e.end) for e in events if e.extra.get("focus")]
 
 
+def resolve_strip(plan: dict, words: list[dict], segs: list, total: float
+                  ) -> tuple[dict | None, dict | None, list[FxEvent]]:
+    """The plan's "icons" and "loop" as the strip event, the ring event and pacing events.
+    Each icon shows at the film start of its word "first"; the ring opens and closes at the
+    starts of its words "open" and "close"."""
+    start_of = lambda label, i, nth=1: word_span(label, {"first": i, "last": i, "occurrence": nth},  # noqa: E731
+                                                 words, segs)[0]
+    loop, pacing = None, []
+    if spec := plan.get("loop"):
+        if "open" not in spec or "close" not in spec:
+            raise EffectError('loop: needs "open" and "close", word indices')
+        a, b = start_of("loop open", spec["open"]), start_of("loop close", spec["close"])
+        try:
+            loop = loop_event(a, b, total)
+        except OverlayError as e:
+            raise EffectError(str(e)) from None
+        pacing += [FxEvent("loop", "transition", a, a + 0.4, None, None),
+                   FxEvent("loop", "transition", b, b + 0.4, None, None)]
+    items = []
+    for number, entry in enumerate(plan.get("icons", []), 1):
+        label = f"icons {number}"
+        if "first" not in entry or "icon" not in entry:
+            raise EffectError(f'{label}: needs "first" and "icon"')
+        t = start_of(label, entry["first"], entry.get("occurrence", 1))
+        items.append((t, entry["icon"], entry.get("label", "")))
+        try:
+            strip_event(items[-1:], t + 1, load_icons())      # name the entry that is wrong
+        except OverlayError as e:
+            raise EffectError(f"{label}: {e}") from None
+        pacing.append(FxEvent("icon", "proof", round(t, 3), round(t + 0.5, 3), entry["icon"], None))
+    strip = None
+    if items:
+        end = min(total, max(items[-1][0] + STRIP_HOLD, loop["end"] if loop else 0.0))
+        try:
+            strip = strip_event(items, end, load_icons())
+        except OverlayError as e:
+            raise EffectError(f"icons: {e}") from None
+    return strip, loop, pacing
+
+
+def check_strip(strip: dict | None, loop: dict | None, events: list[FxEvent]) -> list[str]:
+    """The strip and ring sit just above the captions: footage takes the picture and the
+    caption-arrow's line sits in the same band, so neither may run with them."""
+    spans = [(x["start"], x["end"]) for x in (strip, loop) if x]
+    if not spans:
+        return []
+    a, b = min(s for s, _ in spans), max(e for _, e in spans)
+    return [f"icon strip and {e.name} overlap at {max(a, e.start):.1f}s" for e in events
+            if e.name in ("footage", "caption-arrow") and e.start < b - 1e-3 and a < e.end - 1e-3]
+
+
 def _palette(plan: dict) -> dict:
     try:
         return check_palette(plan.get("palette", {}), load_fx()["palette_ground"])
@@ -234,7 +287,9 @@ def check_effects(events: list[FxEvent], total: float) -> list[str]:
         problems.append(f"nothing happens from {quiet_from:.1f}s to the end at {total:.1f}s "
                         f"(limit {MAX_GAP:.0f}s)")
     for a, b in zip(events, events[1:]):
-        if b.start - a.start < MIN_STEP and not a.name == b.name == "footage":
+        # Footage moments may follow each other closely, and so may the icon strip's beats.
+        if b.start - a.start < MIN_STEP and not a.name == b.name == "footage" \
+                and not {a.name, b.name} & set(PACED_ONLY):
             problems.append(f"{a.name} at {a.start:.1f}s and {b.name} at {b.start:.1f}s start "
                             f"within {MIN_STEP:.0f}s")
     screens = [e for e in events if e.name in SCREEN]

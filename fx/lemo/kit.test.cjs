@@ -52,3 +52,13 @@ test("easeOutBack starts at 0, ends at 1 and overshoots on the way", () => {
   assert.ok(Math.abs(KIT.easeOutBack(1) - 1) < 1e-9);
   assert.ok(KIT.easeOutBack(0.7) > 1);
 });
+
+test("loopAt looks the ring's state up by time", () => {
+  const ev = { timeline: [{ t: 3, state: "opening" }, { t: 3.4, state: "spinning" }, { t: 10, state: "closing" },
+                          { t: 10.4, state: "closed" }, { t: 11, state: "gone" }] };
+  assert.deepEqual(KIT.loopAt(ev, 1), { state: "hidden", since: 0 });
+  const mid = KIT.loopAt(ev, 5);
+  assert.equal(mid.state, "spinning");
+  assert.ok(Math.abs(mid.since - 1.6) < 1e-9);
+  assert.equal(KIT.loopAt(ev, 10.6).state, "closed");
+});
