@@ -193,3 +193,51 @@ def test_props_carry_focus(tmp_path):
     assert focus["keys"][:2] == [[2.0, 0], [2.3, 1]] and focus["blur"] == 12
     path = write_props(tmp_path, SEGS, [], [], {}, None, False)
     assert json.loads(path.read_text())["focus"] is None
+
+
+# --- caption arrow (issue #21): the outro points at the post caption ---------------------
+
+from fx.overlays import arrow_path, caption_arrow_event  # noqa: E402
+
+ARROW = {"text_y": 0.60, "tip": [0.22, 0.80], "last_seconds": 4.0, "draw": 0.5, "size": 84}
+
+
+def test_arrow_ends_on_the_tip():
+    path = arrow_path("SOURCES IN THE CAPTION", ARROW)
+    assert path["curve"][-1] == [round(0.22 * 1080), round(0.80 * 1920)]
+    assert path["head"][1] == path["curve"][-1]
+    x0, y0, x1, y1 = path["text_box"]
+    assert path["curve"][0][1] > y1                     # starts below the text
+
+
+@pytest.mark.parametrize("tip", [[0.22, 0.92], [0.90, 0.80]])
+def test_arrow_refuses_tip_under_the_ui(tip):
+    with pytest.raises(OverlayError, match="tip"):
+        arrow_path("SOURCES", {**ARROW, "tip": tip})
+
+
+def test_caption_arrow_must_be_in_the_last_seconds():
+    assert caption_arrow_event(56.0, 60.0, "SOURCES", ARROW)["end"] == 60.0
+    with pytest.raises(OverlayError, match="last 4"):
+        caption_arrow_event(50.0, 60.0, "SOURCES", ARROW)
+    with pytest.raises(OverlayError, match="1.0"):
+        caption_arrow_event(59.5, 60.0, "SOURCES", ARROW)
+
+
+@pytest.mark.parametrize("text", ["X" * 33, "SOURCES IN\nTHE CAPTION", ""])
+def test_caption_arrow_text_limits(text):
+    with pytest.raises(OverlayError):
+        caption_arrow_event(56.0, 60.0, text, ARROW)
+
+
+def test_props_stop_captions_at_the_arrow(tmp_path):
+    (tmp_path / ".fx").mkdir()
+    plan = {"effects": [{"name": "caption-arrow", "intent": "transition", "first": 10,
+                         "text": "SOURCES IN THE CAPTION"}]}
+    events = resolve_effects(plan, WORDS, SEGS)
+    props = json.loads(write_props(tmp_path, SEGS, [], events, {}, None, False).read_text())
+    assert props["captionsUntil"] == 6.0
+    [fx] = props["effects"]
+    assert fx["curve"][-1] == [238, 1536] and fx["end"] == 8.0
+    empty = json.loads(write_props(tmp_path, SEGS, [], [], {}, None, False).read_text())
+    assert empty["captionsUntil"] is None

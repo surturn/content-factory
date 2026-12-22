@@ -8,9 +8,11 @@ const sans = loadSans("normal", { weights: ["800"], subsets: ["latin"] }).fontFa
 const serif = loadSerif("italic", { weights: ["700"], subsets: ["latin"] }).fontFamily;
 
 // Safe zone: 80% wide, bottom edge at 72% of the height, higher when a footage layout needs it. The spoken word takes the accent colour.
-export const Captions: React.FC<{ cues: Cue[]; accent: string; bottomAt?: number }> = ({ cues, accent, bottomAt = 1382 }) => {
+// No captions from `until` on: the caption-arrow's line repeats what is said (#21).
+export const Captions: React.FC<{ cues: Cue[]; accent: string; bottomAt?: number; until?: number }> = ({ cues, accent, bottomAt = 1382, until }) => {
   const { fps } = useVideoConfig();
   const t = useCurrentFrame() / fps;
+  if (until !== undefined && t >= until - 1e-3) return null;
   const cue = cues.find((c) => t >= c.start && t < c.end);
   if (!cue) return null;
   const spoken = cue.words.filter((w) => w.t <= t).length - 1;

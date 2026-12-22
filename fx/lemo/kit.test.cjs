@@ -40,3 +40,9 @@ test("lerpAt is 0 outside, 1 on the hold and linear on a ramp", () => {
   assert.equal(KIT.lerpAt(keys, 6), 0);
   assert.equal(KIT.lerpAt([], 3), 0);
 });
+
+test("bezierAt starts on the first point and ends on the last", () => {
+  const c = [[315, 1226], [195, 1366], [298, 1356], [238, 1536]];
+  assert.deepEqual(KIT.bezierAt(c, 0), [315, 1226]);
+  assert.deepEqual(KIT.bezierAt(c, 1), [238, 1536]);
+});

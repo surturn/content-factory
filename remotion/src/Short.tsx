@@ -8,6 +8,7 @@ import { GradeContext, useGradeEffects } from "./grading";
 import { TextBehind } from "./effects/TextBehind";
 import { FloatingCard } from "./effects/FloatingCard";
 import { Counter } from "./effects/Counter";
+import { CaptionArrow } from "./effects/CaptionArrow";
 import { zoomThrough } from "./effects/ZoomThrough";
 import { FxContext, SCREEN } from "./effects/screen";
 import { focusFilter } from "./focus";
@@ -83,6 +84,10 @@ export const Short: React.FC<ShortProps> = (p) => {
         timed(e, fps, i, (n) => <FloatingCard text={e.text ?? ""} frames={n} accent={e.accent ?? p.look.accent} />))}
       {p.effects.filter((e) => e.name === "counter").map((e, i) =>
         timed(e, fps, i, (n) => <Counter steps={e.steps ?? []} label={e.label} start={e.start} frames={n} accent={e.accent ?? p.look.accent} />))}
+      {p.effects.filter((e) => e.name === "caption-arrow").map((e, i) =>
+        timed(e, fps, i, () => <CaptionArrow text={e.text ?? ""} curve={e.curve ?? []} head={e.head ?? []}
+          textBox={e.text_box ?? [90, 1101, 990, 1202]} size={e.size ?? 84} draw={e.draw ?? 0.5}
+          accent={e.accent ?? p.look.accent} />))}
       {footage.map((f, i) => {
         const from = Math.round(f.start * fps);
         return (
@@ -91,7 +96,7 @@ export const Short: React.FC<ShortProps> = (p) => {
           </Sequence>
         );
       })}
-      <Captions cues={p.cues} accent={p.look.accent} bottomAt={showing?.boxes.captionBottom} />
+      <Captions cues={p.cues} accent={p.look.accent} bottomAt={showing?.boxes.captionBottom} until={p.captionsUntil ?? undefined} />
     </AbsoluteFill>
     </GradeContext.Provider>
   );
