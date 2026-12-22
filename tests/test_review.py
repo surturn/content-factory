@@ -140,3 +140,12 @@ def test_ask_gives_up_when_every_model_is_busy():
         raise _err(429)
     with pytest.raises(ReviewError, match="every model was busy"):
         ask(call, ["a", "b", "c", "d"], sleep=lambda _: None, log=lambda *_: None)
+
+
+def test_cli_refuses_a_raw_take_before_looking_for_a_key(tmp_path, capsys):
+    import review
+    take = tmp_path / "content" / "P" / "Ep1" / "20261212_194749.mp4"
+    take.parent.mkdir(parents=True)
+    take.write_bytes(b"x")
+    assert review.main([str(take)]) == 1
+    assert "not sent" in capsys.readouterr().out

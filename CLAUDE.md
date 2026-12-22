@@ -372,7 +372,12 @@ python batch_transcribe.py; Get-ChildItem content\*\* -Directory | ForEach-Objec
   hook verdict, then notes with time, kind, severity 1 to 10 and a fix. The key is
   `GOOGLE_API_KEY` in `.env` (free tier; the script reads it, never print it). Google may use
   free-tier uploads, so review only videos that will be posted anyway, never client footage.
-  The upload is deleted after the review. Machine notes are leads, not facts: on Ep3 Part 3
+  The upload is deleted after the review. Every Gemini call goes through `fx/gemini.py` (key,
+  model choice, retries, uploads): its `check_sendable` refuses any file outside an episode's
+  `exports/`, `work/stock/`, `work/footage/` or `docs/references/` before upload, and anything in
+  `_captures/` always. `review.py --public` sends a video from elsewhere that is public on purpose.
+  The free tier has no Google Search grounding and no image generation (checked 22 Dec); the
+  Gemini plan is issues #35 to #40. Machine notes are leads, not facts: on Ep3 Part 3
   one severity-8 note was wrong and its time pointed at the wrong scene. Check each by eye.
   Whisper stays for word timings (Gemini times are whole seconds).
 - Node 26, OpenFilm 0.4.1, always run as `npx -y openfilm@latest`. Manual:
