@@ -397,7 +397,9 @@ docs use the old paths: `<episode>/raw/X` is now `<episode>/X`; `final/` and `wo
 now `exports/`.
 
 **Branches.** `main`, plus one feature branch per issue in its own worktree under `Content.wt/`
-(named after the feature, no prefix). `agent/content-restructure` was retired on 22 Dec. The unfinished shared OpenFilm
+(named after the feature, no prefix). Merged branches and worktrees are deleted on Sydney's yes.
+Since 22 Dec Claude may merge a PR when Sydney says so for that PR in the conversation;
+`guard.py` asks Sydney to confirm each merge. `agent/content-restructure` was retired on 22 Dec. The unfinished shared OpenFilm
 timeline is the tag `archive/shared-timeline` (restore:
 `git checkout -b agent/shared-timeline archive/shared-timeline`).
 
@@ -527,15 +529,17 @@ motion graphics, voiceover, nobody on camera), hand-made as Lemo-Opuscar pages. 
 videos still go through `--engine remotion`, so new effects are built for both engines.
 
 **Overlay effects, built in Claude Code** (Sydney, 22 Dec: these are built here, not by Copilot;
-all `coder:claude`). Done and merged: number counter (#17, PR #24, adds the shared base), one colour
-per source or section (#18, PR #26), picture dim and blur behind a card (#20, PR #27). In review:
-outro arrow to the caption (#21). Still to build, in this order: viewer interjection text (#19),
-icon strip with an open-loop ring (#16, M), verdict stamp on demos and claims (#23). Shared design:
+all `coder:claude`). All seven are merged (22 Dec): number counter (#17, PR #24, adds the shared
+base), one colour per source or section (#18, PR #26), picture dim and blur behind a card (#20,
+PR #27), outro arrow to the caption (#21, PR #29), viewer interjection bubble (#19, PR #30), icon
+strip with an open-loop ring (#16, PR #31; Tabler icons vendored, `tools/make_icons.py`), verdict
+stamp on demos and claims (#23, PR #32; right edge at x 1030, centre y 360, not the spec's centre,
+so it stays in frame and below the top bar). Shared design:
 `fx/overlays.py` builds one event format from seconds; remotion reads it from `props.json`, Lemo
 pages read it from `film.json` and draw with `fx/lemo/kit.js` (copied in by `tools/lemo_kit.py`).
 All are checked on stills only; none has been in a real take yet.
 
-**Production team** (PR #25, waiting to merge): project subagents in `.claude/agents/`
+**Production team** (PR #25, merged 22 Dec): project subagents in `.claude/agents/`
 (researcher, editor, motion-designer, qc-packager) and the producer as the `/produce` skill. Drawn from reference reels seo.bros "open and close
 loops" and bymoussari "caption selling" (both -14.2 LUFS, no gap between words over 0.2 s), and
 hon_walubengo (b-roll cut on the first word of the phrase it shows, one cut per word in the hook,
