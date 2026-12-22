@@ -295,3 +295,36 @@ def test_strip_may_not_overlap_the_caption_arrow():
     strip, loop, _ = resolve_strip(STRIP, WORDS, SEGS, 8.0)
     arrow = FxEvent("caption-arrow", "transition", 6.5, 8.0, "X", None)
     assert any("caption-arrow" in p for p in check_strip(strip, loop, [arrow]))
+
+
+# --- verdict stamp (issue #23) ---------------------------------------------------------------
+
+def stamp(**kw):
+    return {"name": "verdict", "intent": "proof", "first": 0, "last": 2, "verdict": "UNVERIFIED",
+            "note": "demo only", **kw}
+
+
+def test_verdict_maps_to_word_times():
+    [ev] = resolve_effects({"effects": [stamp()]}, WORDS, SEGS)
+    assert (ev.name, ev.start, ev.end) == ("verdict", 0.0, 2.4)
+    assert ev.extra == {"verdict": "UNVERIFIED", "colour": "#FFB020", "note": "DEMO ONLY"}
+    [ev] = resolve_effects({"effects": [stamp(last=0)]}, WORDS, SEGS)
+    assert ev.end == 1.5                    # held long enough to read
+
+
+def test_unknown_verdict_stops_the_build():
+    with pytest.raises(EffectError, match="verdict.*VERIFIED, UNVERIFIED, SATIRE, OPINION"):
+        resolve_effects({"effects": [stamp(verdict="FAKE")]}, WORDS, SEGS)
+    with pytest.raises(EffectError, match="needs"):
+        resolve_effects({"effects": [stamp(verdict=None)]}, WORDS, SEGS)
+
+
+def test_verdicts_may_not_overlap():
+    events = resolve_effects({"effects": [stamp(), stamp(first=2, last=8, verdict="SATIRE")]}, WORDS, SEGS)
+    assert any("verdict and verdict overlap" in p for p in check_effects(events, 8.0))
+
+
+def test_verdict_is_exempt_from_the_3s_rule():
+    events = resolve_effects({"effects": [stamp()]}, WORDS, SEGS)
+    card = FxEvent("floating-card", "proof", 1.0, 4.0, "x", None)
+    assert not any("within 3s" in p for p in check_effects(events + [card], 8.0))

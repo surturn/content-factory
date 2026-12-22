@@ -7,6 +7,7 @@ export type Fx = {
   // caption-arrow (#21): geometry from fx/overlays.py arrow_path, in frame pixels
   curve?: [number, number][]; head?: [number, number][]; text_box?: [number, number, number, number];
   draw?: number; size?: number; text_y?: number;
+  verdict?: string; colour?: string; note?: string;   // verdict stamp (#23)
 };
 export type Look = {
   backdrop: "original" | "darken" | "soft" | "dim" | "color" | "image";

@@ -348,3 +348,37 @@ def test_props_carry_strip_and_loop(tmp_path):
     assert props["strip"]["items"][0]["icon"] == "user" and props["loop"]["timeline"][0]["state"] == "opening"
     props = json.loads(write_props(tmp_path, SEGS, [], [], {}, None, False).read_text())
     assert props["strip"] is None and props["loop"] is None
+
+
+# --- verdict stamp (issue #23) ---------------------------------------------------------------
+
+from fx.overlays import VERDICTS, contrast, verdict_event  # noqa: E402
+
+
+def test_verdict_colours_are_readable():
+    assert sorted(VERDICTS) == ["OPINION", "SATIRE", "UNVERIFIED", "VERIFIED"]
+    for verdict, colour in VERDICTS.items():
+        assert contrast(colour, "#0B0C0E") >= 4.5, verdict
+
+
+def test_unknown_verdict_lists_the_four():
+    with pytest.raises(OverlayError, match="VERIFIED, UNVERIFIED, SATIRE, OPINION"):
+        verdict_event(0.0, 3.0, "FAKE")
+
+
+def test_verdict_needs_time_to_read():
+    with pytest.raises(OverlayError, match="1.5"):
+        verdict_event(2.0, 3.0, "VERIFIED")
+    assert verdict_event(2.0, 3.5, "VERIFIED")["end"] == 3.5
+
+
+def test_verdict_note_limit():
+    assert verdict_event(0.0, 2.0, "UNVERIFIED", "x" * 28)["note"] == "X" * 28
+    with pytest.raises(OverlayError, match="28"):
+        verdict_event(0.0, 2.0, "UNVERIFIED", "x" * 29)
+
+
+def test_verdict_event_shape():
+    ev = verdict_event(0.2, 3.8, "unverified", "demo only")
+    assert ev == {"name": "verdict", "start": 0.2, "end": 3.8, "verdict": "UNVERIFIED",
+                  "colour": "#FFB020", "note": "DEMO ONLY"}

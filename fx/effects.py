@@ -4,8 +4,9 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from fx.overlays import (OverlayError, caption_arrow_event, check_palette, counter_event, interjection_event,
-                         load_fx, load_icons, loop_event, strip_event, tag_colour, tag_spans)
+from fx.overlays import (MIN_VERDICT, OverlayError, caption_arrow_event, check_palette, counter_event,
+                         interjection_event, load_fx, load_icons, loop_event, strip_event, tag_colour,
+                         tag_spans, verdict_event)
 
 # name: (natural seconds, does it stretch to cover the chosen words)
 SCREEN = {
@@ -16,7 +17,8 @@ SCREEN = {
     "tear-paper": (1.6, False), "canvas-flip": (2.5, True), "paper-scraps": (1.8, False),
 }
 SECONDS = {name: seconds for name, (seconds, _) in SCREEN.items()}
-NAMES = ("text-behind", "floating-card", "zoom-through", "counter", "caption-arrow", "interjection", *SCREEN)
+NAMES = ("text-behind", "floating-card", "zoom-through", "counter", "caption-arrow", "interjection", "verdict",
+         *SCREEN)
 # Effects that can take a palette colour with "tag" (issue #18). #19, #21 and #23 add theirs.
 TAGGABLE = ("text-behind", "floating-card", "counter", "caption-arrow", "interjection")
 # Effects that can dim and blur the picture behind them with "focus": true (issue #20).
@@ -34,7 +36,7 @@ ZOOM_SECONDS = 0.45   # zoom-through may pass 115% only for under 0.5 s
 MAX_GAP = 10.0
 MIN_STEP = 3.0
 STRIP_HOLD = 4.0      # s the strip stays after its last icon
-PACED_ONLY = ("icon", "loop")   # count for the 10 s rule, exempt from the 3 s rule
+PACED_ONLY = ("icon", "loop", "verdict")   # count for the 10 s rule, exempt from the 3 s rule
 
 
 class EffectError(Exception):
@@ -134,6 +136,8 @@ def resolve_effects(plan: dict, words: list[dict], segs: list) -> list[FxEvent]:
             end, extra = _counter(fx, words, start, end)
         elif name == "caption-arrow":
             end, extra = _caption_arrow(fx, start, total)
+        elif name == "verdict":
+            end, extra = _verdict(fx, start, end)
         elif name == "zoom-through":
             end = start + ZOOM_SECONDS
         elif name in SCREEN:
@@ -246,6 +250,17 @@ def _interjection(fx: dict, words: list[dict], segs: list) -> tuple[float, float
     return ev["start"], ev["end"], {"tag": ev["tag"]}
 
 
+def _verdict(fx: dict, start: float, end: float) -> tuple[float, dict]:
+    """Held from word "first" to word "last", at least long enough to read."""
+    if not fx.get("verdict"):
+        raise EffectError('verdict: needs "verdict", one of VERIFIED, UNVERIFIED, SATIRE, OPINION')
+    try:
+        ev = verdict_event(start, max(end, start + MIN_VERDICT), fx["verdict"], fx.get("note", ""))
+    except OverlayError as e:
+        raise EffectError(f"verdict: {e}") from None
+    return ev["end"], {"verdict": ev["verdict"], "colour": ev["colour"], "note": ev["note"]}
+
+
 def _caption_arrow(fx: dict, start: float, total: float) -> tuple[float, dict]:
     """Held from word "first" to the end of the video."""
     try:
@@ -287,7 +302,8 @@ def check_effects(events: list[FxEvent], total: float) -> list[str]:
         problems.append(f"nothing happens from {quiet_from:.1f}s to the end at {total:.1f}s "
                         f"(limit {MAX_GAP:.0f}s)")
     for a, b in zip(events, events[1:]):
-        # Footage moments may follow each other closely, and so may the icon strip's beats.
+        # Footage moments may follow each other closely, and so may the icon strip's beats;
+        # a verdict sits on top of whatever demo it stamps.
         if b.start - a.start < MIN_STEP and not a.name == b.name == "footage" \
                 and not {a.name, b.name} & set(PACED_ONLY):
             problems.append(f"{a.name} at {a.start:.1f}s and {b.name} at {b.start:.1f}s start "
@@ -296,6 +312,11 @@ def check_effects(events: list[FxEvent], total: float) -> list[str]:
     for a, b in zip(screens, screens[1:]):
         if b.start < a.end - 1e-3:
             problems.append(f"{a.name} and {b.name} overlap at {b.start:.1f}s")
+    # One stamp at a time in the top right.
+    stamps = [e for e in events if e.name == "verdict"]
+    for a, b in zip(stamps, stamps[1:]):
+        if b.start < a.end - 1e-3:
+            problems.append(f"verdict and verdict overlap at {b.start:.1f}s")
     # A counter sits in the floating card's slot (top left).
     slot = [e for e in events if e.name in ("counter", "floating-card")]
     for i, a in enumerate(slot):

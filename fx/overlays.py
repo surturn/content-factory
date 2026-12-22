@@ -352,3 +352,24 @@ def loop_event(open_t: float, close_t: float, total: float) -> dict:
     return {"name": "loop", "start": round(open_t, 3),
             "end": round(min(total, close_t + LOOP_HOLD + LOOP_FADE), 3),
             "timeline": loop_timeline(open_t, close_t, total)}
+
+
+# --- verdict stamp (issue #23) ---------------------------------------------------------------
+
+# How far a demo or claim on screen was checked. Each colour is at least 4.5:1 on #0B0C0E.
+VERDICTS = {"VERIFIED": "#2EC27E", "UNVERIFIED": "#FFB020", "SATIRE": "#B57BFF", "OPINION": "#4DA3FF"}
+MIN_VERDICT = 1.5        # s on screen, to be read
+MAX_VERDICT_NOTE = 28    # characters in the small line under the stamp
+
+
+def verdict_event(start: float, end: float, verdict: str, note: str = "") -> dict:
+    """A stamp at the top right that says how far the demo or claim under it was checked."""
+    key = (verdict or "").upper()
+    if key not in VERDICTS:
+        raise OverlayError(f"unknown verdict {verdict!r}; use one of {', '.join(VERDICTS)}")
+    if end - start < MIN_VERDICT:
+        raise OverlayError(f"verdict shows {end - start:.1f} s; it needs at least {MIN_VERDICT} s to be read")
+    if len(note) > MAX_VERDICT_NOTE:
+        raise OverlayError(f"verdict note {note!r} is {len(note)} characters; at most {MAX_VERDICT_NOTE}")
+    return {"name": "verdict", "start": round(start, 3), "end": round(end, 3), "verdict": key,
+            "colour": VERDICTS[key], "note": note.upper()}

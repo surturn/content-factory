@@ -67,3 +67,13 @@ def test_demo_draws_strip_and_ring(tmp_path):
     cx, cy = 846, 1095                                 # right of a 4-icon pill
     ring = [im.getpixel((cx - 57, cy)), im.getpixel((cx + 57, cy))]
     assert all(p[0] > 200 and p[1] < 120 and p[2] < 120 for p in ring), ring
+
+
+@pytest.mark.skipif(not LEMO, reason="LEMO_LIB is not set")
+def test_demo_draws_the_stamp(tmp_path):
+    im = demo_still(tmp_path, 1.0)
+    near = lambda p: abs(p[0] - 255) < 40 and abs(p[1] - 176) < 40 and p[2] < 90   # noqa: E731
+    count = lambda x0, y0, x1, y1: sum(near(im.getpixel((x, y)))   # noqa: E731
+                                       for x in range(x0, x1, 2) for y in range(y0, y1, 2))
+    assert count(540, 258, 1080, 480) > 300
+    assert count(0, 0, 1080, 258) == 0

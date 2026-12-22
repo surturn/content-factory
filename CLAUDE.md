@@ -165,6 +165,15 @@ Built once in `fx/overlays.py` (seconds in, one event dict out), drawn by Remoti
   0.3 s a word, at least 1.4 s. One line, up to 7 words and 40 characters. There is no pause in
   the cut: the bubble sits over the next words. It counts as an effect for the 10 s and 3 s rules.
   `tag` colours the label.
+- `verdict`: a stamp at the top right that says how far the demo or claim on screen was checked.
+  `{"name": "verdict", "intent": "proof", "first": 0, "last": 30, "verdict": "UNVERIFIED", "note":
+  "demo only"}`. Verdicts and colours: VERIFIED green `#2EC27E`, UNVERIFIED amber `#FFB020`, SATIRE
+  purple `#B57BFF`, OPINION blue `#4DA3FF` (each at least 4.5:1 on `#0B0C0E`). It holds from word
+  `first` to word `last`, at least 1.5 s; `note` is an optional line under it, up to 28 characters,
+  upper-cased. It slams in from 1.6x over 0.25 s and its right edge sits at x 1030, so its top stays
+  below the 260 px top bar. Two verdicts may not overlap. It counts for the 10 s rule but not the
+  3 s rule, since it sits on top of the demo it stamps. The verdict itself is Sydney's call per item,
+  set when the item is sourced; any other value stops the build and lists the four.
 - Icon strip and open-loop ring: black icons on a light pill tell the example story beat by beat,
   just above the captions (1020 to 1170 px), and a red ring at its right end spins while a question
   is open and closes on its payoff. Plan keys, not effects:
@@ -195,7 +204,8 @@ Icon strip: `strip_event([(t, "car", "airport"), ...], end, load_icons())` and `
 total)` in `build.py`, stored as `film["strip"]` and `film["loop"]`; the page adds
 `<script src="icons.js"></script>` (written by `tools/lemo_kit.py`), awaits
 `KIT.loadIcons(strip.svgs)` before `window.READY`, then draws `KIT.drawStrip(x, t, strip, imgs,
-{loop})` and `KIT.drawLoop(x, t, loop, {strip})`. Colours: `film["palette"] = check_palette({...}, "#0B0C0E")`
+{loop})` and `KIT.drawLoop(x, t, loop, {strip})`. Verdict: `verdict_event(a, b, "UNVERIFIED", "demo only")` and
+`KIT.drawVerdict(x, t, ev, o)` (`o.right` and `o.y` move it; defaults 1030 and 360). Colours: `film["palette"] = check_palette({...}, "#0B0C0E")`
 (the page background), `tag=` on the builders, `o.palette` to the draw calls, and
 `KIT.tagColourAt(spans, t, fallback)` for the page's own caption words. `python tools/lemo_kit.py --demo` refreshes the demo page
 in `fx/lemo/demo/`; its stills come from `node core/render/still.mjs <demo> 1.0 3.0` in `LEMO_LIB`.
