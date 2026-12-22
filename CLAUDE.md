@@ -170,6 +170,20 @@ python build_short.py "Why ME/Reel1" take1.mp4 --engine remotion
 - Not built yet: `--insert`, b-roll, the Google Flow prompt handoff.
 - Tests: `tools/venv-matte/Scripts/python -m pytest tests -q`.
 
+## Production team
+
+`/produce <Notion brief | "Project/Episode" | idea>` runs one episode through four specialist
+subagents in `.claude/agents/`, stopping at Sydney's calls (links and verdicts, hook and voice,
+style, the final watch). The producer is a skill, not an agent, because subagents cannot start
+other subagents. Progress per episode: `work/PRODUCTION.md`.
+
+| agent | does |
+|---|---|
+| `researcher` | checks a Content Briefs item's claims, finds post links for carousel images or clips, writes them back to Notion and `work/RESEARCH.md` |
+| `editor` | takes and reads, edit plan or spec, dead air, voice, mix at -14 LUFS |
+| `motion-designer` | Lemo-Opuscar pages or the remotion plan's looks and effects, render, stills checked |
+| `qc-packager` | rules.md rule 7 QC gate, then title, caption, hashtags, cover in `exports/<video>.post.md` |
+
 ## Folder map
 
 All content is under `content/<Project>/<Episode>/`. Since 2026-12-13 an episode folder
