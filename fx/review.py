@@ -1,24 +1,21 @@
 """A viewer's review of a rendered short, by a Gemini model that watches it.
 
 Everything here except `watch` works without the network, so it is tested offline.
-The free tier of the Gemini API may use what is uploaded to improve Google's
-products: send only videos that will be posted anyway, never client footage on a
-free key.
+The key, model choice, retries, uploads and the rule on what may be sent live in
+fx/gemini.py: on the free tier only videos that will be posted anyway are sent.
 """
 from __future__ import annotations
 
 import json
-import time
 from pathlib import Path
 from typing import Any
 
-from fx.stock import api_key
+from fx.gemini import GeminiError as ReviewError
+from fx.gemini import ask, candidates, check_sendable, client, find_key, pick_model, uploaded  # noqa: F401
 
-KEY_NAMES = ("GOOGLE_API_KEY", "google_api_key", "GEMINI_API_KEY")
 KINDS = ("hook", "pacing", "delivery", "script", "captions", "safe-zone",
          "b-roll", "graphics", "sound", "picture", "call-to-action")
 DEFAULT_FPS = 2          # frames Gemini samples per second of video (its own default is 1)
-UPLOAD_WAIT = 300        # seconds to wait for an upload to become usable
 
 SCHEMA: dict[str, Any] = {
     "type": "OBJECT",
@@ -42,18 +39,6 @@ SCHEMA: dict[str, Any] = {
     },
     "required": ["summary", "hook", "notes"],
 }
-
-
-class ReviewError(Exception):
-    pass
-
-
-def find_key(root: Path) -> str | None:
-    """The Gemini key from the environment or .env, under any of its usual names."""
-    for name in KEY_NAMES:
-        if key := api_key(name, root=root):
-            return key
-    return None
 
 
 def prompt(template: dict) -> str:
@@ -138,91 +123,24 @@ def markdown(review: dict, video: str, model: str) -> str:
     return "\n".join(lines) + "\n"
 
 
-def candidates(names: list[str], wanted: str | None = None) -> list[str]:
-    """Models to try in order: the one asked for alone, else the Flash models that are not
-    lite, image, audio or speech variants, newest first. Names come from client.models.list()."""
-    names = [n.removeprefix("models/") for n in names]
-    if wanted:
-        if wanted.removeprefix("models/") in names:
-            return [wanted.removeprefix("models/")]
-        raise ReviewError(f"model {wanted} is not available to this key")
-    skip = ("lite", "image", "audio", "tts", "live", "embedding", "exp")
-    flash = [n for n in names if n.startswith("gemini-") and "flash" in n
-             and not any(s in n for s in skip)]
-    if not flash:
-        raise ReviewError("no Gemini Flash model is available to this key")
-
-    def rank(n: str) -> tuple:
-        try:
-            v = tuple(int(x) for x in n.removeprefix("gemini-").split("-")[0].split("."))
-        except ValueError:
-            v = (0,)
-        return (v, "preview" not in n, "latest" not in n, n)
-    return sorted(flash, key=rank, reverse=True)
-
-
-def pick_model(names: list[str], wanted: str | None = None) -> str:
-    """The first model `candidates` would try."""
-    return candidates(names, wanted)[0]
-
-
-BUSY = (429, 503)        # Gemini is overloaded or the free quota is spent: wait, then another model
-TRIES = 3                # per model
-MODELS_TRIED = 3         # Flash models tried before giving up
-
-
-def ask(call, models: list[str], sleep=time.sleep, log=print) -> tuple[Any, str]:
-    """call(model) until one answers. A busy answer (429, 503) is retried with a growing
-    wait, then the next model is tried. Any other error stops at once."""
-    from google.genai import errors
-
-    last = None
-    for model in models[:MODELS_TRIED]:
-        for attempt in range(1, TRIES + 1):
-            try:
-                return call(model), model
-            except errors.APIError as e:
-                if e.code not in BUSY:
-                    raise ReviewError(f"{model} answered {e.code}: {e.message}") from None
-                last = f"{model} answered {e.code}: {e.message}"
-                log(f"{model} busy ({e.code}), try {attempt} of {TRIES}")
-                if attempt < TRIES:
-                    sleep(10 * attempt)
-    raise ReviewError(f"every model was busy; last: {last}")
-
-
 def watch(video: Path, key: str, brief: str, model: str | None = None,
-          fps: float = DEFAULT_FPS) -> tuple[dict, str]:
-    """Upload the video, have Gemini watch it, delete the upload. Returns (review, model)."""
-    from google import genai
+          fps: float = DEFAULT_FPS, public: bool = False) -> tuple[dict, str]:
+    """Upload the video, have Gemini watch it, delete the upload. Returns (review, model).
+    Only a video fx.gemini.check_sendable allows is uploaded."""
     from google.genai import types
 
-    client = genai.Client(api_key=key)
-    models = candidates([m.name for m in client.models.list()], model)
-    upload = client.files.upload(file=str(video))
-    try:
-        waited = 0
-        while upload.state and upload.state.name == "PROCESSING":
-            if waited >= UPLOAD_WAIT:
-                raise ReviewError(f"the upload was still processing after {UPLOAD_WAIT} s")
-            time.sleep(5)
-            waited += 5
-            upload = client.files.get(name=upload.name)
-        if upload.state and upload.state.name != "ACTIVE":
-            raise ReviewError(f"the upload ended as {upload.state.name}")
+    check_sendable(video, public)
+    gc = client(key)
+    models = candidates([m.name for m in gc.models.list()], model)
+    with uploaded(gc, video) as upload:
         clip = types.Part(file_data=types.FileData(file_uri=upload.uri, mime_type=upload.mime_type),
                           video_metadata=types.VideoMetadata(fps=fps))
-        answer, name = ask(lambda m: client.models.generate_content(
+        answer, name = ask(lambda m: gc.models.generate_content(
             model=m,
             contents=types.Content(role="user", parts=[clip, types.Part(text=brief)]),
             config=types.GenerateContentConfig(response_mime_type="application/json",
                                                response_schema=SCHEMA, temperature=0.2),
         ), models)
-    finally:
-        try:
-            client.files.delete(name=upload.name)
-        except Exception:      # an upload expires by itself after 48 hours
-            pass
     if not answer.text:
         raise ReviewError("Gemini gave no answer (blocked or empty)")
     return parse(answer.text), name
