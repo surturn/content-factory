@@ -13,10 +13,9 @@ The producer gives you one of: a Notion Content Briefs item (link or title), an 
 
 ## Steps
 1. **Read the brief.** The Notion database "Content Briefs" (Sydney OS / Databases, data source
-   `collection://43e0119e-f8e9-810d-963d-000b87df7e2b`): one item per news story, with `Item`,
-   `Analogy` (the local comparison the reel is built on) and `Brief date`. Fetch the item in
-   full and note every claim, number, date and named product or person in it. Keep the analogy:
-   check it still fits the facts, and say so if it does not.
+   `collection://43e0119e-f8e9-810d-963d-000b87df7e2b`): one item per news story, with `Item`
+   and `Brief date`. Fetch the item in full and note every claim, number, date and named product
+   or person in it. Ignore the `Analogy` field: analogies are not used (Sydney, 23 Dec 2026).
 2. **Check the claims.** For each one, find the primary source (the company's own post, blog,
    paper, filing or docs; news only when there is no primary). Record the date, the exact figure
    and the link. A claim you cannot confirm is marked unconfirmed, never smoothed over. Prices,
