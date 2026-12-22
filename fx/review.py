@@ -124,7 +124,7 @@ def markdown(review: dict, video: str, model: str) -> str:
 
 
 def watch(video: Path, key: str, brief: str, model: str | None = None,
-          fps: float = DEFAULT_FPS, public: bool = False) -> tuple[dict, str]:
+          fps: float = DEFAULT_FPS, public: bool = False, log=lambda _: None) -> tuple[dict, str]:
     """Upload the video, have Gemini watch it, delete the upload. Returns (review, model).
     Only a video fx.gemini.check_sendable allows is uploaded."""
     from google.genai import types
@@ -132,7 +132,8 @@ def watch(video: Path, key: str, brief: str, model: str | None = None,
     check_sendable(video, public)
     gc = client(key)
     models = candidates([m.name for m in gc.models.list()], model)
-    with uploaded(gc, video) as upload:
+    with uploaded(gc, video, log=log) as upload:
+        log(f"asking {models[0]} (it watches at {fps:g} frames a second; a minute or two)")
         clip = types.Part(file_data=types.FileData(file_uri=upload.uri, mime_type=upload.mime_type),
                           video_metadata=types.VideoMetadata(fps=fps))
         answer, name = ask(lambda m: gc.models.generate_content(
@@ -140,7 +141,7 @@ def watch(video: Path, key: str, brief: str, model: str | None = None,
             contents=types.Content(role="user", parts=[clip, types.Part(text=brief)]),
             config=types.GenerateContentConfig(response_mime_type="application/json",
                                                response_schema=SCHEMA, temperature=0.2),
-        ), models)
+        ), models, log=log)
     if not answer.text:
         raise ReviewError("Gemini gave no answer (blocked or empty)")
     return parse(answer.text), name

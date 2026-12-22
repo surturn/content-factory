@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import time
 from pathlib import Path
 
 from fx.review import DEFAULT_FPS, ReviewError, check_sendable, find_key, markdown, prompt, watch
@@ -44,9 +45,13 @@ def main(argv: list[str] | None = None) -> int:
         print("no GOOGLE_API_KEY: put it in .env")
         return 1
     template = json.loads((ROOT / "template-short" / "template.json").read_text(encoding="utf-8"))
-    print(f"uploading {args.video.name} to Gemini (free tier: Google may use it)")
+    print(f"sending {args.video.name} to Gemini (free tier: Google may use it)", flush=True)
+    t0 = time.time()
+
+    def log(step: str) -> None:
+        print(f"{time.time() - t0:5.0f}s  {step}", flush=True)
     try:
-        review, model = watch(args.video, key, prompt(template), args.model, args.fps, args.public)
+        review, model = watch(args.video, key, prompt(template), args.model, args.fps, args.public, log)
     except ReviewError as e:
         print(f"review failed: {e}")
         return 1
