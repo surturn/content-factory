@@ -341,7 +341,7 @@ python batch_transcribe.py; Get-ChildItem content\*\* -Directory | ForEach-Objec
 
 ## Session state
 
-Current as of 2026-12-13. The full dated log up to then is in git at commit 126275e.
+Current as of 2026-12-22. The full dated log up to 2026-12-13 is in git at commit 126275e.
 
 **Layout (2026-12-13).** Takes sit loose in the episode folder, every video worth watching is in
 the episode's `exports/`, everything else in `work/`. `raw/`, `final/`, `work/exports/` and the
@@ -352,11 +352,27 @@ which puts the old layout back and re-checks every file by SHA-256. Run it befor
 docs use the old paths: `<episode>/raw/X` is now `<episode>/X`; `final/` and `work/exports/` are
 now `exports/`.
 
-**Branches.** Only `main` and the current `agent/*` branch. The unfinished shared OpenFilm
+**Branches.** `main`, plus one feature branch per issue in its own worktree under `Content.wt/`
+(named after the feature, no prefix). `agent/content-restructure` was retired on 22 Dec. The unfinished shared OpenFilm
 timeline is the tag `archive/shared-timeline` (restore:
 `git checkout -b agent/shared-timeline archive/shared-timeline`).
 
 ### Episodes
+
+- **Dead-air pass, 2026-12-19 (Ep4 to Ep7)**: `exports/ep4-v7.mp4` (67.3 s), `ep5-v2.mp4` (59.4 s),
+  `ep6-v2.mp4` (69.4 s), `ep7-v2.mp4` (68.5 s), all -14.0 to -14.2 LUFS, none seen by Sydney yet. Sydney's
+  calls: pauses capped at 0.25 s, end cards about 1.5 s after the last word. New shared helper
+  `tools/vo_tighten.py` (tests in `tests/test_vo_tighten.py`): finds silences by level (AI voice -40 dB,
+  phone takes -40 dB with `lead=0.10`), never cuts within 0.2 s after a Whisper word end (capped 0.15 s into
+  the silence, because Whisper also stretches words over pauses) and moves every page time to match. -36 dB
+  clipped word endings ("Minis", "meeting"); the onset guard is off because Whisper starts words early.
+  Built in new folders (`lemo-v7` for Ep4, `lemo-v2` for Ep5 to Ep7); the old ones still rebuild the old
+  versions. Ep5's page and score have hard-coded times: `tools/retime.py` moves them all, and keeps the
+  designed beat 54.40 to 57.20 s. Pronunciation: the wav2vec2 phoneme model
+  (`facebook/wav2vec2-lv-60-espeak-cv-ft`, Apache-2.0, in the HF cache, run from `tools/venv-matte`) hears
+  George say all three Ep4 "Rongai" the same (/rVNgaI/), and Sydney's Ep7 "as you" as "as". Whisper's
+  "rongi", "Nelapa" and "us you" were Whisper's errors, so no voice was changed. Ep5's end card is now too
+  short to read: its CC BY credits go in the post caption (text in Ep5 `work/lemo-v2/NEXT.md`).
 
 - **Lucklotter Ep1**: finished (v7, 47.2 s, 24 fps, -14.1 LUFS). Hand-made in `work/` from
   `Lucklotter_Ep1_Edit_Plan.md`: `sh tools/make_all.sh` rebuilds (vo.py, audio.py, build.py),
@@ -368,8 +384,83 @@ timeline is the tag `archive/shared-timeline` (restore:
   `work/`: `tools/assemble.py <part>` cuts each part from `proxies/` and `audio/`; motion graphics
   in `ep3-mg/` (keynote), `ep3-wb/` (whiteboard, Parts 1 to 3) and `ep3-paper/` (paper desk,
   Part 3); on-camera pieces built with `build_short.py --piece`. Pexels sources in `pexels/`.
-- **Making AI Personal Ep4, Ep5, Ep6**: phone takes dropped 2026-12-12, not transcribed yet
-  (`batch_transcribe.py --dry-run` lists 32 takes).
+- **Making AI Personal Ep4** (dwarf planet / Rongai clinics, script "Sun 13" in
+  `_captures/2026-w50/scripts-matched.md`): **v6** `exports/ep4-v6.mp4` (70.4 s, -14.0 LUFS,
+  peak -2.0) built 2026-12-19, Sydney likes it ("Cool, i like it"); not yet marked approved or
+  posted. Open before posting: Whisper heard "Rongai" as "rongi"/"Rungai" in the found and gap
+  lines, so George may mispronounce it (captions are fixed; a re-voice of one line costs 28
+  vidIQ credits, 122 left); the search-overview shot holds about 10 s with only highlights
+  changing; the AI voice may need the platform AI label. Sydney's direction: AI voiceover
+  (vidIQ, George, 28 credits, tags set the tone per line), Sydney not on screen at all, motion
+  graphics in Lemo-Opuscar's "Visual Investigation" style (no "Vox" style exists in the
+  library), "Making AI Personal, Not Boring" as the header and end card. Built in
+  `work/lemo-v6/`: `python build.py prep`, then from `~/lemo-opuscar`
+  `node core/render/video.mjs <lemo-v6> --size 1080x1920 --fps 30`, then `python build.py final`.
+  Voice lines in `lemo-v6/vo/` (mp3 + Whisper large-v3-turbo word times). The AI voice may
+  trigger platform AI labels. v5 swaps the jumbled on-camera
+  "telescope" (take 195629, 1.58-2.23 s) for the voice-over take's reading (195532, 37.40-37.96,
+  -5 dB), picture unchanged (`swap` in the edit spec). Whisper's word edges were wrong there; the
+  window was found by transcribing cut candidates. Gemini A/B: 7.5/10, a faint room-tone change at
+  the seams. v4 fixes v3's audio: loudnorm in the
+  same ffmpeg graph as the video dropped 3 s after the cold open, so "On Tuesday" was lost and
+  the voice ran 3 s early. `ep4.py` now normalises to `work/cuts/audio/mix_ln.wav` first.
+  `build_short.py` (`audio_graph`) and Ep3's `assemble.py` also run loudnorm beside the video:
+  not checked for the same fault yet. v2 drops the hook line: after the rewind
+  it goes straight to "On Tuesday, Anthropic said" (Sydney). v3 takes each on-camera sentence from
+  the take with the best eye contact (Sydney: "less like I'm reading"), scored by
+  `work/tools/gaze.py` (MediaPipe face landmarker, eyeLook blendshapes; model `face_landmarker.task`,
+  Apache-2.0, from storage.googleapis.com/mediapipe-models, not in the repo). Sydney reads from a
+  screen below the lens on most takes, so even the best takes score only 0.30 to 0.43. Hand-made: `work/tools/ep4.py all` (edit spec
+  at the top of the file: segments, shots, highlights, cards). Cold open "the map was just
+  missing them", a rewind, then the reel; cut-out bottom-left over the captures, voice only on
+  the Anthropic post and the Google Maps scroll, keyword highlights placed from OCR boxes. No
+  music, Chrome bar kept. Ep4's folder also holds the 8 Mon 14 encryption takes
+  (20261212_200734 to 202002), and `Ep6 internet sec/` holds a byte-identical copy of Ep4's
+  20261212_195802 (Rongai take): where they belong is Sydney's call.
+- **Transcription**: `batch_transcribe.py` now forces English (`--language`, default `en`):
+  auto-detect heard Sydney as Swahili on 10 of 16 Ep4 takes and returned garbage.
+- **Making AI Personal Ep5** ("Kenya ranked", script "Tue 15: Kenya and AI" in
+  `_captures/2026-w50/scripts-matched.md`): **v1** `exports/ep5-v1.mp4` built 2026-12-19 (64.0 s, -14.1 LUFS,
+  true peak -1.7), not yet seen by Sydney. Sydney's direction: Lemo-Opuscar `kino-montage` (Constructivist
+  Montage) mixed with City Symphony, Kenya footage in intervals wherever Kenya comes up; Ep4's AI voice (vidIQ
+  George, 14 credits); Sydney not on screen, screen captures of the source pages instead; the tagline spoken right
+  after the hook. Hand-made in `work/lemo-v1/` (`sh build.sh`, or `sh build.sh final` for the export only): page
+  `index.html`, assets from `tools/prep.py`, score and mix `audio/mix.py` (synthesised in numpy: the library's
+  sample packs were not downloaded), claims and quotes in `FACTS.md`, credits in `CREDITS`, open points in
+  `NEXT.md`. Footage (Wikimedia Commons CC BY, Pexels, Pixabay) is in `work/stock/` with `SOURCES.jsonl`. Gotcha:
+  on this machine MASM sets a system-wide `LIB`, so the Lemo-Opuscar path goes in `LEMO_LIB`. Open before posting:
+  AI label for the voice; Whisper hears "Lelapa" as "Nelapa" in the final mix (listen at 40.8 s); motion checked
+  on stills only.
+- **Making AI Personal Ep6** (`Ep6 internet sec/`, script "Mon 14: AI labs found cracks in encryption"): **v1**
+  `exports/ep6-v1.mp4` built 2026-12-19 (72.2 s, -14.0 LUFS, peak -2.5); Sydney: "done" (19 Dec), not posted yet. Sydney's calls:
+  Visual Investigation (the Ep4 v6 page), vidIQ George voice (14 credits, 94 left), Sydney not on screen, no music,
+  Co-op not named ("three of four"). News clips cut from a company reel Sydney supplied (Fox News segments, cut to
+  1.4 to 3 s, plus the company's own cards); **never name that company anywhere in the video**; the ATM shot was
+  dropped. Hand-made in `work/lemo-v1/` (`python build.py prep`, render from `~/lemo-opuscar`, `python build.py
+  final`); clip table in `work/stock/company-reel/SOURCES.md`; open points in `work/lemo-v1/NOTES.md`. Ep4's 8
+  encryption takes were copied in (Ep4 keeps its own), unused in v1. Open before posting: the Fox clips can trigger
+  copyright matching; the AI voice may need a label; the Bitcoin line says "still under $50,000" (true on 19 Dec,
+  about $47,000), recheck before posting; motion checked on stills only.
+- **Making AI Personal Ep7** (`Ep7 agent email/`, created 2026-12-19): **v1** `exports/ep7-v1.mp4` built
+  2026-12-19 (75.8 s, -14.2 LUFS, peak -2.0), not yet seen by Sydney. Hand-made in `work/lemo-v1/` (`python asr.py`,
+  `python build.py prep`, render from `~/lemo-opuscar`, `python build.py final`); stills from the captures, blur and
+  highlight boxes from Windows OCR (`work/tools/ocr.ps1`, Sydney allowed it); Sydney's Gmail address is blurred too.
+  Open before posting: listen to "Rongai" in the leads line; motion checked on stills only. Earlier notes: Script "Thu 17: AI agents
+  get their own email" in `_captures/2026-w50/scripts-matched.md`, screen captures in
+  `_captures/2026-w50/thu-17-agent-email/`. All 10 phone takes (20261212_203131 to 204908) transcribed, one take per
+  script line (hook, minis, wait, job1 to job5, catch, close). Sydney's calls (19 Dec): Lemo-Opuscar "Visual
+  Investigation" (the Ep4 v6 / Ep6 page), **Sydney's own voice from the takes, but Sydney never on screen** (audio
+  only; every line is covered by screen captures or cards), no music, the intern-week close ("So this week I'm giving
+  one an inbox, follow to see what it does"), "This week" trimmed from the Gemini Minis line, salon names and phone
+  numbers blurred in the leads footage. Whisper gotchas: "Rongai" heard as "Rungai", "outreach" as "out-read",
+  "internships" as "in turn ships", "chased" as "it's just" (large-v3-turbo confirms "chased"; "Rongai" still needs a
+  listen). Edit spec with the chosen read per line, the picture per line and the sources:
+  `work/lemo-v1/NOTES.md`. The Gemini Minis line has no capture of Sydney's, so Claude grabbed the two cited pages
+  (Google Workspace blog and Android Headlines, both 10 Dec) with `work/tools/grab.mjs` into `work/stock/minis/`
+  (Sydney's yes, 19 Dec). `work/tools/gaze.py` and `work/models/face_landmarker.task` were set up before
+  the off-screen call and are unused.
+  Ep6's folder still holds the byte-identical copy of Ep4's Rongai take 20261212_195802 (where it belongs is
+  Sydney's call).
 - **Making AI Personal Ep1, Why ME Reel1**: hand-made, done. **Assetflow Ep1**: one WAV, nothing
   started.
 
@@ -387,9 +478,21 @@ timeline is the tag `archive/shared-timeline` (restore:
 1. Lighting and shading.
 2. Camera shots.
 
-**Approved, to build** (issues #16 to #21, `needs:spec`): icon strip with an open-loop ring,
-number counters, one colour per source or section, viewer interjection text, room dim and blur
-behind a card, outro arrow to the caption. Drawn from reference reels seo.bros "open and close
+**Post style (2026-12-22).** Daily posts are now faceless explainer reels (screen captures, stock,
+motion graphics, voiceover, nobody on camera), hand-made as Lemo-Opuscar pages. Organic talking-head
+videos still go through `--engine remotion`, so new effects are built for both engines.
+
+**Overlay effects, built in Claude Code** (Sydney, 22 Dec: these are built here, not by Copilot;
+all `coder:claude`). Done and merged: number counter (#17, PR #24, adds the shared base), one colour
+per source or section (#18, PR #26), picture dim and blur behind a card (#20, PR #27). In review:
+outro arrow to the caption (#21). Still to build, in this order: viewer interjection text (#19),
+icon strip with an open-loop ring (#16, M), verdict stamp on demos and claims (#23). Shared design:
+`fx/overlays.py` builds one event format from seconds; remotion reads it from `props.json`, Lemo
+pages read it from `film.json` and draw with `fx/lemo/kit.js` (copied in by `tools/lemo_kit.py`).
+All are checked on stills only; none has been in a real take yet.
+
+**Production team** (PR #25, waiting to merge): project subagents in `.claude/agents/`
+(researcher, editor, motion-designer, qc-packager) and the producer as the `/produce` skill. Drawn from reference reels seo.bros "open and close
 loops" and bymoussari "caption selling" (both -14.2 LUFS, no gap between words over 0.2 s), and
 hon_walubengo (b-roll cut on the first word of the phrase it shows, one cut per word in the hook,
 long takes after, "Now," opening each section).
@@ -414,7 +517,7 @@ long takes after, "Now," opening each section).
 - A resumed cut-out can pop slightly at the edge.
 - `--name` splits the status across two files.
 - An effect without `first` raises `KeyError`.
-- `--engine openfilm` fails (issue #1).
+- `--engine openfilm` fails (issue #1, closed 22 Dec as won't fix: use `remotion` or `ffmpeg`).
 
 **Open decisions**
 - The GPU model mismatch noted under "Hardware".

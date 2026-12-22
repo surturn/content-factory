@@ -79,9 +79,12 @@ def spell(word: str) -> str:
     return word
 
 
-def transcribe(model, path: Path) -> list[dict]:
+def transcribe(model, path: Path, language: str | None = "en") -> list[dict]:
+    # Auto-detect hears Sydney's English as Swahili on some takes (Ep4, 2026-12-14)
+    # and returns garbage, so English is fixed unless --language says otherwise.
     segments, info = model.transcribe(
         str(path),
+        language=language,
         word_timestamps=True,
         vad_filter=True,
         vad_parameters={"min_silence_duration_ms": 300},
@@ -115,6 +118,7 @@ def main() -> int:
     ap.add_argument("projects", nargs="*", help='"Project" or "Project/Episode" (default: every episode with takes)')
     ap.add_argument("--dry-run", action="store_true", help="list pending files only")
     ap.add_argument("--force", action="store_true", help="re-transcribe existing ones")
+    ap.add_argument("--language", default="en", help="spoken language code, or 'auto' to detect (default: en)")
     args = ap.parse_args()
 
     projects = chosen(args.projects)
@@ -144,7 +148,7 @@ def main() -> int:
         print(f"> {p.relative_to(ROOT)}")
         t0 = time.perf_counter()
         try:
-            words = transcribe(model, p)
+            words = transcribe(model, p, None if args.language == "auto" else args.language)
         except Exception as exc:  # keep going with the rest of the batch
             failures += 1
             print(f"    FAILED: {exc}")
