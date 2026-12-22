@@ -36,9 +36,8 @@ _*/
 *.pem
 *.key
 
-# factory build output, rebuilt by build_short.py on every run
-content/*/*/work/projects/
-content/*/*/work/status/
+# episodes: footage, renders and hand-made work never go into git (Sydney, 2026-12-22)
+content/
 
 # Gemini reviews of a video, written beside it by review.py
 *.review.json

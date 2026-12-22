@@ -317,8 +317,11 @@ subfolders (like Ep3's `Part 1/`) are never read as takes.
     └── assets/broll/       hardlinks to broll-library/ (refresh: python build_short.py --link-template)
 ```
 
-Git (repo `surturn/content-factory`, private) holds code and text only. Footage and
-renders are not versioned.
+Git (repo `surturn/content-factory`, private) holds the factory's code and text only. Nothing
+under `content/` is versioned: no footage, renders or an episode's `work/` folder, hand-made page
+code and notes included (Sydney, 2026-12-22; `.gitignore` ignores all of `content/`). The 157
+episode files tracked before that were untracked the same day; their old versions stay in git
+history, so git is no longer a backup for them.
 
 ## Batch-processing new files
 
