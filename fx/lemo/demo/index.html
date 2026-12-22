@@ -9,6 +9,8 @@
 <script>
 "use strict";
 const cv = document.getElementById("c"), x = cv.getContext("2d");
+// A page's palette comes from check_palette in its build.py (issue #18).
+const PALETTE = { micron: "#4da3ff" };
 // One line per effect: event name -> draw function.
 const DRAW = {
   counter: KIT.drawCounter,
@@ -18,7 +20,7 @@ window.render = (t) => {
   for (const ev of window.EVENTS) {
     const draw = DRAW[ev.name];
     if (!draw) throw new Error("no draw function for " + ev.name);
-    draw(x, t, ev, {});
+    draw(x, t, ev, { palette: PALETTE });
   }
 };
 window.render(0);

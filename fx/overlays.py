@@ -8,12 +8,17 @@ the renderers only look values up by time.
 """
 from __future__ import annotations
 
+import json
 import math
 import re
+from pathlib import Path
 
 FPS = 30
 HOLD = 1.2           # seconds a landed number stays up, so it can be read
 MAX_LABEL = 24
+MAX_COLOURS = 6
+MIN_CONTRAST = 4.5   # WCAG AA for normal text
+TEMPLATE = Path(__file__).resolve().parents[1] / "template-short" / "template.json"
 
 
 class OverlayError(Exception):
@@ -83,3 +88,71 @@ def counter_event(start: float, land: float, frm: float, to: float, end: float |
         raise OverlayError(f"label is {len(label)} characters, at most {MAX_LABEL}")
     return {"name": "counter", "start": round(start, 3), "end": round(end, 3), "label": label,
             "tag": tag, "steps": counter_steps(start, land, frm, to, prefix, suffix, decimals)}
+
+
+# --- palette (issue #18): one colour per source or section, the same all video long ----------
+
+TAG_KEY = re.compile(r"^[a-z0-9][a-z0-9-]{0,23}$")
+HEX = re.compile(r"^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})$")
+
+
+def load_fx() -> dict:
+    """template.json's fx block."""
+    return json.loads(TEMPLATE.read_text(encoding="utf-8"))["fx"]
+
+
+def _hex6(colour: str) -> str:
+    c = colour.lower().lstrip("#")
+    return "#" + ("".join(ch * 2 for ch in c) if len(c) == 3 else c)
+
+
+def _luminance(colour: str) -> float:
+    def lin(v: int) -> float:
+        s = v / 255
+        return s / 12.92 if s <= 0.04045 else ((s + 0.055) / 1.055) ** 2.4
+    c = _hex6(colour)
+    r, g, b = (int(c[i:i + 2], 16) for i in (1, 3, 5))
+    return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b)
+
+
+def contrast(a: str, b: str) -> float:
+    """WCAG 2 contrast ratio of two hex colours, 1 to 21."""
+    hi, lo = sorted((_luminance(a), _luminance(b)), reverse=True)
+    return (hi + 0.05) / (lo + 0.05)
+
+
+def check_palette(palette: dict, ground: str) -> dict:
+    """The plan's palette, checked: tag -> lowercase #rrggbb, readable on `ground`."""
+    if len(palette) > MAX_COLOURS:
+        raise OverlayError(f"palette has {len(palette)} colours; at most {MAX_COLOURS}, or no colour means anything")
+    out = {}
+    for tag, colour in palette.items():
+        if not TAG_KEY.match(str(tag)):
+            raise OverlayError(f"palette: {tag!r} is not a tag; use lowercase letters, digits and -, up to 24")
+        if not isinstance(colour, str) or not HEX.match(colour):
+            raise OverlayError(f"palette {tag!r}: {colour!r} is not a #rgb or #rrggbb colour")
+        ratio = contrast(colour, ground)
+        if ratio < MIN_CONTRAST:
+            raise OverlayError(f"palette {tag!r}: {_hex6(colour)} is {ratio:.1f}:1 on {_hex6(ground)}, "
+                               f"needs {MIN_CONTRAST}:1")
+        out[tag] = _hex6(colour)
+    return out
+
+
+def tag_colour(tag: str | None, palette: dict, fallback: str) -> str:
+    if tag is None:
+        return fallback
+    if tag not in palette:
+        known = ", ".join(sorted(palette)) or "none, add a palette"
+        raise OverlayError(f"tag {tag!r} is not in the palette; known: {known}")
+    return palette[tag]
+
+
+def tag_spans(spans: list[tuple[float, float, str]], palette: dict) -> list[dict]:
+    """[(start, end, tag)] in seconds -> [{start, end, color}] sorted; spans may not overlap."""
+    out = sorted(({"start": round(a, 3), "end": round(b, 3), "color": tag_colour(t, palette, "")}
+                  for a, b, t in spans), key=lambda s: s["start"])
+    for prev, cur in zip(out, out[1:]):
+        if cur["start"] < prev["end"]:
+            raise OverlayError(f"tagged words overlap at {cur['start']:.1f}s")
+    return out

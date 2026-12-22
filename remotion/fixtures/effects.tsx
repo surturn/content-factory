@@ -30,7 +30,7 @@ const Overlay: React.FC<{ effects: Fx[] }> = ({ effects }) => (
       const frames = Math.max(1, Math.round(e.end * 30) - from);
       return (
         <Sequence key={i} from={from} durationInFrames={frames}>
-          {e.name === "counter" && <Counter steps={e.steps ?? []} label={e.label} start={e.start} frames={frames} accent={ACCENT} />}
+          {e.name === "counter" && <Counter steps={e.steps ?? []} label={e.label} start={e.start} frames={frames} accent={e.accent ?? ACCENT} />}
         </Sequence>
       );
     })}

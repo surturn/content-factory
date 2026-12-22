@@ -38,7 +38,7 @@ export const Short: React.FC<ShortProps> = (p) => {
 
   const cut = p.matteOk && p.cutDir !== null;
   const text = p.effects.filter((e) => e.name === "text-behind").map((e, i) =>
-    timed(e, fps, i, (n) => <TextBehind text={e.text ?? ""} frames={n} inFront={!cut} headTop={e.headTop ?? 0.24} accent={p.look.accent} />));
+    timed(e, fps, i, (n) => <TextBehind text={e.text ?? ""} frames={n} inFront={!cut} headTop={e.headTop ?? 0.24} accent={e.accent ?? p.look.accent} />));
   const picture = (
     <AbsoluteFill style={{ transform: `scale(${scale})`, transformOrigin: origin }}>
       <Background src={p.base} look={p.look} cut={cut} />
@@ -79,9 +79,9 @@ export const Short: React.FC<ShortProps> = (p) => {
         );
       }))}
       {p.effects.filter((e) => e.name === "floating-card").map((e, i) =>
-        timed(e, fps, i, (n) => <FloatingCard text={e.text ?? ""} frames={n} accent={p.look.accent} />))}
+        timed(e, fps, i, (n) => <FloatingCard text={e.text ?? ""} frames={n} accent={e.accent ?? p.look.accent} />))}
       {p.effects.filter((e) => e.name === "counter").map((e, i) =>
-        timed(e, fps, i, (n) => <Counter steps={e.steps ?? []} label={e.label} start={e.start} frames={n} accent={p.look.accent} />))}
+        timed(e, fps, i, (n) => <Counter steps={e.steps ?? []} label={e.label} start={e.start} frames={n} accent={e.accent ?? p.look.accent} />))}
       {footage.map((f, i) => {
         const from = Math.round(f.start * fps);
         return (

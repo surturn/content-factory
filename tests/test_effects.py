@@ -124,3 +124,31 @@ def test_counter_and_floating_card_may_not_overlap():
     c = FxEvent("floating-card", "proof", 3.0, 5.0, "x", None)
     assert not any("overlap" in p for p in check_effects([a, b], 8.0))
     assert any("counter and floating-card overlap at 3.0s" in p for p in check_effects([a, c], 8.0))
+
+
+# --- palette and tags (issue #18) --------------------------------------------------------
+
+from fx.effects import resolve_tag_words  # noqa: E402
+
+
+def test_tagged_card_gets_its_colour():
+    plan = {"palette": {"skhynix": "#FF7A1A"},
+            "effects": [{"name": "floating-card", "intent": "proof", "first": 8, "last": 10,
+                         "text": "SK HYNIX", "tag": "skhynix"}]}
+    [e] = resolve_effects(plan, WORDS, SEGS)
+    assert e.extra["accent"] == "#ff7a1a"
+    [plain] = resolve_effects(one(), WORDS, SEGS)
+    assert "accent" not in plain.extra
+
+
+def test_tag_on_photo_wall_is_refused():
+    plan = {"palette": {"micron": "#4da3ff"},
+            "effects": [{"name": "photo-wall", "intent": "proof", "first": 8, "last": 10,
+                         "assets": ["a.png"], "tag": "micron"}]}
+    with pytest.raises(EffectError, match="photo-wall.*tag"):
+        resolve_effects(plan, WORDS, SEGS)
+
+
+def test_tag_words_map_to_film_time():
+    plan = {"palette": {"micron": "#4da3ff"}, "tag_words": [{"first": 8, "last": 10, "tag": "micron"}]}
+    assert resolve_tag_words(plan, WORDS, SEGS) == [{"start": 4.0, "end": 6.4, "color": "#4da3ff"}]

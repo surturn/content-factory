@@ -139,12 +139,20 @@ Built once in `fx/overlays.py` (seconds in, one event dict out), drawn by Remoti
   `{"name": "counter", "intent": "proof", "first": 40, "last": 44, "from": 0, "to": 10000,
   "prefix": "+", "suffix": "", "decimals": 0, "label": "followers"}`. `last` is the word it
   lands on. It sits in the floating card's slot, so the two may not overlap.
+- Colours per source or section: `"palette": {"micron": "#4DA3FF", "skhynix": "#FF7A1A"}`
+  in the plan (at most 6, tags in lowercase letters, digits and `-`, each at least 4.5:1 on
+  `fx.palette_ground`). `"tag": "skhynix"` on a `text-behind`, `floating-card` or `counter`
+  gives it that colour; `"tag_words": [{"first": 40, "last": 44, "tag": "micron"}]` lights those
+  caption words up in it (`occurrence` works as for effects). No tag keeps the look's `accent`.
+  An unknown tag, a dark colour or a tag on any other effect stops the build.
 
 Lemo kit in a page: `python tools/lemo_kit.py <page folder>` copies `kit.js` in; the page adds
 `<script src="kit.js"></script>`. In the page's `build.py`, build the events with `fx.overlays`
 (import it with `sys.path.insert(0, str(Path(__file__).resolve().parents[5]))`), taking seconds
 from `film.json` with `film_time(film, "job4", "salons")`, and store them in `film["fx"]`. Draw
-with `KIT.drawCounter(x, t, ev, o)`. `python tools/lemo_kit.py --demo` refreshes the demo page
+with `KIT.drawCounter(x, t, ev, o)`. Colours: `film["palette"] = check_palette({...}, "#0B0C0E")`
+(the page background), `tag=` on the builders, `o.palette` to the draw calls, and
+`KIT.tagColourAt(spans, t, fallback)` for the page's own caption words. `python tools/lemo_kit.py --demo` refreshes the demo page
 in `fx/lemo/demo/`; its stills come from `node core/render/still.mjs <demo> 1.0 3.0` in `LEMO_LIB`.
 Tests that render it run only when `LEMO_LIB` is set.
 
