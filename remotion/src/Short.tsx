@@ -7,6 +7,7 @@ import { Footage } from "./layers/Footage";
 import { GradeContext, useGradeEffects } from "./grading";
 import { TextBehind } from "./effects/TextBehind";
 import { FloatingCard } from "./effects/FloatingCard";
+import { Counter } from "./effects/Counter";
 import { zoomThrough } from "./effects/ZoomThrough";
 import { FxContext, SCREEN } from "./effects/screen";
 import type { Fx, ShortProps } from "./types";
@@ -79,6 +80,8 @@ export const Short: React.FC<ShortProps> = (p) => {
       }))}
       {p.effects.filter((e) => e.name === "floating-card").map((e, i) =>
         timed(e, fps, i, (n) => <FloatingCard text={e.text ?? ""} frames={n} accent={p.look.accent} />))}
+      {p.effects.filter((e) => e.name === "counter").map((e, i) =>
+        timed(e, fps, i, (n) => <Counter steps={e.steps ?? []} label={e.label} start={e.start} frames={n} accent={p.look.accent} />))}
       {footage.map((f, i) => {
         const from = Math.round(f.start * fps);
         return (

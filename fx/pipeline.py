@@ -238,7 +238,8 @@ def write_props(proj: Path, segs: list, cues: list, events: list, look: dict,
     info_frames = sum(round(s.length * FPS) for s in segs)
     effects = []
     for e, extra in zip(events, extras or [{} for _ in events]):
-        fx = {"name": e.name, "start": e.start, "end": e.end, "text": e.text, **extra}
+        fx = {"name": e.name, "start": e.start, "end": e.end, "text": e.text, **extra,
+              **getattr(e, "extra", {})}
         if e.name == "text-behind" and cut and matte_ok:
             fx["headTop"] = round(head_top(work / cut, int(e.start * FPS) + 1, int(e.end * FPS)), 3)
         effects.append(fx)
