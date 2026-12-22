@@ -10,6 +10,7 @@ import { FloatingCard } from "./effects/FloatingCard";
 import { Counter } from "./effects/Counter";
 import { CaptionArrow } from "./effects/CaptionArrow";
 import { Interjection } from "./effects/Interjection";
+import { Verdict } from "./effects/Verdict";
 import { IconStrip } from "./effects/IconStrip";
 import { zoomThrough } from "./effects/ZoomThrough";
 import { FxContext, SCREEN } from "./effects/screen";
@@ -88,6 +89,8 @@ export const Short: React.FC<ShortProps> = (p) => {
         timed(e, fps, i, (n) => <Counter steps={e.steps ?? []} label={e.label} start={e.start} frames={n} accent={e.accent ?? p.look.accent} />))}
       {p.effects.filter((e) => e.name === "interjection").map((e, i) =>
         timed(e, fps, i, (n) => <Interjection text={e.text ?? ""} frames={n} accent={e.accent} />))}
+      {p.effects.filter((e) => e.name === "verdict").map((e, i) =>
+        timed(e, fps, i, (n) => <Verdict verdict={e.verdict ?? ""} colour={e.colour ?? "#FFB020"} note={e.note} frames={n} />))}
       {p.effects.filter((e) => e.name === "caption-arrow").map((e, i) =>
         timed(e, fps, i, () => <CaptionArrow text={e.text ?? ""} curve={e.curve ?? []} head={e.head ?? []}
           textBox={e.text_box ?? [90, 1101, 990, 1202]} size={e.size ?? 84} draw={e.draw ?? 0.5}

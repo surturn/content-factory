@@ -310,5 +310,43 @@
     x.restore();
   };
 
+  /* Verdict stamp (issue #23): same look as remotion/src/effects/Verdict.tsx. The right edge is
+     anchored (o.right, default 1030) and o.y is the centre (default 360), so a long verdict stays
+     in the frame and the tilted top corner stays below the 260 px top bar. */
+  KIT.drawVerdict = function (x, t, ev, o = {}) {
+    if (t < ev.start || t > ev.end) return;
+    const s = t - ev.start, land = 0.25, k = clamp(s / land);
+    const scale = 1.6 - 0.6 * k * k;                                    // ease in: a stamp comes down
+    const shake = s >= land && s < land + 2 / 30 ? (s < land + 1 / 30 ? 5 : -5) : 0;
+    const alpha = Math.min(clamp(s / 0.1), clamp((ev.end - t) / 0.2));
+    x.save();
+    x.globalAlpha = alpha;
+    x.letterSpacing = "4px";
+    x.font = `800 54px ${KIT.STYLE.sans}`;
+    const vw = x.measureText(ev.verdict).width;
+    x.letterSpacing = "2px";
+    x.font = `600 24px ${KIT.STYLE.sans}`;
+    const nw = ev.note ? x.measureText(ev.note).width : 0;
+    const w = Math.max(vw, nw) + 2 * 26 + 12, h = 54 + (ev.note ? 8 + 29 : 0) + 2 * 14 + 12;
+    x.translate((o.right || 1030) - w / 2 + shake, o.y || 360);
+    x.rotate((-6 * Math.PI) / 180);
+    x.scale(scale, scale);
+    x.shadowColor = "rgba(0,0,0,0.45)"; x.shadowBlur = 34; x.shadowOffsetY = 14;
+    x.fillStyle = "rgba(11,12,14,0.85)";
+    x.beginPath(); x.roundRect(-w / 2, -h / 2, w, h, 14); x.fill();
+    x.shadowColor = "transparent";
+    x.strokeStyle = ev.colour; x.lineWidth = 6;
+    x.beginPath(); x.roundRect(-w / 2 + 3, -h / 2 + 3, w - 6, h - 6, 11); x.stroke();
+    x.fillStyle = ev.colour; x.textAlign = "center"; x.textBaseline = "top";
+    const top = -h / 2 + 6 + 14;
+    x.letterSpacing = "4px"; x.font = `800 54px ${KIT.STYLE.sans}`;
+    x.fillText(ev.verdict, 2, top);                                     // +2: half the trailing spacing
+    if (ev.note) {
+      x.letterSpacing = "2px"; x.font = `600 24px ${KIT.STYLE.sans}`;
+      x.fillText(ev.note, 1, top + 54 + 8);
+    }
+    x.restore();
+  };
+
   if (typeof module !== "undefined" && module.exports) module.exports = KIT; else root.KIT = KIT;
 })(typeof window !== "undefined" ? window : globalThis);
