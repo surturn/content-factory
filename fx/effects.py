@@ -18,6 +18,8 @@ SECONDS = {name: seconds for name, (seconds, _) in SCREEN.items()}
 NAMES = ("text-behind", "floating-card", "zoom-through", "counter", *SCREEN)
 # Effects that can take a palette colour with "tag" (issue #18). #19, #21 and #23 add theirs.
 TAGGABLE = ("text-behind", "floating-card", "counter")
+# Effects that can dim and blur the picture behind them with "focus": true (issue #20).
+FOCUSABLE = ("floating-card", "counter")
 NEEDS_TEXT = ("text-behind", "floating-card", "retro-print")
 NEEDS_PICTURES = ("photo-wall", "scroll-up", "collage", "phone-showcase", "room", "canvas-flip")
 # These hide the speaker; together they may take at most a fifth of the video.
@@ -112,6 +114,11 @@ def resolve_effects(plan: dict, words: list[dict], segs: list) -> list[FxEvent]:
         tag = fx.get("tag")
         if tag is not None and name not in TAGGABLE:
             raise EffectError(f"{name}: takes no tag; tags colour {', '.join(TAGGABLE)}")
+        focus = fx.get("focus", False)
+        if focus not in (True, False):
+            raise EffectError(f'{name}: "focus" is true or false, not {focus!r}')
+        if focus and name not in FOCUSABLE:
+            raise EffectError(f"{name}: takes no focus; focus dims the picture behind {', '.join(FOCUSABLE)}")
 
         start, end = word_span(name, fx, words, segs)
         extra: dict = {}
@@ -129,9 +136,16 @@ def resolve_effects(plan: dict, words: list[dict], segs: list) -> list[FxEvent]:
                 extra = {**extra, "accent": tag_colour(tag, palette, "")}
             except OverlayError as e:
                 raise EffectError(f"{name}: {e}") from None
+        if focus:
+            extra = {**extra, "focus": True}
         events.append(FxEvent(name, intent, round(start, 3), round(min(end, total), 3),
                               text, fx.get("asset"), assets, page, extra))
     return sorted(events, key=lambda e: e.start)
+
+
+def focus_spans(events: list[FxEvent]) -> list[tuple[float, float]]:
+    """(start, end) of every effect that dims and blurs the picture behind it."""
+    return [(e.start, e.end) for e in events if e.extra.get("focus")]
 
 
 def _palette(plan: dict) -> dict:

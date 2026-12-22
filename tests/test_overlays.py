@@ -151,3 +151,45 @@ def test_props_colour_tagged_cue_words(tmp_path):
                        tagged=[{"start": 4.0, "end": 6.4, "color": "#4da3ff"}])
     words = [w for c in json.loads(path.read_text())["cues"] for w in c["words"]]
     assert [w.get("color") for w in words] == [None, "#4da3ff", "#4da3ff", None]
+
+
+# --- focus (issue #20): dim and blur the picture behind a card ---------------------------
+
+from fx.overlays import focus_event, focus_keys  # noqa: E402
+
+
+def test_focus_keys_ramp_in_hold_ramp_out():
+    assert focus_keys([(2, 5)], 0.3) == [[2, 0], [2.3, 1], [4.7, 1], [5, 0]]
+
+
+def test_short_span_halves_the_ramp():
+    assert focus_keys([(2, 2.4)], 0.3) == [[2, 0], [2.2, 1], [2.4, 0]]
+
+
+def test_focus_key_times_always_rise():
+    keys = focus_keys([(2, 2.0004), (5, 6), (6.0002, 7)], 0.3)
+    assert all(a[0] < b[0] for a, b in zip(keys, keys[1:]))
+
+
+def test_touching_spans_merge():
+    assert focus_keys([(4, 6), (2, 4)], 0.3) == [[2, 0], [2.3, 1], [5.7, 1], [6, 0]]
+
+
+@pytest.mark.parametrize("kw", [{"blur": 40}, {"dim": 0.9}, {"blur": -1}])
+def test_focus_refuses_wild_settings(kw):
+    with pytest.raises(OverlayError):
+        focus_event([(2, 5)], **kw)
+
+
+def test_focus_event_covers_its_spans():
+    ev = focus_event([(2, 5), (8, 9)])
+    assert (ev["name"], ev["start"], ev["end"], ev["blur"], ev["dim"]) == ("focus", 2, 9, 12, 0.45)
+
+
+def test_props_carry_focus(tmp_path):
+    (tmp_path / ".fx").mkdir()
+    path = write_props(tmp_path, SEGS, [], [], {}, None, False, focus=[(2.0, 5.0)])
+    focus = json.loads(path.read_text())["focus"]
+    assert focus["keys"][:2] == [[2.0, 0], [2.3, 1]] and focus["blur"] == 12
+    path = write_props(tmp_path, SEGS, [], [], {}, None, False)
+    assert json.loads(path.read_text())["focus"] is None

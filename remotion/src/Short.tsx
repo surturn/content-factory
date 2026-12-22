@@ -10,6 +10,7 @@ import { FloatingCard } from "./effects/FloatingCard";
 import { Counter } from "./effects/Counter";
 import { zoomThrough } from "./effects/ZoomThrough";
 import { FxContext, SCREEN } from "./effects/screen";
+import { focusFilter } from "./focus";
 import type { Fx, ShortProps } from "./types";
 
 const HELD_ZOOM_MAX = 1.15;
@@ -56,7 +57,7 @@ export const Short: React.FC<ShortProps> = (p) => {
   return (
     <GradeContext.Provider value={graded}>
     <AbsoluteFill style={{ backgroundColor: "#05070c" }}>
-      <AbsoluteFill style={{ transform: `scale(${scale})`, transformOrigin: origin }}>
+      <AbsoluteFill style={{ transform: `scale(${scale})`, transformOrigin: origin, filter: focusFilter(p.focus, t) }}>
         <Background src={p.base} look={p.look} cut={cut} />
         {cut && text}
         {cut && <Speaker dir={p.cutDir as string} level={p.look.grade} />}

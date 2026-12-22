@@ -145,12 +145,19 @@ Built once in `fx/overlays.py` (seconds in, one event dict out), drawn by Remoti
   gives it that colour; `"tag_words": [{"first": 40, "last": 44, "tag": "micron"}]` lights those
   caption words up in it (`occurrence` works as for effects). No tag keeps the look's `accent`.
   An unknown tag, a dark colour or a tag on any other effect stops the build.
+- Focus: `"focus": true` on a `floating-card` or `counter` dims and blurs the picture behind it
+  (room and speaker, or the page's capture) for that moment, ramping in and out over 0.3 s; the
+  card, captions and footage stay sharp. Numbers in `fx.focus` (`blur` px up to 30, `dim` up to
+  0.8, `ramp` s). The face brightness check skips those moments, since the face is dimmed on
+  purpose. On any other effect it stops the build. The blur darkens the outer edge of the frame
+  slightly, like a light vignette.
 
 Lemo kit in a page: `python tools/lemo_kit.py <page folder>` copies `kit.js` in; the page adds
 `<script src="kit.js"></script>`. In the page's `build.py`, build the events with `fx.overlays`
 (import it with `sys.path.insert(0, str(Path(__file__).resolve().parents[5]))`), taking seconds
 from `film.json` with `film_time(film, "job4", "salons")`, and store them in `film["fx"]`. Draw
-with `KIT.drawCounter(x, t, ev, o)`. Colours: `film["palette"] = check_palette({...}, "#0B0C0E")`
+with `KIT.drawCounter(x, t, ev, o)`. Focus: `focus_event([(a, b), ...])` in `build.py`, and
+`KIT.drawFocus(x, t, ev)` after the capture is drawn and before the card. Colours: `film["palette"] = check_palette({...}, "#0B0C0E")`
 (the page background), `tag=` on the builders, `o.palette` to the draw calls, and
 `KIT.tagColourAt(spans, t, fallback)` for the page's own caption words. `python tools/lemo_kit.py --demo` refreshes the demo page
 in `fx/lemo/demo/`; its stills come from `node core/render/still.mjs <demo> 1.0 3.0` in `LEMO_LIB`.

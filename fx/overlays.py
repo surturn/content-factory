@@ -156,3 +156,43 @@ def tag_spans(spans: list[tuple[float, float, str]], palette: dict) -> list[dict
         if cur["start"] < prev["end"]:
             raise OverlayError(f"tagged words overlap at {cur['start']:.1f}s")
     return out
+
+
+# --- focus (issue #20): dim and blur the picture behind a card, per moment ---------------
+
+MAX_BLUR = 30
+MAX_DIM = 0.8
+
+
+def focus_keys(spans: list[tuple[float, float]], ramp: float) -> list[list[float]]:
+    """[[t, amount], ...] that ramps 0 -> 1 into each span and back out, amount 0 to 1.
+    Spans that overlap or touch merge; a short span ramps for half its length each way."""
+    merged: list[list[float]] = []
+    for a, b in sorted(spans):
+        if merged and a <= merged[-1][1]:
+            merged[-1][1] = max(merged[-1][1], b)
+        else:
+            merged.append([a, b])
+    keys: list[list[float]] = []
+    for a, b in merged:
+        r = min(ramp, (b - a) / 2)
+        for t, k in ((a, 0), (a + r, 1), (b - r, 1), (b, 0)):
+            point = [round(t, 3), k]
+            # Times must rise strictly: remotion's interpolate() refuses a repeated time.
+            if not keys or point[0] > keys[-1][0]:
+                keys.append(point)
+    return keys
+
+
+def focus_event(spans: list[tuple[float, float]], blur: float = 12, dim: float = 0.45,
+                ramp: float = 0.3) -> dict:
+    """The picture behind the cards dims by `dim` and blurs by `blur` px inside `spans`."""
+    if not 0 <= blur <= MAX_BLUR:
+        raise OverlayError(f"focus blur is {blur}px; use 0 to {MAX_BLUR}")
+    if not 0 <= dim <= MAX_DIM:
+        raise OverlayError(f"focus dim is {dim}; use 0 to {MAX_DIM}, or the picture goes black")
+    if not spans:
+        raise OverlayError("focus needs at least one span")
+    keys = focus_keys(spans, ramp)
+    return {"name": "focus", "start": keys[0][0], "end": keys[-1][0], "keys": keys,
+            "blur": blur, "dim": dim}

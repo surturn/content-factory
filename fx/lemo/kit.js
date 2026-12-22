@@ -75,5 +75,43 @@
     x.restore();
   };
 
+  /* Linear between [t, value] keyframes, 0 before the first and after the last. */
+  KIT.lerpAt = function (keys, t) {
+    if (!keys || keys.length < 2 || t <= keys[0][0] || t >= keys[keys.length - 1][0]) return 0;
+    for (let i = 1; i < keys.length; i++) {
+      const [t1, v1] = keys[i];
+      if (t <= t1) {
+        const [t0, v0] = keys[i - 1];
+        return v0 + (v1 - v0) * (t - t0) / (t1 - t0);
+      }
+    }
+    return 0;
+  };
+
+  /* Focus (issue #20): dim and blur everything drawn so far (the capture), so the card
+     drawn after it stands out. Call it after the capture and before the card. */
+  let focusCanvas = null;
+  KIT.drawFocus = function (x, t, ev) {
+    const k = KIT.lerpAt(ev.keys, t);
+    if (k <= 0) return;
+    const { width, height } = x.canvas;
+    if (!focusCanvas || focusCanvas.width !== width || focusCanvas.height !== height) {
+      focusCanvas = typeof OffscreenCanvas !== "undefined" ? new OffscreenCanvas(width, height)
+        : Object.assign(document.createElement("canvas"), { width, height });
+    }
+    const copy = focusCanvas.getContext("2d");
+    copy.clearRect(0, 0, width, height);
+    copy.drawImage(x.canvas, 0, 0);
+    x.save();
+    x.setTransform(1, 0, 0, 1, 0, 0);
+    // Fill first, so the blurred edges fade into the page colour, not into transparency.
+    x.fillStyle = KIT.STYLE.bg;
+    x.fillRect(0, 0, width, height);
+    x.filter = `blur(${ev.blur * k}px) brightness(${1 - ev.dim * k})`;
+    x.drawImage(focusCanvas, 0, 0);
+    x.filter = "none";
+    x.restore();
+  };
+
   if (typeof module !== "undefined" && module.exports) module.exports = KIT; else root.KIT = KIT;
 })(typeof window !== "undefined" ? window : globalThis);

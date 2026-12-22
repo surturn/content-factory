@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from fx.overlays import counter_event  # noqa: E402
+from fx.overlays import counter_event, focus_event  # noqa: E402
 
 KIT = ROOT / "fx" / "lemo" / "kit.js"
 DEMO = ROOT / "fx" / "lemo" / "demo"
@@ -26,6 +26,7 @@ DEMO = ROOT / "fx" / "lemo" / "demo"
 def demo_events() -> list[dict]:
     """One event per effect, at fixed seconds, for the demo page and its render tests."""
     return [
+        focus_event([(0.5, 3.5)]),   # first: it dims what is drawn before it, not the counter
         counter_event(0.5, 2.0, 0, 10000, prefix="+", label="followers", tag="micron"),
     ]
 

@@ -20,6 +20,8 @@ export type Mood = {
   start: number; end: number; name: string; fade: number;
   exposure: number; temperature: number; saturation: number; contrast: number; vignette: number; film: number;
 };
+// Dim and blur the picture behind a card (#20): keys are [t, amount 0..1] from fx/overlays.py.
+export type Focus = { keys: [number, number][]; blur: number; dim: number };
 export type ShortProps = {
   durationInFrames: number;
   base: string;
@@ -31,4 +33,5 @@ export type ShortProps = {
   effects: Fx[];
   footage?: FootageItem[];
   moods?: Mood[];
+  focus?: Focus | null;
 };

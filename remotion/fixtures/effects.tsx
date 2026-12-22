@@ -1,11 +1,12 @@
 // A tiny composition that proves @remotion/effects renders on this PC (tests/test_effects_render.py).
 import React from "react";
-import { AbsoluteFill, Composition, Img, registerRoot, Sequence, staticFile } from "remotion";
+import { AbsoluteFill, Composition, Img, registerRoot, Sequence, staticFile, useCurrentFrame } from "remotion";
 import { Video } from "@remotion/media";
 import { colorCorrection } from "@remotion/effects/color-correction";
 import { lut } from "@remotion/effects/lut";
 import { Counter } from "../src/effects/Counter";
-import type { Fx } from "../src/types";
+import { focusFilter } from "../src/focus";
+import type { Focus, Fx } from "../src/types";
 
 const corners = (f: (r: number, g: number, b: number) => number[]) =>
   [0, 1].flatMap((b) => [0, 1].flatMap((g) => [0, 1].map((r) => f(r, g, b).join(" "))));
@@ -23,8 +24,11 @@ const Proof: React.FC<{ kind: "image" | "video" }> = ({ kind }) => (
 
 // Overlay effects (fx/overlays.py events) on plain grey, for tests/test_overlay_render.py.
 const ACCENT = "#ffd400";
-const Overlay: React.FC<{ effects: Fx[] }> = ({ effects }) => (
-  <AbsoluteFill style={{ backgroundColor: "#808080" }}>
+const Overlay: React.FC<{ effects: Fx[]; focus?: Focus | null }> = ({ effects, focus }) => {
+  const frame = useCurrentFrame();
+  return (
+  <AbsoluteFill>
+    <AbsoluteFill style={{ backgroundColor: "#808080", filter: focusFilter(focus, frame / 30) }} />
     {effects.map((e, i) => {
       const from = Math.round(e.start * 30);
       const frames = Math.max(1, Math.round(e.end * 30) - from);
@@ -35,13 +39,14 @@ const Overlay: React.FC<{ effects: Fx[] }> = ({ effects }) => (
       );
     })}
   </AbsoluteFill>
-);
+  );
+};
 
 registerRoot(() => (
   <>
     <Composition id="Proof" component={Proof} width={320} height={320} fps={30} durationInFrames={30}
       defaultProps={{ kind: "image" as const }} />
     <Composition id="Overlay" component={Overlay} width={1080} height={1920} fps={30} durationInFrames={90}
-      defaultProps={{ effects: [] as Fx[] }} />
+      defaultProps={{ effects: [] as Fx[], focus: null as Focus | null }} />
   </>
 ));

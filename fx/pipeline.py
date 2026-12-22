@@ -20,6 +20,7 @@ from fx.footage import FootageError, boxes, conform
 from fx.looks import needs_matte
 from fx.matte import VERSION as MATTE_VERSION
 from fx.moods import load_moods
+from fx.overlays import focus_event, load_fx
 
 REMOTION = bs.ROOT / "remotion"
 VENV_PY = bs.ROOT / "tools" / "venv-matte" / "Scripts" / "python.exe"
@@ -233,7 +234,8 @@ def bare_props(props: dict) -> dict:
 
 def write_props(proj: Path, segs: list, cues: list, events: list, look: dict,
                 cut: str | None, matte_ok: bool, extras: list[dict] | None = None,
-                footage: list[dict] | None = None, moods: list = (), tagged: list[dict] = ()) -> Path:
+                footage: list[dict] | None = None, moods: list = (), tagged: list[dict] = (),
+                focus: list[tuple[float, float]] | None = None) -> Path:
     FPS, work = bs.FPS, proj / ".fx"
     info_frames = sum(round(s.length * FPS) for s in segs)
     effects = []
@@ -252,6 +254,7 @@ def write_props(proj: Path, segs: list, cues: list, events: list, look: dict,
         "cues": [{"start": c.start, "end": c.end,
                   "words": [_tagged({"t": t, "text": w, "em": em}, tagged) for t, w, em in c.words]}
                  for c in cues],
+        "focus": focus_event(focus, **load_fx()["focus"]) if focus else None,
     }
     path = work / "props.json"
     path.write_text(json.dumps(props, indent=1, ensure_ascii=False), encoding="utf-8")
@@ -268,7 +271,7 @@ def _tagged(word: dict, spans) -> dict:
 
 def render_remotion(content: Path, proj: Path, raw: Path, segs: list, cues: list, events: list,
                     look: dict, music: Path | None, out: Path, foot: list = (), moods: list = (),
-                    tagged: list[dict] = ()) -> str:
+                    tagged: list[dict] = (), focus: list[tuple[float, float]] = ()) -> str:
     """Render to `out`. Returns what happened to the cut-out."""
     work = proj / ".fx"
     work.mkdir(exist_ok=True)
@@ -301,7 +304,7 @@ def render_remotion(content: Path, proj: Path, raw: Path, segs: list, cues: list
         shutil.copyfile(cube, work / "fx" / "look.cube")
         look = {**look, "lut": "fx/look.cube"}
     props = write_props(proj, framed, cues, events, look, cut, ok, extras,
-                        stage_footage(content, work, framed, foot), moods, tagged)
+                        stage_footage(content, work, framed, foot), moods, tagged, list(focus))
     silent = work / "silent.mp4"
     npx = shutil.which("npx") or "npx"
     stills = {x["still"] for x in extras if "still" in x and not x.get("page")}
