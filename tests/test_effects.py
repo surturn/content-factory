@@ -94,3 +94,155 @@ def test_missing_occurrence_is_refused():
 def test_words_that_become_neighbours_after_a_move_are_one_run():
     [e] = resolve_effects(one(first=3, last=6), WORDS, MOVED)
     assert (e.start, e.end) == (5.0, 6.4)
+
+
+def counter(**kw):
+    return {"effects": [{"name": "counter", "intent": "proof", "first": 8, "last": 10,
+                         "from": 0, "to": 10000, "prefix": "+", **kw}]}
+
+
+def test_counter_maps_words_to_film_time():
+    [e] = resolve_effects(counter(), WORDS, SEGS)
+    assert e.start == 4.0
+    assert e.extra["steps"][0] == [4.0, "+0"]
+    assert e.extra["steps"][-1] == [6.0, "+10,000"]
+    assert e.end == pytest.approx(7.2)
+
+
+@pytest.mark.parametrize("drop, kw", [("last", {}), ("from", {}), ("to", {}), (None, {"to": 0})])
+def test_counter_needs_last_and_two_values(drop, kw):
+    plan = counter(**kw)
+    if drop:
+        del plan["effects"][0][drop]
+    with pytest.raises(EffectError, match="counter"):
+        resolve_effects(plan, WORDS, SEGS)
+
+
+def test_counter_and_floating_card_may_not_overlap():
+    a = FxEvent("counter", "proof", 1.0, 4.0, None, None)
+    b = FxEvent("floating-card", "proof", 4.5, 6.0, "x", None)
+    c = FxEvent("floating-card", "proof", 3.0, 5.0, "x", None)
+    assert not any("overlap" in p for p in check_effects([a, b], 8.0))
+    assert any("counter and floating-card overlap at 3.0s" in p for p in check_effects([a, c], 8.0))
+
+
+# --- palette and tags (issue #18) --------------------------------------------------------
+
+from fx.effects import resolve_tag_words  # noqa: E402
+
+
+def test_tagged_card_gets_its_colour():
+    plan = {"palette": {"skhynix": "#FF7A1A"},
+            "effects": [{"name": "floating-card", "intent": "proof", "first": 8, "last": 10,
+                         "text": "SK HYNIX", "tag": "skhynix"}]}
+    [e] = resolve_effects(plan, WORDS, SEGS)
+    assert e.extra["accent"] == "#ff7a1a"
+    [plain] = resolve_effects(one(), WORDS, SEGS)
+    assert "accent" not in plain.extra
+
+
+def test_tag_on_photo_wall_is_refused():
+    plan = {"palette": {"micron": "#4da3ff"},
+            "effects": [{"name": "photo-wall", "intent": "proof", "first": 8, "last": 10,
+                         "assets": ["a.png"], "tag": "micron"}]}
+    with pytest.raises(EffectError, match="photo-wall.*tag"):
+        resolve_effects(plan, WORDS, SEGS)
+
+
+def test_tag_words_map_to_film_time():
+    plan = {"palette": {"micron": "#4da3ff"}, "tag_words": [{"first": 8, "last": 10, "tag": "micron"}]}
+    assert resolve_tag_words(plan, WORDS, SEGS) == [{"start": 4.0, "end": 6.4, "color": "#4da3ff"}]
+
+
+# --- focus (issue #20) ---------------------------------------------------------------------
+
+from fx.effects import focus_spans  # noqa: E402
+
+
+def card(name="floating-card", **kw):
+    return {"effects": [{"name": name, "intent": "proof", "first": 8, "last": 10, "text": "X",
+                         **({"from": 0, "to": 9} if name == "counter" else {}), **kw}]}
+
+
+@pytest.mark.parametrize("name", ["floating-card", "counter"])
+def test_focus_only_on_cards_and_counters(name):
+    [e] = resolve_effects(card(name, focus=True), WORDS, SEGS)
+    assert e.extra["focus"] is True
+    with pytest.raises(EffectError, match="text-behind.*focus"):
+        resolve_effects(card("text-behind", focus=True), WORDS, SEGS)
+
+
+def test_focus_spans_follow_the_card():
+    events = resolve_effects(card(focus=True), WORDS, SEGS) + resolve_effects(card(), WORDS, SEGS)
+    assert focus_spans(events) == [(4.0, 6.4)]
+
+
+# --- caption arrow (issue #21) -------------------------------------------------------------
+
+def arrow(first=10, **kw):
+    return {"name": "caption-arrow", "intent": "transition", "first": first,
+            "text": "SOURCES IN THE CAPTION", **kw}
+
+
+def test_caption_arrow_holds_to_the_end():
+    [e] = resolve_effects({"effects": [arrow()]}, WORDS, SEGS)
+    assert (e.start, e.end) == (6.0, 8.0)
+    assert e.extra["curve"][-1] == [238, 1536]
+
+
+def test_caption_arrow_too_early_is_refused():
+    with pytest.raises(EffectError, match="caption-arrow.*last"):
+        resolve_effects({"effects": [arrow(first=1)]}, WORDS, SEGS)
+
+
+def test_nothing_starts_after_caption_arrow():
+    a = FxEvent("caption-arrow", "transition", 6.0, 8.0, "X", None)
+    b = FxEvent("floating-card", "proof", 7.0, 8.0, "x", None)
+    assert "nothing may start after caption-arrow at 6.0s" in check_effects([a, b], 8.0)
+
+
+def test_only_one_caption_arrow():
+    a = FxEvent("caption-arrow", "transition", 6.0, 8.0, "X", None)
+    b = FxEvent("caption-arrow", "transition", 6.5, 8.0, "Y", None)
+    assert any("one caption-arrow" in p for p in check_effects([a, b], 8.0))
+
+
+# --- interjection (issue #19) --------------------------------------------------------------
+
+def bubble(**kw):
+    return {"name": "interjection", "intent": "pattern-break", "after": 8,
+            "text": "wait, so build faster?", **kw}
+
+
+def test_interjection_starts_after_its_word():
+    [e] = resolve_effects({"effects": [bubble()]}, WORDS, SEGS)
+    assert (e.start, e.end) == (4.45, 5.85)
+
+
+@pytest.mark.parametrize("key", ["first", "last"])
+def test_interjection_refuses_first(key):
+    with pytest.raises(EffectError, match="interjection.*after"):
+        resolve_effects({"effects": [bubble(**{key: 8})]}, WORDS, SEGS)
+
+
+def test_interjection_needs_after():
+    plan = bubble()
+    del plan["after"]
+    with pytest.raises(EffectError, match="interjection.*after"):
+        resolve_effects({"effects": [plan]}, WORDS, SEGS)
+
+
+def test_interjection_after_a_cut_word_is_named():
+    with pytest.raises(EffectError, match="interjection.*word 5"):
+        resolve_effects({"effects": [bubble(after=5)]}, WORDS, SEGS)
+
+
+def test_interjection_eight_words_is_refused():
+    with pytest.raises(EffectError, match="interjection"):
+        resolve_effects({"effects": [bubble(text="one two three four five six seven eight")]}, WORDS, SEGS)
+
+
+def test_interjection_counts_for_pacing():
+    events = resolve_effects({"effects": [bubble()]}, WORDS, SEGS)
+    card = FxEvent("floating-card", "proof", 3.45, 4.6, "x", None)
+    assert any("within 3s" in p for p in check_effects(events + [card], 8.0))

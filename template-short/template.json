@@ -76,6 +76,9 @@
     "beat_snap": true
   },
   "fx": {
+    "palette_ground": "#10141f",
+    "focus": {"blur": 12, "dim": 0.45, "ramp": 0.3},
+    "caption_arrow": {"text_y": 0.60, "tip": [0.22, 0.80], "last_seconds": 4.0, "draw": 0.5, "size": 84},
     "matte_model": "birefnet",
     "smooth": 0.5,
     "choke": 3,

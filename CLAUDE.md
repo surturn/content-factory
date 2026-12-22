@@ -130,6 +130,57 @@ more). Full-screen effects may not overlap. The tear effects are transitions: pu
 a tear has none, so give it `"page": "<picture in the episode folder>"`: the last frame
 of whatever plays before the piece.
 
+### Overlay effects (both engines)
+
+Built once in `fx/overlays.py` (seconds in, one event dict out), drawn by Remotion from
+`props.json` and by hand-made Lemo-Opuscar pages with `fx/lemo/kit.js`.
+
+- `counter`: a number that counts up and lands on the word that says it.
+  `{"name": "counter", "intent": "proof", "first": 40, "last": 44, "from": 0, "to": 10000,
+  "prefix": "+", "suffix": "", "decimals": 0, "label": "followers"}`. `last` is the word it
+  lands on. It sits in the floating card's slot, so the two may not overlap.
+- Colours per source or section: `"palette": {"micron": "#4DA3FF", "skhynix": "#FF7A1A"}`
+  in the plan (at most 6, tags in lowercase letters, digits and `-`, each at least 4.5:1 on
+  `fx.palette_ground`). `"tag": "skhynix"` on a `text-behind`, `floating-card` or `counter`
+  gives it that colour; `"tag_words": [{"first": 40, "last": 44, "tag": "micron"}]` lights those
+  caption words up in it (`occurrence` works as for effects). No tag keeps the look's `accent`.
+  An unknown tag, a dark colour or a tag on any other effect stops the build.
+- Focus: `"focus": true` on a `floating-card` or `counter` dims and blurs the picture behind it
+  (room and speaker, or the page's capture) for that moment, ramping in and out over 0.3 s; the
+  card, captions and footage stay sharp. Numbers in `fx.focus` (`blur` px up to 30, `dim` up to
+  0.8, `ramp` s). The face brightness check skips those moments, since the face is dimmed on
+  purpose. On any other effect it stops the build. The blur darkens the outer edge of the frame
+  slightly, like a light vignette.
+- `caption-arrow`: the outro. `{"name": "caption-arrow", "intent": "transition", "first": 210,
+  "text": "SOURCES IN THE CAPTION"}` shows that line (one line, up to 32 characters) and draws
+  an arrow down to where the post caption sits, held to the end of the video. It must start in
+  the last 4 s and at least 1 s before the end; one per video, nothing may start after it, and
+  captions stop where it starts. `tag` colours the arrow. Position and timing are in
+  `fx.caption_arrow` (`tip` is a guess at the TikTok and Reels caption, kept above the bottom
+  bar at 88% and left of the side buttons at 85%). The build prints the line the post caption
+  must open with: packaging (rules.md upgrade 8) has to deliver what the video promised.
+- `interjection`: a viewer's question pops up as a grey chat bubble with a small `VIEWER` label,
+  as a second voice. `{"name": "interjection", "intent": "pattern-break", "after": 57, "text":
+  "wait, so build faster?"}` starts just after word `after` ends (no `first` or `last`) and stays
+  0.3 s a word, at least 1.4 s. One line, up to 7 words and 40 characters. There is no pause in
+  the cut: the bubble sits over the next words. It counts as an effect for the 10 s and 3 s rules.
+  `tag` colours the label.
+
+Lemo kit in a page: `python tools/lemo_kit.py <page folder>` copies `kit.js` in; the page adds
+`<script src="kit.js"></script>`. In the page's `build.py`, build the events with `fx.overlays`
+(import it with `sys.path.insert(0, str(Path(__file__).resolve().parents[5]))`), taking seconds
+from `film.json` with `film_time(film, "job4", "salons")`, and store them in `film["fx"]`. Draw
+with `KIT.drawCounter(x, t, ev, o)`. Focus: `focus_event([(a, b), ...])` in `build.py`, and
+`KIT.drawFocus(x, t, ev)` after the capture is drawn and before the card. Outro:
+`caption_arrow_event(start, total, "SOURCES IN THE CAPTION", load_fx()["caption_arrow"])` and
+`KIT.drawCaptionArrow(x, t, ev, o)`; the page stops drawing its own captions from `ev.start`.
+Viewer bubble: `interjection_event(film_time(film, "job2", "faster", edge="e") + 0.05, "wait, so
+build faster?")` and `KIT.drawInterjection(x, t, ev, o)`. Colours: `film["palette"] = check_palette({...}, "#0B0C0E")`
+(the page background), `tag=` on the builders, `o.palette` to the draw calls, and
+`KIT.tagColourAt(spans, t, fallback)` for the page's own caption words. `python tools/lemo_kit.py --demo` refreshes the demo page
+in `fx/lemo/demo/`; its stills come from `node core/render/still.mjs <demo> 1.0 3.0` in `LEMO_LIB`.
+Tests that render it run only when `LEMO_LIB` is set.
+
 ### Stock footage
 
 `"footage": [{"first": 12, "last": 19, "query": "busy restaurant", "layout": "split"}]` in

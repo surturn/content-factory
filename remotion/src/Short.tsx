@@ -7,8 +7,12 @@ import { Footage } from "./layers/Footage";
 import { GradeContext, useGradeEffects } from "./grading";
 import { TextBehind } from "./effects/TextBehind";
 import { FloatingCard } from "./effects/FloatingCard";
+import { Counter } from "./effects/Counter";
+import { CaptionArrow } from "./effects/CaptionArrow";
+import { Interjection } from "./effects/Interjection";
 import { zoomThrough } from "./effects/ZoomThrough";
 import { FxContext, SCREEN } from "./effects/screen";
+import { focusFilter } from "./focus";
 import type { Fx, ShortProps } from "./types";
 
 const HELD_ZOOM_MAX = 1.15;
@@ -37,7 +41,7 @@ export const Short: React.FC<ShortProps> = (p) => {
 
   const cut = p.matteOk && p.cutDir !== null;
   const text = p.effects.filter((e) => e.name === "text-behind").map((e, i) =>
-    timed(e, fps, i, (n) => <TextBehind text={e.text ?? ""} frames={n} inFront={!cut} headTop={e.headTop ?? 0.24} accent={p.look.accent} />));
+    timed(e, fps, i, (n) => <TextBehind text={e.text ?? ""} frames={n} inFront={!cut} headTop={e.headTop ?? 0.24} accent={e.accent ?? p.look.accent} />));
   const picture = (
     <AbsoluteFill style={{ transform: `scale(${scale})`, transformOrigin: origin }}>
       <Background src={p.base} look={p.look} cut={cut} />
@@ -55,7 +59,7 @@ export const Short: React.FC<ShortProps> = (p) => {
   return (
     <GradeContext.Provider value={graded}>
     <AbsoluteFill style={{ backgroundColor: "#05070c" }}>
-      <AbsoluteFill style={{ transform: `scale(${scale})`, transformOrigin: origin }}>
+      <AbsoluteFill style={{ transform: `scale(${scale})`, transformOrigin: origin, filter: focusFilter(p.focus, t) }}>
         <Background src={p.base} look={p.look} cut={cut} />
         {cut && text}
         {cut && <Speaker dir={p.cutDir as string} level={p.look.grade} />}
@@ -78,7 +82,15 @@ export const Short: React.FC<ShortProps> = (p) => {
         );
       }))}
       {p.effects.filter((e) => e.name === "floating-card").map((e, i) =>
-        timed(e, fps, i, (n) => <FloatingCard text={e.text ?? ""} frames={n} accent={p.look.accent} />))}
+        timed(e, fps, i, (n) => <FloatingCard text={e.text ?? ""} frames={n} accent={e.accent ?? p.look.accent} />))}
+      {p.effects.filter((e) => e.name === "counter").map((e, i) =>
+        timed(e, fps, i, (n) => <Counter steps={e.steps ?? []} label={e.label} start={e.start} frames={n} accent={e.accent ?? p.look.accent} />))}
+      {p.effects.filter((e) => e.name === "interjection").map((e, i) =>
+        timed(e, fps, i, (n) => <Interjection text={e.text ?? ""} frames={n} accent={e.accent} />))}
+      {p.effects.filter((e) => e.name === "caption-arrow").map((e, i) =>
+        timed(e, fps, i, () => <CaptionArrow text={e.text ?? ""} curve={e.curve ?? []} head={e.head ?? []}
+          textBox={e.text_box ?? [90, 1101, 990, 1202]} size={e.size ?? 84} draw={e.draw ?? 0.5}
+          accent={e.accent ?? p.look.accent} />))}
       {footage.map((f, i) => {
         const from = Math.round(f.start * fps);
         return (
@@ -87,7 +99,7 @@ export const Short: React.FC<ShortProps> = (p) => {
           </Sequence>
         );
       })}
-      <Captions cues={p.cues} accent={p.look.accent} bottomAt={showing?.boxes.captionBottom} />
+      <Captions cues={p.cues} accent={p.look.accent} bottomAt={showing?.boxes.captionBottom} until={p.captionsUntil ?? undefined} />
     </AbsoluteFill>
     </GradeContext.Provider>
   );

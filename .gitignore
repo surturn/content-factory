@@ -43,3 +43,8 @@ content/*/*/work/status/
 # Gemini reviews of a video, written beside it by review.py
 *.review.json
 *.review.md
+
+# Lemo kit demo: refreshed by tools/lemo_kit.py --demo
+fx/lemo/demo/kit.js
+fx/lemo/demo/events.js
+fx/lemo/demo/stills/

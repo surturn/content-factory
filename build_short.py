@@ -823,13 +823,14 @@ def build_one(content: Path, dirs: dict[str, Path], raw: Path, args) -> None:
     if not args.no_punch:
         plan_framing(segs, raw, info)
 
-    look, events, foot, moods = None, [], [], []
+    look, events, foot, moods, tagged, focus = None, [], [], [], [], []
     if plan and plan.get("footage") and not fx_engine:
         print("  note: footage ignored (needs --engine remotion)")
     if plan and plan.get("moods") and not fx_engine:
         print("  note: moods ignored (needs --engine remotion)")
     if fx_engine:
-        from fx.effects import EffectError, check_effects, missing_assets, resolve_effects
+        from fx.effects import (EffectError, check_effects, focus_spans, missing_assets, resolve_effects,
+                                resolve_tag_words)
         from fx.footage import FootageError, load_record, resolve_footage, save_record, sync
         from fx.looks import LookError, load_presets, resolve_look
         from fx.moods import MoodError, load_moods, resolve_moods
@@ -837,6 +838,8 @@ def build_one(content: Path, dirs: dict[str, Path], raw: Path, args) -> None:
         try:
             look = resolve_look(args.look or plan.get("look"), load_presets())
             events = resolve_effects(plan, words, segs)
+            tagged = resolve_tag_words(plan, words, segs)
+            focus = focus_spans(events)
             moments = sync(load_record(content, raw.stem), plan)
             if moments:
                 save_record(content, raw.stem, moments)
@@ -926,9 +929,9 @@ def build_one(content: Path, dirs: dict[str, Path], raw: Path, args) -> None:
         from fx.qc import dark_faces, publish
         candidate = proj / ".fx" / "final.mp4"
         cutout = render_remotion(content, proj, raw, segs, [] if piece else cues, events, look, music,
-                                 candidate, foot, moods)
+                                 candidate, foot, moods, tagged, focus)
         floor = CFG["fx"]["face_luma_floor"]
-        dark = dark_faces(candidate, floor, total, skip=[(f.start, f.end) for f in foot],
+        dark = dark_faces(candidate, floor, total, skip=[(f.start, f.end) for f in foot] + focus,
                           low=[(m.start, m.end) for m in moods], low_floor=CFG["fx"]["mood_face_luma_floor"])
         rejected = publish(candidate, out, dark, dirs["work"] / f"{name}.rejected.mp4")
         if dark:
@@ -936,6 +939,9 @@ def build_one(content: Path, dirs: dict[str, Path], raw: Path, args) -> None:
                 floor = f"{floor}, {CFG['fx']['mood_face_luma_floor']} in a mood"
             sys.exit(f"face too dark (floor {floor}) at " + ", ".join(f"{t}s ({v})" for t, v in dark)
                      + f"\nkept as {rejected.relative_to(ROOT)}: use a brighter look or more light")
+        for e in events:
+            if e.name == "caption-arrow":
+                print(f"  caption  the post caption must open with: {e.text}")
         if plan.get("reviewed"):
             move(content, name, "built")
             update_record(content, name, look=look["name"], cutout=cutout, effects=[e.name for e in events],
