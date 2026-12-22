@@ -94,3 +94,33 @@ def test_missing_occurrence_is_refused():
 def test_words_that_become_neighbours_after_a_move_are_one_run():
     [e] = resolve_effects(one(first=3, last=6), WORDS, MOVED)
     assert (e.start, e.end) == (5.0, 6.4)
+
+
+def counter(**kw):
+    return {"effects": [{"name": "counter", "intent": "proof", "first": 8, "last": 10,
+                         "from": 0, "to": 10000, "prefix": "+", **kw}]}
+
+
+def test_counter_maps_words_to_film_time():
+    [e] = resolve_effects(counter(), WORDS, SEGS)
+    assert e.start == 4.0
+    assert e.extra["steps"][0] == [4.0, "+0"]
+    assert e.extra["steps"][-1] == [6.0, "+10,000"]
+    assert e.end == pytest.approx(7.2)
+
+
+@pytest.mark.parametrize("drop, kw", [("last", {}), ("from", {}), ("to", {}), (None, {"to": 0})])
+def test_counter_needs_last_and_two_values(drop, kw):
+    plan = counter(**kw)
+    if drop:
+        del plan["effects"][0][drop]
+    with pytest.raises(EffectError, match="counter"):
+        resolve_effects(plan, WORDS, SEGS)
+
+
+def test_counter_and_floating_card_may_not_overlap():
+    a = FxEvent("counter", "proof", 1.0, 4.0, None, None)
+    b = FxEvent("floating-card", "proof", 4.5, 6.0, "x", None)
+    c = FxEvent("floating-card", "proof", 3.0, 5.0, "x", None)
+    assert not any("overlap" in p for p in check_effects([a, b], 8.0))
+    assert any("counter and floating-card overlap at 3.0s" in p for p in check_effects([a, c], 8.0))

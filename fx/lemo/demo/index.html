@@ -1,0 +1,26 @@
+<!doctype html>
+<meta charset="utf-8">
+<!-- Demo of fx/lemo/kit.js. Refresh with: python tools/lemo_kit.py --demo
+     Stills: node core/render/still.mjs <this folder> 1.0 3.0   (run from $LEMO_LIB) -->
+<style>html,body{margin:0;background:#0B0C0E}canvas{display:block}</style>
+<canvas id="c" width="1080" height="1920"></canvas>
+<script src="kit.js"></script>
+<script src="events.js"></script>
+<script>
+"use strict";
+const cv = document.getElementById("c"), x = cv.getContext("2d");
+// One line per effect: event name -> draw function.
+const DRAW = {
+  counter: KIT.drawCounter,
+};
+window.render = (t) => {
+  x.fillStyle = KIT.STYLE.bg; x.fillRect(0, 0, cv.width, cv.height);
+  for (const ev of window.EVENTS) {
+    const draw = DRAW[ev.name];
+    if (!draw) throw new Error("no draw function for " + ev.name);
+    draw(x, t, ev, {});
+  }
+};
+window.render(0);
+window.READY = true;
+</script>

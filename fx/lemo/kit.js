@@ -1,0 +1,63 @@
+/* Overlay kit for hand-made Lemo-Opuscar pages.
+   Draws the events fx/overlays.py builds (the same dicts the remotion engine reads
+   from props.json). All timing is worked out in Python; this file only looks values
+   up by time and draws. Copy it into a page folder with: python tools/lemo_kit.py <page>
+   then add <script src="kit.js"></script> before the page's own script.
+   A classic script on purpose: pages load it with <script>, node tests require() it. */
+(function (root) {
+  "use strict";
+  const KIT = {};
+
+  // The Visual Investigation page's look (Ep4 v6 to Ep7). Override per call with `o`.
+  KIT.STYLE = {
+    bg: "#0B0C0E", ink: "#ECEAE4", dim: "#8B9097", accent: "#FF4A2E",
+    heavy: '"Arial Black", sans-serif', mono: "Consolas, monospace",
+  };
+
+  const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+  const seg = (t, a, d) => clamp((t - a) / d);
+  const ease = (v) => 1 - Math.pow(1 - v, 3);
+  KIT.ease = ease;
+
+  /* Text of the last step at or before t; null before the first. steps: [[t, text], ...] */
+  KIT.stepAt = function (steps, t) {
+    let text = null;
+    for (const [t0, s] of steps) {
+      if (t0 > t) break;
+      text = s;
+    }
+    return text;
+  };
+
+  const live = (ev, t) => t >= ev.start && t <= ev.end;
+
+  /* Counter (issue #17): a big number on a dark slab that counts up and lands on the word.
+     o: x, y (centre), size, max (widest the number may be), ink, accent. */
+  KIT.drawCounter = function (x, t, ev, o = {}) {
+    if (!live(ev, t)) return;
+    const S = KIT.STYLE, cx = o.x || 540, cy = o.y || 700, max = o.max || 880;
+    let size = o.size || 170;
+    x.save();
+    x.font = `900 ${size}px ${S.heavy}`;
+    // The widest text it will show sets the slab once, so the slab does not jitter while counting.
+    const widest = Math.max(...ev.steps.map((st) => x.measureText(st[1]).width));
+    if (widest > max) { size *= max / widest; x.font = `900 ${size}px ${S.heavy}`; }
+    const w = Math.min(widest, max), h = size * 1.3, left = cx - w / 2 - 34;
+    x.globalAlpha = seg(t, ev.start, 0.08);
+    x.fillStyle = "rgba(11,12,14,0.92)";
+    x.fillRect(left, cy - h / 2, w + 68, h);
+    x.fillStyle = o.accent || S.accent;
+    x.fillRect(left, cy + h / 2 - 8, (w + 68) * ease(seg(t, ev.start, 0.4)), 8);
+    if (ev.label) {
+      x.font = `600 30px ${S.mono}`; x.fillStyle = S.dim;
+      x.textAlign = "left"; x.textBaseline = "alphabetic";
+      x.fillText(ev.label.toUpperCase(), left, cy - h / 2 - 18);
+    }
+    x.font = `900 ${size}px ${S.heavy}`; x.fillStyle = o.ink || S.ink;
+    x.textAlign = "center"; x.textBaseline = "middle";
+    x.fillText(KIT.stepAt(ev.steps, t) ?? ev.steps[0][1], cx, cy);
+    x.restore();
+  };
+
+  if (typeof module !== "undefined" && module.exports) module.exports = KIT; else root.KIT = KIT;
+})(typeof window !== "undefined" ? window : globalThis);

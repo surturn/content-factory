@@ -1,8 +1,10 @@
 """Turn the plan's effects (word indices) into film-time events, and check pacing."""
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
+
+from fx.overlays import OverlayError, counter_event
 
 # name: (natural seconds, does it stretch to cover the chosen words)
 SCREEN = {
@@ -13,7 +15,7 @@ SCREEN = {
     "tear-paper": (1.6, False), "canvas-flip": (2.5, True), "paper-scraps": (1.8, False),
 }
 SECONDS = {name: seconds for name, (seconds, _) in SCREEN.items()}
-NAMES = ("text-behind", "floating-card", "zoom-through", *SCREEN)
+NAMES = ("text-behind", "floating-card", "zoom-through", "counter", *SCREEN)
 NEEDS_TEXT = ("text-behind", "floating-card", "retro-print")
 NEEDS_PICTURES = ("photo-wall", "scroll-up", "collage", "phone-showcase", "room", "canvas-flip")
 # These hide the speaker; together they may take at most a fifth of the video.
@@ -42,6 +44,7 @@ class FxEvent:
     asset: str | None
     assets: tuple[str, ...] = ()
     page: str | None = None   # tear effects: the picture torn away (default: the frame before)
+    extra: dict = field(default_factory=dict, compare=False)   # what the renderers draw from
 
 
 def _runs(first: int, last: int, played: list[tuple[int, object]]) -> list[tuple]:
@@ -104,7 +107,10 @@ def resolve_effects(plan: dict, words: list[dict], segs: list) -> list[FxEvent]:
             raise EffectError(f"{name}: page is not a picture: {page}")
 
         start, end = word_span(name, fx, words, segs)
-        if name == "zoom-through":
+        extra: dict = {}
+        if name == "counter":
+            end, extra = _counter(fx, words, start, end)
+        elif name == "zoom-through":
             end = start + ZOOM_SECONDS
         elif name in SCREEN:
             seconds, stretches = SCREEN[name]
@@ -112,8 +118,26 @@ def resolve_effects(plan: dict, words: list[dict], segs: list) -> list[FxEvent]:
         else:
             end = max(end, start + MIN_HOLD)
         events.append(FxEvent(name, intent, round(start, 3), round(min(end, total), 3),
-                              text, fx.get("asset"), assets, page))
+                              text, fx.get("asset"), assets, page, extra))
     return sorted(events, key=lambda e: e.start)
+
+
+def _counter(fx: dict, words: list[dict], start: float, end: float) -> tuple[float, dict]:
+    """A counter runs from word "first" and lands on the start of word "last"."""
+    if fx.get("last") is None or fx["last"] == fx["first"]:
+        raise EffectError('counter: needs "last", the word the number lands on, after "first"')
+    for key in ("from", "to"):
+        if isinstance(fx.get(key), bool) or not isinstance(fx.get(key), (int, float)):
+            raise EffectError(f'counter: needs a number in "{key}"')
+    said = words[fx["last"]]
+    land = end - (said["end"] - said["start"])
+    try:
+        ev = counter_event(start, land, fx["from"], fx["to"], end=max(end, land + MIN_HOLD),
+                           prefix=fx.get("prefix", ""), suffix=fx.get("suffix", ""),
+                           decimals=fx.get("decimals", 0), label=fx.get("label", ""), tag=fx.get("tag"))
+    except OverlayError as e:
+        raise EffectError(f"counter: {e}") from None
+    return ev["end"], {key: ev[key] for key in ("label", "tag", "steps")}
 
 
 def check_effects(events: list[FxEvent], total: float) -> list[str]:
@@ -137,9 +161,15 @@ def check_effects(events: list[FxEvent], total: float) -> list[str]:
     for a, b in zip(screens, screens[1:]):
         if b.start < a.end - 1e-3:
             problems.append(f"{a.name} and {b.name} overlap at {b.start:.1f}s")
+    # A counter sits in the floating card's slot (top left).
+    slot = [e for e in events if e.name in ("counter", "floating-card")]
+    for i, a in enumerate(slot):
+        for b in slot[i + 1:]:
+            if "counter" in (a.name, b.name) and b.start < a.end - 1e-3 and a.start < b.end - 1e-3:
+                problems.append(f"{a.name} and {b.name} overlap at {max(a.start, b.start):.1f}s")
     # Footage takes the picture, so nothing else may run with it.
     foot = [e for e in events if e.name == "footage"]
-    clash = ("footage", "text-behind", "floating-card", *SCREEN)
+    clash = ("footage", "text-behind", "floating-card", "counter", *SCREEN)
     for f in foot:
         for e in events:
             if e is not f and e.name in clash and (e.name != "footage" or e.start >= f.start) \

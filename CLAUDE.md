@@ -130,6 +130,24 @@ more). Full-screen effects may not overlap. The tear effects are transitions: pu
 a tear has none, so give it `"page": "<picture in the episode folder>"`: the last frame
 of whatever plays before the piece.
 
+### Overlay effects (both engines)
+
+Built once in `fx/overlays.py` (seconds in, one event dict out), drawn by Remotion from
+`props.json` and by hand-made Lemo-Opuscar pages with `fx/lemo/kit.js`.
+
+- `counter`: a number that counts up and lands on the word that says it.
+  `{"name": "counter", "intent": "proof", "first": 40, "last": 44, "from": 0, "to": 10000,
+  "prefix": "+", "suffix": "", "decimals": 0, "label": "followers"}`. `last` is the word it
+  lands on. It sits in the floating card's slot, so the two may not overlap.
+
+Lemo kit in a page: `python tools/lemo_kit.py <page folder>` copies `kit.js` in; the page adds
+`<script src="kit.js"></script>`. In the page's `build.py`, build the events with `fx.overlays`
+(import it with `sys.path.insert(0, str(Path(__file__).resolve().parents[5]))`), taking seconds
+from `film.json` with `film_time(film, "job4", "salons")`, and store them in `film["fx"]`. Draw
+with `KIT.drawCounter(x, t, ev, o)`. `python tools/lemo_kit.py --demo` refreshes the demo page
+in `fx/lemo/demo/`; its stills come from `node core/render/still.mjs <demo> 1.0 3.0` in `LEMO_LIB`.
+Tests that render it run only when `LEMO_LIB` is set.
+
 ### Stock footage
 
 `"footage": [{"first": 12, "last": 19, "query": "busy restaurant", "layout": "split"}]` in
