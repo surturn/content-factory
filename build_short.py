@@ -824,13 +824,14 @@ def build_one(content: Path, dirs: dict[str, Path], raw: Path, args) -> None:
         plan_framing(segs, raw, info)
 
     look, events, foot, moods, tagged, focus = None, [], [], [], [], []
+    strip, loop, pacing = None, None, []
     if plan and plan.get("footage") and not fx_engine:
         print("  note: footage ignored (needs --engine remotion)")
     if plan and plan.get("moods") and not fx_engine:
         print("  note: moods ignored (needs --engine remotion)")
     if fx_engine:
-        from fx.effects import (EffectError, check_effects, focus_spans, missing_assets, resolve_effects,
-                                resolve_tag_words)
+        from fx.effects import (EffectError, check_effects, check_strip, focus_spans, missing_assets,
+                                resolve_effects, resolve_strip, resolve_tag_words)
         from fx.footage import FootageError, load_record, resolve_footage, save_record, sync
         from fx.looks import LookError, load_presets, resolve_look
         from fx.moods import MoodError, load_moods, resolve_moods
@@ -840,6 +841,7 @@ def build_one(content: Path, dirs: dict[str, Path], raw: Path, args) -> None:
             events = resolve_effects(plan, words, segs)
             tagged = resolve_tag_words(plan, words, segs)
             focus = focus_spans(events)
+            strip, loop, pacing = resolve_strip(plan, words, segs, total)
             moments = sync(load_record(content, raw.stem), plan)
             if moments:
                 save_record(content, raw.stem, moments)
@@ -848,7 +850,7 @@ def build_one(content: Path, dirs: dict[str, Path], raw: Path, args) -> None:
         except (LookError, EffectError, FootageError, MoodError) as e:
             print(f"  skip {raw.name}: {e}")
             return
-        if problems := check_effects(events + foot, total):
+        if problems := check_effects(events + foot + pacing, total) + check_strip(strip, loop, events + foot):
             sys.exit(f"{raw.name}: fix the effects in the plan:\n  " + "\n  ".join(problems))
         missing = missing_assets(events, content)
         if look["backdrop"] == "image" and not (content / look["image"]).is_file():
@@ -929,7 +931,7 @@ def build_one(content: Path, dirs: dict[str, Path], raw: Path, args) -> None:
         from fx.qc import dark_faces, publish
         candidate = proj / ".fx" / "final.mp4"
         cutout = render_remotion(content, proj, raw, segs, [] if piece else cues, events, look, music,
-                                 candidate, foot, moods, tagged, focus)
+                                 candidate, foot, moods, tagged, focus, strip, loop)
         floor = CFG["fx"]["face_luma_floor"]
         dark = dark_faces(candidate, floor, total, skip=[(f.start, f.end) for f in foot] + focus,
                           low=[(m.start, m.end) for m in moods], low_floor=CFG["fx"]["mood_face_luma_floor"])

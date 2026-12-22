@@ -10,6 +10,7 @@ import { FloatingCard } from "./effects/FloatingCard";
 import { Counter } from "./effects/Counter";
 import { CaptionArrow } from "./effects/CaptionArrow";
 import { Interjection } from "./effects/Interjection";
+import { IconStrip } from "./effects/IconStrip";
 import { zoomThrough } from "./effects/ZoomThrough";
 import { FxContext, SCREEN } from "./effects/screen";
 import { focusFilter } from "./focus";
@@ -99,6 +100,7 @@ export const Short: React.FC<ShortProps> = (p) => {
           </Sequence>
         );
       })}
+      <IconStrip strip={p.strip} loop={p.loop} />
       <Captions cues={p.cues} accent={p.look.accent} bottomAt={showing?.boxes.captionBottom} until={p.captionsUntil ?? undefined} />
     </AbsoluteFill>
     </GradeContext.Provider>

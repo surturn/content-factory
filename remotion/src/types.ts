@@ -25,6 +25,9 @@ export type Mood = {
 };
 // Dim and blur the picture behind a card (#20): keys are [t, amount 0..1] from fx/overlays.py.
 export type Focus = { keys: [number, number][]; blur: number; dim: number };
+// Icon strip and open-loop ring (#16), built by fx/overlays.py strip_event and loop_event.
+export type StripEv = { start: number; end: number; items: { t: number; icon: string; label: string }[]; svgs: Record<string, string> };
+export type LoopEv = { start: number; end: number; timeline: { t: number; state: string }[] };
 export type ShortProps = {
   durationInFrames: number;
   base: string;
@@ -37,5 +40,7 @@ export type ShortProps = {
   footage?: FootageItem[];
   moods?: Mood[];
   focus?: Focus | null;
-  captionsUntil?: number | null;   // captions stop where the caption-arrow starts (#21)
+  captionsUntil?: number | null;
+  strip?: StripEv | null;
+  loop?: LoopEv | null;   // captions stop where the caption-arrow starts (#21)
 };

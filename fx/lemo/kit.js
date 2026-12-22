@@ -214,5 +214,101 @@
     x.restore();
   };
 
+  /* Icon strip and open-loop ring (issue #16). Same layout and states as
+     remotion/src/effects/strip.ts; the states come from fx/overlays.py loop_timeline. */
+  const STRIP = { top: 1020, h: 150, icon: 96, gap: 36, pad: 48, ring: 120, ringGap: 24, stroke: 14, pop: 0.3,
+    pill: "#F2F0EA", red: "#FF3B30" };
+  KIT.STRIP = STRIP;
+
+  /* The ring's state at t: the last timeline entry at or before t, hidden before the first. */
+  KIT.loopAt = function (ev, t) {
+    let hit = { state: "hidden", since: 0 };
+    for (const e of (ev && ev.timeline) || []) if (t >= e.t) hit = { state: e.state, since: t - e.t };
+    return hit;
+  };
+
+  const iconsIn = (strip, t) => ((strip && strip.items) || []).map((it) => ease(clamp((t - it.t) / STRIP.pop)));
+
+  KIT.stripLayout = function (strip, loop, t) {
+    const showStrip = !!strip && t >= strip.start && t <= strip.end;
+    const showRing = !!loop && KIT.loopAt(loop, t).state !== "hidden" && t <= loop.end;
+    const n = showStrip ? iconsIn(strip, t).reduce((a, b) => a + b, 0) : 0;
+    const pillW = showStrip ? n * STRIP.icon + Math.max(0, n - 1) * STRIP.gap + 2 * STRIP.pad : 0;
+    const group = pillW + (showRing ? (showStrip ? STRIP.ringGap : 0) + STRIP.ring : 0);
+    const left = (1080 - group) / 2;
+    return { showStrip, showRing, left, pillW,
+      ringX: showStrip ? left + pillW + STRIP.ringGap + STRIP.ring / 2 : 540,
+      fade: strip ? clamp((strip.end - t) / 0.3) : 1 };
+  };
+
+  KIT.ringAt = function (loop, t) {
+    const { state, since } = KIT.loopAt(loop, t);
+    const tl = (loop && loop.timeline) || [];
+    const at = (s) => { const e = tl.find((x) => x.state === s); return e ? e.t : undefined; };
+    const spinFrom = at("spinning") ?? 0, closeAt = at("closing") ?? t;
+    const spun = -90 + (360 * Math.max(0, Math.min(t, closeAt) - spinFrom)) / 1.2;
+    switch (state) {
+      case "opening": return { arc: 300 * ease(clamp(since / 0.4)), rot: -90, scale: 1, opacity: 1 };
+      case "spinning": return { arc: 300, rot: spun, scale: 1, opacity: 1 };
+      case "closing": return { arc: 300 + 60 * ease(clamp(since / 0.4)), rot: spun,
+        scale: 1 + 0.15 * Math.sin(Math.PI * clamp(since / 0.4)), opacity: 1 };
+      case "closed": return { arc: 360, rot: spun, scale: 1, opacity: 1 };
+      case "gone": return { arc: 360, rot: spun, scale: 1, opacity: 1 - clamp(since / 0.3) };
+      default: return { arc: 0, rot: -90, scale: 1, opacity: 0 };
+    }
+  };
+
+  /* {name: Image} for the strip's svgs, drawn in `colour`. Await it before window.READY. */
+  KIT.loadIcons = function (svgs, colour = "#111") {
+    const entries = Object.entries(svgs || {}).map(([name, svg]) => new Promise((ok, fail) => {
+      const img = new Image();
+      img.onload = () => ok([name, img]);
+      img.onerror = () => fail(new Error("icon did not load: " + name));
+      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg.replace(/currentColor/g, colour));
+    }));
+    return Promise.all(entries).then(Object.fromEntries);
+  };
+
+  /* The strip. o.loop: the ring's event, so the pill leaves room for it. */
+  KIT.drawStrip = function (x, t, ev, imgs, o = {}) {
+    const L = KIT.stripLayout(ev, o.loop, t);
+    if (!L.showStrip) return;
+    const pops = iconsIn(ev, t);
+    x.save();
+    x.globalAlpha = L.fade;
+    x.shadowColor = "rgba(0,0,0,0.35)"; x.shadowBlur = 40; x.shadowOffsetY = 16;
+    x.fillStyle = STRIP.pill;
+    x.beginPath(); x.roundRect(L.left, STRIP.top, L.pillW, STRIP.h, STRIP.h / 2); x.fill();
+    x.shadowColor = "transparent";
+    ev.items.forEach((it, i) => {
+      const k = pops[i];
+      if (k <= 0) return;
+      const ix = L.left + STRIP.pad + i * (STRIP.icon + STRIP.gap), iy = STRIP.top + 14;
+      x.save();
+      x.translate(ix + STRIP.icon / 2, iy + STRIP.icon * 0.6); x.scale(k, k); x.translate(-(ix + STRIP.icon / 2), -(iy + STRIP.icon * 0.6));
+      x.drawImage(imgs[it.icon], ix, iy, STRIP.icon, STRIP.icon);
+      x.font = `700 22px ${KIT.STYLE.mono}`; x.fillStyle = "#4A4D52";
+      x.textAlign = "center"; x.textBaseline = "top";
+      x.fillText(it.label, ix + STRIP.icon / 2, iy + STRIP.icon + 2);
+      x.restore();
+    });
+    x.restore();
+  };
+
+  /* The ring. o.strip: the strip's event, for its position; o.accent: a colour other than red. */
+  KIT.drawLoop = function (x, t, ev, o = {}) {
+    const L = KIT.stripLayout(o.strip, ev, t);
+    if (!L.showRing) return;
+    const g = KIT.ringAt(ev, t), r = STRIP.ring / 2 - STRIP.stroke / 2, cy = STRIP.top + STRIP.h / 2;
+    x.save();
+    x.globalAlpha = g.opacity * L.fade;
+    x.translate(L.ringX, cy); x.scale(g.scale, g.scale);
+    x.shadowColor = "rgba(0,0,0,0.45)"; x.shadowBlur = 14; x.shadowOffsetY = 6;
+    x.strokeStyle = o.accent || STRIP.red; x.lineWidth = STRIP.stroke; x.lineCap = "round";
+    const a0 = (g.rot * Math.PI) / 180;
+    x.beginPath(); x.arc(0, 0, r, a0, a0 + (g.arc * Math.PI) / 180); x.stroke();
+    x.restore();
+  };
+
   if (typeof module !== "undefined" && module.exports) module.exports = KIT; else root.KIT = KIT;
 })(typeof window !== "undefined" ? window : globalThis);

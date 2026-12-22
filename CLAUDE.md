@@ -165,6 +165,21 @@ Built once in `fx/overlays.py` (seconds in, one event dict out), drawn by Remoti
   0.3 s a word, at least 1.4 s. One line, up to 7 words and 40 characters. There is no pause in
   the cut: the bubble sits over the next words. It counts as an effect for the 10 s and 3 s rules.
   `tag` colours the label.
+- Icon strip and open-loop ring: black icons on a light pill tell the example story beat by beat,
+  just above the captions (1020 to 1170 px), and a red ring at its right end spins while a question
+  is open and closes on its payoff. Plan keys, not effects:
+  `"icons": [{"first": 12, "icon": "user", "label": "you"}, {"first": 20, "icon": "car", "label":
+  "airport"}]` (each pops in at the start of word `first` and stays until 4 s after the last one;
+  up to 6, labels up to 10 characters, upper-cased) and `"loop": {"open": 3, "close": 88}` (word
+  starts; it must stay open at least 1.4 s). The ring moves hidden, opening, spinning, closing,
+  closed, gone, only through `move_loop` in `fx/overlays.py`. Icons and ring beats count for the
+  10 s rule but not the 3 s rule. Neither may overlap footage or the caption-arrow. Icons: Tabler
+  outline (MIT), vendored in `fx-assets/icons.json` (user, users, car, plane, building, home,
+  phone, mail, inbox, calendar, clock, cash, credit-card, chart-bar, map-pin, world, robot, cpu,
+  server, lock, key, shield, search, file-text, briefcase, school, shopping-cart, truck, heart,
+  diamond, trophy, bulb, message, camera). An unknown name stops the build and suggests close ones.
+  To add icons, put the Tabler name in `WANTED` in `tools/make_icons.py` and run it (it needs npm
+  and the network; builds never do).
 
 Lemo kit in a page: `python tools/lemo_kit.py <page folder>` copies `kit.js` in; the page adds
 `<script src="kit.js"></script>`. In the page's `build.py`, build the events with `fx.overlays`
@@ -175,7 +190,12 @@ with `KIT.drawCounter(x, t, ev, o)`. Focus: `focus_event([(a, b), ...])` in `bui
 `caption_arrow_event(start, total, "SOURCES IN THE CAPTION", load_fx()["caption_arrow"])` and
 `KIT.drawCaptionArrow(x, t, ev, o)`; the page stops drawing its own captions from `ev.start`.
 Viewer bubble: `interjection_event(film_time(film, "job2", "faster", edge="e") + 0.05, "wait, so
-build faster?")` and `KIT.drawInterjection(x, t, ev, o)`. Colours: `film["palette"] = check_palette({...}, "#0B0C0E")`
+build faster?")` and `KIT.drawInterjection(x, t, ev, o)`.
+Icon strip: `strip_event([(t, "car", "airport"), ...], end, load_icons())` and `loop_event(open, close,
+total)` in `build.py`, stored as `film["strip"]` and `film["loop"]`; the page adds
+`<script src="icons.js"></script>` (written by `tools/lemo_kit.py`), awaits
+`KIT.loadIcons(strip.svgs)` before `window.READY`, then draws `KIT.drawStrip(x, t, strip, imgs,
+{loop})` and `KIT.drawLoop(x, t, loop, {strip})`. Colours: `film["palette"] = check_palette({...}, "#0B0C0E")`
 (the page background), `tag=` on the builders, `o.palette` to the draw calls, and
 `KIT.tagColourAt(spans, t, fallback)` for the page's own caption words. `python tools/lemo_kit.py --demo` refreshes the demo page
 in `fx/lemo/demo/`; its stills come from `node core/render/still.mjs <demo> 1.0 3.0` in `LEMO_LIB`.

@@ -262,3 +262,89 @@ def test_interjection_text_limits(text):
 def test_interjection_event_shape():
     ev = interjection_event(3.0, "wait, so build faster?", tag="micron")
     assert (ev["name"], ev["start"], ev["end"], ev["tag"]) == ("interjection", 3.0, 4.4, "micron")
+
+
+# --- icon strip and open-loop ring (issue #16) ---------------------------------------------
+
+from fx.overlays import load_icons, loop_event, loop_timeline, move_loop, strip_event  # noqa: E402
+
+
+def test_hidden_to_opening_allowed():
+    assert move_loop("hidden", "opening") == "opening"
+
+
+def test_opening_to_spinning_allowed():
+    assert move_loop("opening", "spinning") == "spinning"
+
+
+def test_spinning_to_closing_allowed():
+    assert move_loop("spinning", "closing") == "closing"
+
+
+def test_closing_to_closed_allowed():
+    assert move_loop("closing", "closed") == "closed"
+
+
+def test_closed_to_gone_allowed():
+    assert move_loop("closed", "gone") == "gone"
+
+
+@pytest.mark.parametrize("state, to", [("spinning", "opening"), ("hidden", "spinning"), ("gone", "hidden"),
+                                       ("closed", "spinning"), ("dizzy", "opening")])
+def test_backward_and_skipped_moves_refused(state, to):
+    with pytest.raises(OverlayError, match=f"loop: cannot go from {state} to {to}"):
+        move_loop(state, to)
+
+
+def test_loop_timeline_times():
+    tl = loop_timeline(3.0, 10.0, 20.0)
+    assert [(e["t"], e["state"]) for e in tl] == [(3.0, "opening"), (3.4, "spinning"), (10.0, "closing"),
+                                                  (10.4, "closed"), (11.0, "gone")]
+
+
+def test_loop_too_short_is_refused():
+    with pytest.raises(OverlayError, match="closes 0.8 s after it opens"):
+        loop_timeline(3.0, 3.8, 20.0)
+
+
+def test_loop_near_the_end_drops_late_entries():
+    tl = loop_timeline(3.0, 19.5, 20.0)
+    assert "gone" not in [e["state"] for e in tl]
+    assert loop_event(3.0, 19.5, 20.0)["end"] == 20.0
+
+
+def test_loop_must_close_before_the_end():
+    with pytest.raises(OverlayError):
+        loop_timeline(3.0, 20.0, 20.0)
+
+
+def test_unknown_icon_suggests_names():
+    with pytest.raises(OverlayError, match="plane"):
+        strip_event([(1.0, "plain", "vegas")], 5.0, load_icons())
+
+
+@pytest.mark.parametrize("items", [
+    [(float(i), "user", "x") for i in range(7)],
+    [(1.0, "user", "elevenchars")],
+    [(2.0, "user", "you"), (1.0, "car", "airport")],
+])
+def test_strip_limits(items):
+    with pytest.raises(OverlayError):
+        strip_event(items, 9.0, load_icons())
+
+
+def test_strip_event_carries_only_the_icons_used():
+    ev = strip_event([(1.0, "user", "you"), (2.0, "car", "airport")], 6.0, load_icons())
+    assert ev["start"] == 1.0 and ev["end"] == 6.0
+    assert [i["label"] for i in ev["items"]] == ["YOU", "AIRPORT"]
+    assert sorted(ev["svgs"]) == ["car", "user"] and "currentColor" in ev["svgs"]["car"]
+
+
+def test_props_carry_strip_and_loop(tmp_path):
+    (tmp_path / ".fx").mkdir()
+    strip = strip_event([(1.0, "user", "you")], 6.0, load_icons())
+    loop = loop_event(0.5, 3.0, 8.0)
+    props = json.loads(write_props(tmp_path, SEGS, [], [], {}, None, False, strip=strip, loop=loop).read_text())
+    assert props["strip"]["items"][0]["icon"] == "user" and props["loop"]["timeline"][0]["state"] == "opening"
+    props = json.loads(write_props(tmp_path, SEGS, [], [], {}, None, False).read_text())
+    assert props["strip"] is None and props["loop"] is None

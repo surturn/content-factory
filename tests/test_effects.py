@@ -246,3 +246,52 @@ def test_interjection_counts_for_pacing():
     events = resolve_effects({"effects": [bubble()]}, WORDS, SEGS)
     card = FxEvent("floating-card", "proof", 3.45, 4.6, "x", None)
     assert any("within 3s" in p for p in check_effects(events + [card], 8.0))
+
+
+# --- icon strip and open-loop ring (issue #16) ---------------------------------------------
+
+from fx.effects import check_strip, resolve_strip  # noqa: E402
+
+STRIP = {"icons": [{"first": 8, "icon": "user", "label": "you"}, {"first": 9, "icon": "car", "label": "airport"}],
+         "loop": {"open": 1, "close": 10}}
+
+
+def test_icons_map_to_word_starts():
+    strip, loop, pacing = resolve_strip(STRIP, WORDS, SEGS, 8.0)
+    assert [i["t"] for i in strip["items"]] == [4.0, 5.0]
+    assert [e.name for e in pacing].count("icon") == 2 and [e.name for e in pacing].count("loop") == 2
+
+
+def test_strip_end_waits_for_the_loop():
+    strip, loop, _ = resolve_strip({"icons": STRIP["icons"][:1], "loop": {"open": 1, "close": 10}}, WORDS, SEGS, 20.0)
+    assert loop["end"] == pytest.approx(7.4)
+    assert strip["end"] == pytest.approx(8.0)          # last icon 4.0 + 4.0 beats the loop's 7.4
+    strip, _, _ = resolve_strip({"icons": STRIP["icons"][:1]}, WORDS, SEGS, 6.0)
+    assert strip["end"] == 6.0                         # capped at the end of the video
+
+
+def test_no_icons_and_no_loop_is_nothing():
+    assert resolve_strip({}, WORDS, SEGS, 8.0) == (None, None, [])
+
+
+def test_icons_are_exempt_from_the_3s_rule():
+    _, _, pacing = resolve_strip(STRIP, WORDS, SEGS, 8.0)
+    assert not any("within" in p for p in check_effects(pacing, 8.0))
+
+
+def test_strip_bad_icon_names_the_entry():
+    with pytest.raises(EffectError, match="icons 1.*plane"):
+        resolve_strip({"icons": [{"first": 8, "icon": "plain", "label": "x"}]}, WORDS, SEGS, 8.0)
+
+
+def test_strip_may_not_overlap_footage():
+    strip, loop, _ = resolve_strip(STRIP, WORDS, SEGS, 8.0)
+    foot = FxEvent("footage", "proof", 6.0, 7.0, None, None)
+    assert any("icon strip and footage overlap at 6.0s" in p for p in check_strip(strip, loop, [foot]))
+    assert check_strip(strip, loop, []) == []
+
+
+def test_strip_may_not_overlap_the_caption_arrow():
+    strip, loop, _ = resolve_strip(STRIP, WORDS, SEGS, 8.0)
+    arrow = FxEvent("caption-arrow", "transition", 6.5, 8.0, "X", None)
+    assert any("caption-arrow" in p for p in check_strip(strip, loop, [arrow]))

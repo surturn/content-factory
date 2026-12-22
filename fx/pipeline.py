@@ -235,7 +235,8 @@ def bare_props(props: dict) -> dict:
 def write_props(proj: Path, segs: list, cues: list, events: list, look: dict,
                 cut: str | None, matte_ok: bool, extras: list[dict] | None = None,
                 footage: list[dict] | None = None, moods: list = (), tagged: list[dict] = (),
-                focus: list[tuple[float, float]] | None = None) -> Path:
+                focus: list[tuple[float, float]] | None = None,
+                strip: dict | None = None, loop: dict | None = None) -> Path:
     FPS, work = bs.FPS, proj / ".fx"
     info_frames = sum(round(s.length * FPS) for s in segs)
     effects = []
@@ -257,6 +258,9 @@ def write_props(proj: Path, segs: list, cues: list, events: list, look: dict,
         "focus": focus_event(focus, **load_fx()["focus"]) if focus else None,
         # Captions stop where the outro line starts: it repeats what is said (issue #21).
         "captionsUntil": next((e.start for e in events if e.name == "caption-arrow"), None),
+        # The icon strip and the open-loop ring (issue #16), drawn above the captions.
+        "strip": strip,
+        "loop": loop,
     }
     path = work / "props.json"
     path.write_text(json.dumps(props, indent=1, ensure_ascii=False), encoding="utf-8")
@@ -273,7 +277,8 @@ def _tagged(word: dict, spans) -> dict:
 
 def render_remotion(content: Path, proj: Path, raw: Path, segs: list, cues: list, events: list,
                     look: dict, music: Path | None, out: Path, foot: list = (), moods: list = (),
-                    tagged: list[dict] = (), focus: list[tuple[float, float]] = ()) -> str:
+                    tagged: list[dict] = (), focus: list[tuple[float, float]] = (),
+                    strip: dict | None = None, loop: dict | None = None) -> str:
     """Render to `out`. Returns what happened to the cut-out."""
     work = proj / ".fx"
     work.mkdir(exist_ok=True)
@@ -306,7 +311,7 @@ def render_remotion(content: Path, proj: Path, raw: Path, segs: list, cues: list
         shutil.copyfile(cube, work / "fx" / "look.cube")
         look = {**look, "lut": "fx/look.cube"}
     props = write_props(proj, framed, cues, events, look, cut, ok, extras,
-                        stage_footage(content, work, framed, foot), moods, tagged, list(focus))
+                        stage_footage(content, work, framed, foot), moods, tagged, list(focus), strip, loop)
     silent = work / "silent.mp4"
     npx = shutil.which("npx") or "npx"
     stills = {x["still"] for x in extras if "still" in x and not x.get("page")}

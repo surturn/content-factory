@@ -7,8 +7,9 @@ import { lut } from "@remotion/effects/lut";
 import { Counter } from "../src/effects/Counter";
 import { CaptionArrow } from "../src/effects/CaptionArrow";
 import { Interjection } from "../src/effects/Interjection";
+import { IconStrip } from "../src/effects/IconStrip";
 import { focusFilter } from "../src/focus";
-import type { Focus, Fx } from "../src/types";
+import type { Focus, Fx, LoopEv, StripEv } from "../src/types";
 
 const corners = (f: (r: number, g: number, b: number) => number[]) =>
   [0, 1].flatMap((b) => [0, 1].flatMap((g) => [0, 1].map((r) => f(r, g, b).join(" "))));
@@ -26,7 +27,7 @@ const Proof: React.FC<{ kind: "image" | "video" }> = ({ kind }) => (
 
 // Overlay effects (fx/overlays.py events) on plain grey, for tests/test_overlay_render.py.
 const ACCENT = "#ffd400";
-const Overlay: React.FC<{ effects: Fx[]; focus?: Focus | null }> = ({ effects, focus }) => {
+const Overlay: React.FC<{ effects: Fx[]; focus?: Focus | null; strip?: StripEv | null; loop?: LoopEv | null }> = ({ effects, focus, strip, loop }) => {
   const frame = useCurrentFrame();
   return (
   <AbsoluteFill>
@@ -43,6 +44,7 @@ const Overlay: React.FC<{ effects: Fx[]; focus?: Focus | null }> = ({ effects, f
         </Sequence>
       );
     })}
+    <IconStrip strip={strip} loop={loop} />
   </AbsoluteFill>
   );
 };
@@ -52,6 +54,6 @@ registerRoot(() => (
     <Composition id="Proof" component={Proof} width={320} height={320} fps={30} durationInFrames={30}
       defaultProps={{ kind: "image" as const }} />
     <Composition id="Overlay" component={Overlay} width={1080} height={1920} fps={30} durationInFrames={90}
-      defaultProps={{ effects: [] as Fx[], focus: null as Focus | null }} />
+      defaultProps={{ effects: [] as Fx[], focus: null as Focus | null, strip: null as StripEv | null, loop: null as LoopEv | null }} />
   </>
 ));

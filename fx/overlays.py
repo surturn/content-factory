@@ -8,6 +8,7 @@ the renderers only look values up by time.
 """
 from __future__ import annotations
 
+import difflib
 import json
 import math
 import re
@@ -271,3 +272,83 @@ def interjection_event(start: float, text: str, tag: str | None = None) -> dict:
         raise OverlayError(f"interjection is {len(text)} characters; at most {MAX_BUBBLE_CHARS}")
     return {"name": "interjection", "start": round(start, 3), "end": round(start + interjection_hold(text), 3),
             "text": text, "tag": tag}
+
+
+# --- icon strip and open-loop ring (issue #16) ---------------------------------------------
+
+ICONS = Path(__file__).resolve().parents[1] / "fx-assets" / "icons.json"   # tools/make_icons.py
+MAX_ICONS = 6
+MAX_ICON_LABEL = 10
+
+
+def load_icons() -> dict:
+    """{name: svg} of the vendored Tabler outline icons."""
+    return json.loads(ICONS.read_text(encoding="utf-8"))
+
+
+def strip_event(items: list[tuple[float, str, str]], end: float, icons: dict) -> dict:
+    """A light pill of black icons that tells the example story beat by beat. items are
+    (t, icon, label): each icon pops in at t and stays until `end`."""
+    if len(items) > MAX_ICONS:
+        raise OverlayError(f"{len(items)} icons; at most {MAX_ICONS} fit across the frame")
+    for (a, *_), (b, *_) in zip(items, items[1:]):
+        if b < a:
+            raise OverlayError(f"icons out of time order: one at {b:.1f}s comes after one at {a:.1f}s")
+    for _, icon, label in items:
+        if icon not in icons:
+            close = difflib.get_close_matches(icon, icons, n=5, cutoff=0.4)
+            hint = f"close: {', '.join(close)}" if close else "see fx-assets/icons.json"
+            raise OverlayError(f"unknown icon {icon!r}; {hint} (add one with tools/make_icons.py)")
+        if len(label) > MAX_ICON_LABEL:
+            raise OverlayError(f"icon label {label!r} is {len(label)} characters; at most {MAX_ICON_LABEL}")
+    return {"name": "icon-strip", "start": round(items[0][0], 3), "end": round(end, 3),
+            "items": [{"t": round(t, 3), "icon": icon, "label": label.upper()} for t, icon, label in items],
+            "svgs": {icon: icons[icon] for _, icon, _ in items}}
+
+
+# The ring: one status type, one function that moves it (copied from fx/status.py).
+LOOP_STATES = ("hidden", "opening", "spinning", "closing", "closed", "gone")
+LOOP_MOVES = {
+    "hidden": {"opening"},
+    "opening": {"spinning"},
+    "spinning": {"closing"},
+    "closing": {"closed"},
+    "closed": {"gone"},
+    "gone": set(),
+}
+LOOP_DRAW = 0.4    # s to draw the ring in, and to close it
+LOOP_HOLD = 1.0    # s from the close until it fades
+LOOP_FADE = 0.4    # s it takes to go
+MIN_OPEN = 1.4     # s from open to close: draw-in plus at least 1 s of spinning
+
+
+def move_loop(state: str, to: str) -> str:
+    """The ring's next state; refuses any move not in LOOP_MOVES. No state moves back."""
+    if to not in LOOP_MOVES.get(state, set()):
+        raise OverlayError(f"loop: cannot go from {state} to {to}")
+    return to
+
+
+def loop_timeline(open_t: float, close_t: float, total: float) -> list[dict]:
+    """[{t, state}] from hidden to gone, built only through move_loop. Entries past the end
+    of the video are left out."""
+    if open_t < 0 or close_t >= total:
+        raise OverlayError(f"loop opens at {open_t:.1f}s and closes at {close_t:.1f}s; "
+                           f"both must be inside the video (0 to {total:.1f}s)")
+    if close_t < open_t + MIN_OPEN:
+        raise OverlayError(f"loop closes {close_t - open_t:.1f} s after it opens; "
+                           f"it must stay open at least {MIN_OPEN} s")
+    state, timeline = "hidden", []
+    for t, to in ((open_t, "opening"), (open_t + LOOP_DRAW, "spinning"), (close_t, "closing"),
+                  (close_t + LOOP_DRAW, "closed"), (close_t + LOOP_HOLD, "gone")):
+        state = move_loop(state, to)
+        if t < total:
+            timeline.append({"t": round(t, 3), "state": state})
+    return timeline
+
+
+def loop_event(open_t: float, close_t: float, total: float) -> dict:
+    """A red ring that spins while a question is open and closes on its payoff."""
+    return {"name": "loop", "start": round(open_t, 3),
+            "end": round(min(total, close_t + LOOP_HOLD + LOOP_FADE), 3),
+            "timeline": loop_timeline(open_t, close_t, total)}

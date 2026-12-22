@@ -17,7 +17,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from fx.overlays import caption_arrow_event, counter_event, focus_event, interjection_event, load_fx  # noqa: E402
+from fx.overlays import (caption_arrow_event, counter_event, focus_event, interjection_event, load_fx,  # noqa: E402
+                         load_icons, loop_event, strip_event)
 
 KIT = ROOT / "fx" / "lemo" / "kit.js"
 DEMO = ROOT / "fx" / "lemo" / "demo"
@@ -33,18 +34,31 @@ def demo_events() -> list[dict]:
     ]
 
 
+def demo_strip() -> tuple[dict, dict]:
+    """The demo's icon strip and ring (top-level, like props.json's strip and loop)."""
+    strip = strip_event([(0.3, "user", "you"), (0.8, "car", "airport"), (1.3, "plane", "vegas"),
+                         (1.8, "diamond", "ring")], 4.0, load_icons())
+    return strip, loop_event(0.2, 3.0, 4.0)
+
+
 def copy_kit(folder: Path) -> Path:
+    """kit.js and icons.js (window.ICONS, every vendored icon) into a page folder."""
     if not folder.is_dir():
         sys.exit(f"not a folder: {folder}")
     dst = folder / "kit.js"
     shutil.copyfile(KIT, dst)
+    icons = json.dumps(load_icons(), ensure_ascii=False)
+    (folder / "icons.js").write_text(f"window.ICONS = {icons};\n", encoding="utf-8")
     return dst
 
 
 def write_demo() -> None:
     copy_kit(DEMO)
     events = json.dumps(demo_events(), ensure_ascii=False)
-    (DEMO / "events.js").write_text(f"window.EVENTS = {events};\n", encoding="utf-8")
+    strip, loop = demo_strip()
+    (DEMO / "events.js").write_text(f"window.EVENTS = {events};\n"
+                                    f"window.STRIP = {json.dumps(strip, ensure_ascii=False)};\n"
+                                    f"window.LOOP = {json.dumps(loop)};\n", encoding="utf-8")
 
 
 def main() -> None:
