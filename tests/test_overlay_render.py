@@ -45,3 +45,10 @@ def test_arrow_is_drawn_at_the_tip(tmp_path):
     tx, ty = ev["curve"][-1]
     r, g, b = im.getpixel((tx + 6, ty - 20))           # on the shaft, just above the tip
     assert r > 180 and g < 110 and b < 110, (r, g, b)
+
+
+def test_bubble_renders(tmp_path):
+    ev = {"name": "interjection", "start": 0.0, "end": 2.0, "text": "wait, so build faster?", "tag": None}
+    im = still(tmp_path, {"effects": [ev]}, 30)
+    r, g, b = im.getpixel((300, 858))                    # top padding of the bubble
+    assert all(abs(c - v) < 12 for c, v in zip((r, g, b), (0xE9, 0xE9, 0xEB))), (r, g, b)

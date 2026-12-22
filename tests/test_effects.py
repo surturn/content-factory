@@ -205,3 +205,44 @@ def test_only_one_caption_arrow():
     a = FxEvent("caption-arrow", "transition", 6.0, 8.0, "X", None)
     b = FxEvent("caption-arrow", "transition", 6.5, 8.0, "Y", None)
     assert any("one caption-arrow" in p for p in check_effects([a, b], 8.0))
+
+
+# --- interjection (issue #19) --------------------------------------------------------------
+
+def bubble(**kw):
+    return {"name": "interjection", "intent": "pattern-break", "after": 8,
+            "text": "wait, so build faster?", **kw}
+
+
+def test_interjection_starts_after_its_word():
+    [e] = resolve_effects({"effects": [bubble()]}, WORDS, SEGS)
+    assert (e.start, e.end) == (4.45, 5.85)
+
+
+@pytest.mark.parametrize("key", ["first", "last"])
+def test_interjection_refuses_first(key):
+    with pytest.raises(EffectError, match="interjection.*after"):
+        resolve_effects({"effects": [bubble(**{key: 8})]}, WORDS, SEGS)
+
+
+def test_interjection_needs_after():
+    plan = bubble()
+    del plan["after"]
+    with pytest.raises(EffectError, match="interjection.*after"):
+        resolve_effects({"effects": [plan]}, WORDS, SEGS)
+
+
+def test_interjection_after_a_cut_word_is_named():
+    with pytest.raises(EffectError, match="interjection.*word 5"):
+        resolve_effects({"effects": [bubble(after=5)]}, WORDS, SEGS)
+
+
+def test_interjection_eight_words_is_refused():
+    with pytest.raises(EffectError, match="interjection"):
+        resolve_effects({"effects": [bubble(text="one two three four five six seven eight")]}, WORDS, SEGS)
+
+
+def test_interjection_counts_for_pacing():
+    events = resolve_effects({"effects": [bubble()]}, WORDS, SEGS)
+    card = FxEvent("floating-card", "proof", 3.45, 4.6, "x", None)
+    assert any("within 3s" in p for p in check_effects(events + [card], 8.0))

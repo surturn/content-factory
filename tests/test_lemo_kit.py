@@ -51,3 +51,9 @@ def test_demo_focus_blurs_the_pattern(tmp_path):
 def test_demo_draws_the_arrow(tmp_path):
     im = demo_still(tmp_path, 3.5)
     assert close(im.getpixel((244, 1516)), (0x4D, 0xA3, 0xFF), tol=60)   # just above the tip, tag colour
+
+
+@pytest.mark.skipif(not LEMO, reason="LEMO_LIB is not set")
+def test_demo_draws_the_bubble(tmp_path):
+    im = demo_still(tmp_path, 1.5)
+    assert close(im.getpixel((300, 858)), (0xE9, 0xE9, 0xEB), tol=16)

@@ -247,3 +247,27 @@ def caption_arrow_event(start: float, total: float, text: str, cfg: dict, tag: s
     return {"name": "caption-arrow", "start": round(start, 3), "end": round(total, 3), "text": text,
             "tag": tag, "draw": cfg["draw"], "size": cfg["size"], "text_y": cfg["text_y"],
             **arrow_path(text, cfg)}
+
+
+# --- interjection (issue #19): a viewer's question pops up between spoken lines -----------
+
+MAX_BUBBLE_WORDS = 7
+MAX_BUBBLE_CHARS = 40
+
+
+def interjection_hold(text: str) -> float:
+    """Seconds the bubble stays up: long enough to read, at least 1.4 s."""
+    return round(max(1.4, 0.3 * len(text.split())), 3)
+
+
+def interjection_event(start: float, text: str, tag: str | None = None) -> dict:
+    """A grey "viewer" chat bubble with `text`, from `start` for interjection_hold(text)."""
+    words = len(text.split())
+    if not text.strip() or "\n" in text:
+        raise OverlayError(f"interjection text must be one line, not {text!r}")
+    if words > MAX_BUBBLE_WORDS:
+        raise OverlayError(f"interjection has {words} words; at most {MAX_BUBBLE_WORDS}, or it is not read in time")
+    if len(text) > MAX_BUBBLE_CHARS:
+        raise OverlayError(f"interjection is {len(text)} characters; at most {MAX_BUBBLE_CHARS}")
+    return {"name": "interjection", "start": round(start, 3), "end": round(start + interjection_hold(text), 3),
+            "text": text, "tag": tag}

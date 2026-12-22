@@ -11,7 +11,7 @@
   // The Visual Investigation page's look (Ep4 v6 to Ep7). Override per call with `o`.
   KIT.STYLE = {
     bg: "#0B0C0E", ink: "#ECEAE4", dim: "#8B9097", accent: "#FF4A2E",
-    heavy: '"Arial Black", sans-serif', mono: "Consolas, monospace",
+    heavy: '"Arial Black", sans-serif', mono: "Consolas, monospace", sans: "Arial, sans-serif",
   };
 
   const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
@@ -154,6 +154,63 @@
       ev.head.forEach(([hx, hy], i) => (i === 0 ? x.moveTo(hx, hy) : x.lineTo(hx, hy)));
       x.stroke();
     }
+    x.restore();
+  };
+
+  /* Ease out with a small overshoot, for things that pop in. */
+  KIT.easeOutBack = function (v) {
+    const c1 = 1.70158, c3 = c1 + 1;
+    return 1 + c3 * Math.pow(v - 1, 3) + c1 * Math.pow(v - 1, 2);
+  };
+
+  /* Lines of `text` no wider than `max` at the current font. */
+  const wrap = (x, text, max) => {
+    const lines = [];
+    for (const word of text.split(" ")) {
+      const line = lines.length ? `${lines[lines.length - 1]} ${word}` : word;
+      if (lines.length && x.measureText(line).width <= max) lines[lines.length - 1] = line;
+      else lines.push(word);
+    }
+    return lines;
+  };
+
+  /* Interjection (issue #19): a grey "viewer" chat bubble, left edge at 8%, top at 44%. */
+  KIT.drawInterjection = function (x, t, ev, o = {}) {
+    if (!live(ev, t)) return;
+    const S = KIT.STYLE, W = x.canvas.width, H = x.canvas.height;
+    const label = KIT.colour(o.palette, ev.tag, S.dim);
+    const left = 0.08 * W, top = 0.44 * H, padX = 40, padY = 28, size = 56, lead = size * 1.15;
+    x.save();
+    x.font = `700 ${size}px ${S.sans}`;
+    const lines = wrap(x, ev.text, 0.72 * W - 2 * padX);
+    const w = Math.max(...lines.map((l) => x.measureText(l).width)) + 2 * padX;
+    const h = lines.length * lead + 2 * padY;
+    const k = KIT.easeOutBack(seg(t, ev.start, 0.25));
+    x.globalAlpha = Math.min(seg(t, ev.start, 0.12), clamp((ev.end - t) / 0.2));
+    // Pop in from the bubble's bottom left corner, where the tail is.
+    x.translate(left, top + h);
+    x.rotate((-2 * (1 - Math.min(1, k)) * Math.PI) / 180);
+    x.scale(0.6 + 0.4 * k, 0.6 + 0.4 * k);
+    x.translate(-left, -(top + h));
+    x.font = `600 24px ${S.sans}`; x.fillStyle = label;
+    x.textAlign = "left"; x.textBaseline = "alphabetic";
+    if ("letterSpacing" in x) x.letterSpacing = "3px";
+    x.fillText("VIEWER", left + 6, top - 12);
+    if ("letterSpacing" in x) x.letterSpacing = "0px";
+    x.shadowColor = "rgba(0,0,0,0.35)"; x.shadowBlur = 40; x.shadowOffsetY = 18;
+    x.fillStyle = "#E9E9EB";
+    x.beginPath();
+    x.roundRect(left, top, w, h, 44);
+    x.fill();
+    x.shadowColor = "transparent";
+    x.beginPath();   // the tail, bottom left
+    x.moveTo(left + 10, top + h - 34);
+    x.bezierCurveTo(left + 10, top + h - 16, left + 2, top + h - 6, left - 8, top + h);
+    x.bezierCurveTo(left + 10, top + h, left + 24, top + h - 6, left + 32, top + h - 20);
+    x.closePath();
+    x.fill();
+    x.font = `700 ${size}px ${S.sans}`; x.fillStyle = "#111111"; x.textBaseline = "middle";
+    lines.forEach((l, i) => x.fillText(l, left + padX, top + padY + lead * (i + 0.5)));
     x.restore();
   };
 

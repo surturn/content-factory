@@ -6,6 +6,7 @@ import { colorCorrection } from "@remotion/effects/color-correction";
 import { lut } from "@remotion/effects/lut";
 import { Counter } from "../src/effects/Counter";
 import { CaptionArrow } from "../src/effects/CaptionArrow";
+import { Interjection } from "../src/effects/Interjection";
 import { focusFilter } from "../src/focus";
 import type { Focus, Fx } from "../src/types";
 
@@ -37,6 +38,7 @@ const Overlay: React.FC<{ effects: Fx[]; focus?: Focus | null }> = ({ effects, f
         <Sequence key={i} from={from} durationInFrames={frames}>
           {e.name === "caption-arrow" && <CaptionArrow text={e.text ?? ""} curve={e.curve ?? []} head={e.head ?? []}
             textBox={e.text_box ?? [90, 1101, 990, 1202]} size={e.size ?? 84} draw={e.draw ?? 0.5} accent={e.accent ?? ACCENT} />}
+          {e.name === "interjection" && <Interjection text={e.text ?? ""} frames={frames} accent={e.accent} />}
           {e.name === "counter" && <Counter steps={e.steps ?? []} label={e.label} start={e.start} frames={frames} accent={e.accent ?? ACCENT} />}
         </Sequence>
       );

@@ -241,3 +241,24 @@ def test_props_stop_captions_at_the_arrow(tmp_path):
     assert fx["curve"][-1] == [238, 1536] and fx["end"] == 8.0
     empty = json.loads(write_props(tmp_path, SEGS, [], [], {}, None, False).read_text())
     assert empty["captionsUntil"] is None
+
+
+# --- interjection (issue #19): a viewer's question pops up between spoken lines -----------
+
+from fx.overlays import interjection_event, interjection_hold  # noqa: E402
+
+
+def test_interjection_holds_long_enough_to_read():
+    assert interjection_hold("wait, so build faster?") == 1.4
+    assert interjection_hold("one two three four five six") == pytest.approx(1.8)
+
+
+@pytest.mark.parametrize("text", ["", "one two three four five six seven eight", "x" * 41, "wait,\nwhat?"])
+def test_interjection_text_limits(text):
+    with pytest.raises(OverlayError):
+        interjection_event(3.0, text)
+
+
+def test_interjection_event_shape():
+    ev = interjection_event(3.0, "wait, so build faster?", tag="micron")
+    assert (ev["name"], ev["start"], ev["end"], ev["tag"]) == ("interjection", 3.0, 4.4, "micron")
