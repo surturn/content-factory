@@ -83,3 +83,46 @@ def test_failed_upload_is_reported_and_deleted(tmp_path):
         with uploaded(SimpleNamespace(files=files), tmp_path / "v.mp4", sleep=lambda _: None):
             pass
     assert files.deleted == ["files/1"]
+
+
+def test_a_timeout_is_retried_then_the_next_model_is_tried():
+    import httpx2 as httpx
+    from fx.gemini import ask
+    calls, waits, said = [], [], []
+
+    def call(model):
+        calls.append(model)
+        if model == "new":
+            raise httpx.ReadTimeout("stalled")
+        return "answer"
+    assert ask(call, ["new", "old"], sleep=waits.append, log=said.append) == ("answer", "old")
+    assert calls == ["new", "new", "new", "old"]
+    assert waits == [10, 20]
+    assert "did not answer (ReadTimeout)" in said[0]
+
+
+def test_every_model_timing_out_is_an_error_not_a_hang():
+    import httpx2 as httpx
+    from fx.gemini import ask
+
+    def call(model):
+        raise httpx.ConnectError("no route")
+    with pytest.raises(GeminiError, match="did not answer: ConnectError"):
+        ask(call, ["a", "b"], sleep=lambda _: None, log=lambda _: None)
+
+
+def test_client_requests_give_up_after_the_timeout(monkeypatch):
+    from google import genai
+    from fx import gemini
+    seen = {}
+    monkeypatch.setattr(genai, "Client", lambda **kw: seen.update(kw) or "client")
+    assert gemini.client("k") == "client"
+    assert seen["http_options"].timeout == gemini.HTTP_TIMEOUT * 1000
+    assert 120 <= gemini.HTTP_TIMEOUT <= 600
+
+
+def test_upload_reports_its_steps(tmp_path):
+    said = []
+    with uploaded(SimpleNamespace(files=FakeFiles()), tmp_path / "v.mp4", sleep=lambda _: None, log=said.append):
+        pass
+    assert said[0].startswith("uploading v.mp4") and "process" in said[1]

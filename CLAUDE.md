@@ -553,6 +553,17 @@ loops" and bymoussari "caption selling" (both -14.2 LUFS, no gap between words o
 hon_walubengo (b-roll cut on the first word of the phrase it shows, one cut per word in the hook,
 long takes after, "Now," opening each section).
 
+**Gemini plan (approved 22 Dec, free tier only).** Issues #35 to #40, all `coder:claude`. The free
+key has no Google Search grounding and no image generation, so claim checks use Claude's web search
+and Firecrawl with Gemini only reading the pages, and missing pictures come from vidIQ on Sydney's yes.
+Done: #35 shared client `fx/gemini.py` with the send guard (PR #41) and #42 the hang fix (PR #43:
+300 s HTTP timeout, timeouts retried like a 503, progress lines in `review.py`). Next, in order: #36
+claim checks, #37 required review in the QC gate, #39 stock pre-screen, #38 reel breakdowns, #40
+voice test. First live review: Ep4 `exports/ep4-v7.review.md` (22 Dec). Its severity-7 note was
+wrong (it called the real "Claude Fable 5.2" and "Dec 8, 2026" made up, past Gemini's knowledge);
+worth a look: header in the top 150 px, map labels in the bottom 384 px, small "PROMPT TO CLAUDE"
+text at 00:25. A 41 MB upload takes 50 to 110 s here, and Gemini answered 503 "high demand" often.
+
 **Planned, not built**
 - Google Flow prompt handoff (prompts in the episode's `work/assets-needed/<video>.md`,
   files saved in the episode folder).

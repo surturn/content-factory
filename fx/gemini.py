@@ -20,6 +20,8 @@ from fx.stock import api_key
 
 KEY_NAMES = ("GOOGLE_API_KEY", "google_api_key", "GEMINI_API_KEY")
 UPLOAD_WAIT = 300        # seconds to wait for an upload to become usable
+HTTP_TIMEOUT = 300       # seconds one request may take; a 41 MB upload took 106 s on 22 Dec.
+                         # Without it a stalled connection hangs forever (issue #42).
 BUSY = (429, 503)        # Gemini is overloaded or the free quota is spent: wait, then another model
 TRIES = 3                # per model
 MODELS_TRIED = 3         # Flash models tried before giving up
@@ -88,9 +90,23 @@ def pick_model(names: list[str], wanted: str | None = None) -> str:
     return candidates(names, wanted)[0]
 
 
+def transient() -> tuple[type[Exception], ...]:
+    """Network errors worth retrying: a request that timed out or could not connect.
+    google-genai 3.9 talks through httpx2 (a fork with its own classes); httpx is an option."""
+    import importlib
+    found = []
+    for name in ("httpx2", "httpx"):
+        try:
+            lib = importlib.import_module(name)
+        except ImportError:
+            continue
+        found += [lib.TimeoutException, lib.ConnectError]
+    return tuple(found)
+
+
 def ask(call, models: list[str], sleep=time.sleep, log=print) -> tuple[Any, str]:
-    """call(model) until one answers. A busy answer (429, 503) is retried with a growing
-    wait, then the next model is tried. Any other error stops at once."""
+    """call(model) until one answers. A busy answer (429, 503) or a timeout is retried with
+    a growing wait, then the next model is tried. Any other error stops at once."""
     from google.genai import errors
 
     last = None
@@ -103,22 +119,29 @@ def ask(call, models: list[str], sleep=time.sleep, log=print) -> tuple[Any, str]
                     raise GeminiError(f"{model} answered {e.code}: {e.message}") from None
                 last = f"{model} answered {e.code}: {e.message}"
                 log(f"{model} busy ({e.code}), try {attempt} of {TRIES}")
-                if attempt < TRIES:
-                    sleep(10 * attempt)
+            except transient() as e:
+                last = f"{model} did not answer: {type(e).__name__}"
+                log(f"{model} did not answer ({type(e).__name__}), try {attempt} of {TRIES}")
+            if attempt < TRIES:
+                sleep(10 * attempt)
     raise GeminiError(f"every model was busy; last: {last}")
 
 
 def client(key: str):
-    """A google-genai client for the key."""
+    """A google-genai client for the key, whose requests give up after HTTP_TIMEOUT seconds."""
     from google import genai
-    return genai.Client(api_key=key)
+    from google.genai import types
+    return genai.Client(api_key=key, http_options=types.HttpOptions(timeout=HTTP_TIMEOUT * 1000))
 
 
 @contextmanager
-def uploaded(gclient, path: Path, sleep=time.sleep) -> Iterator[Any]:
+def uploaded(gclient, path: Path, sleep=time.sleep, log=lambda _: None) -> Iterator[Any]:
     """Upload a file, wait until Gemini can use it, and delete it afterwards, whatever happens.
     Callers check_sendable() first; an upload expires by itself after 48 hours anyway."""
+    log(f"uploading {Path(path).name} ({Path(path).stat().st_size / 1e6:.1f} MB)"
+        if Path(path).exists() else f"uploading {Path(path).name}")
     upload = gclient.files.upload(file=str(path))
+    log("uploaded, waiting for Gemini to process it")
     try:
         waited = 0
         while upload.state and upload.state.name == "PROCESSING":
