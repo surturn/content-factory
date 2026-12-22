@@ -515,6 +515,12 @@ timeline is the tag `archive/shared-timeline` (restore:
   the off-screen call and are unused.
   Ep6's folder still holds the byte-identical copy of Ep4's Rongai take 20261212_195802 (where it belongs is
   Sydney's call).
+- **Daily Posts** (`content/Daily Posts/`, 22 to 23 Dec): three carousels from the 22 Dec Content Briefs
+  (Claude Opus 5.6 + 3D Builds, OpenAI GPT-Ada, Google Antigravity mobile), 1080x1350 PNG and MP4 slides plus
+  `exports/<name>.post.md`. Built with `_kit/` (`node _kit/render.mjs "<episode>"`; `carousel.html` draws the slide,
+  a `media` slide with `video` gets the clip laid in by ffmpeg, no sound). Sydney's calls (23 Dec): no UNVERIFIED
+  stamps, no analogies (the brief's Analogy field is ignored), own words minimal, lead with the real use case.
+  Clips in each `work/stock/clips/` were downloaded on Sydney's yes. Not posted; reposted clips risk copyright claims.
 - **Making AI Personal Ep1, Why ME Reel1**: hand-made, done. **Assetflow Ep1**: one WAV, nothing
   started.
 
