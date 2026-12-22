@@ -33,3 +33,15 @@ def test_demo_renders_a_counter(tmp_path):
     assert im.size == (1080, 1920)
     assert max(im.getpixel((300, 600))) < 30           # inside the slab, above the digits
     assert close(im.getpixel((540, 806)), (0x4D, 0xA3, 0xFF))   # the underline, in the tag colour
+
+
+def edge_step(im):
+    """Brightness difference across a sharp edge of the demo's test pattern."""
+    return abs(sum(im.getpixel((596, 1500))) - sum(im.getpixel((604, 1500))))
+
+
+@pytest.mark.skipif(not LEMO, reason="LEMO_LIB is not set")
+def test_demo_focus_blurs_the_pattern(tmp_path):
+    sharp, soft = demo_still(tmp_path / "a", 0.1), demo_still(tmp_path / "b", 2.0)
+    assert edge_step(soft) < edge_step(sharp) / 2
+    assert sum(soft.getpixel((60, 1860))) < sum(sharp.getpixel((60, 1860)))   # darker too

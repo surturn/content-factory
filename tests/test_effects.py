@@ -152,3 +152,26 @@ def test_tag_on_photo_wall_is_refused():
 def test_tag_words_map_to_film_time():
     plan = {"palette": {"micron": "#4da3ff"}, "tag_words": [{"first": 8, "last": 10, "tag": "micron"}]}
     assert resolve_tag_words(plan, WORDS, SEGS) == [{"start": 4.0, "end": 6.4, "color": "#4da3ff"}]
+
+
+# --- focus (issue #20) ---------------------------------------------------------------------
+
+from fx.effects import focus_spans  # noqa: E402
+
+
+def card(name="floating-card", **kw):
+    return {"effects": [{"name": name, "intent": "proof", "first": 8, "last": 10, "text": "X",
+                         **({"from": 0, "to": 9} if name == "counter" else {}), **kw}]}
+
+
+@pytest.mark.parametrize("name", ["floating-card", "counter"])
+def test_focus_only_on_cards_and_counters(name):
+    [e] = resolve_effects(card(name, focus=True), WORDS, SEGS)
+    assert e.extra["focus"] is True
+    with pytest.raises(EffectError, match="text-behind.*focus"):
+        resolve_effects(card("text-behind", focus=True), WORDS, SEGS)
+
+
+def test_focus_spans_follow_the_card():
+    events = resolve_effects(card(focus=True), WORDS, SEGS) + resolve_effects(card(), WORDS, SEGS)
+    assert focus_spans(events) == [(4.0, 6.4)]

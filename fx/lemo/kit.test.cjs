@@ -31,3 +31,12 @@ test("tagColourAt gives the span colour inside and the fallback outside", () => 
   assert.equal(KIT.tagColourAt(spans, 1.5, "#eceae4"), "#4da3ff");
   assert.equal(KIT.tagColourAt(spans, 2.5, "#eceae4"), "#eceae4");
 });
+
+test("lerpAt is 0 outside, 1 on the hold and linear on a ramp", () => {
+  const keys = [[2, 0], [2.3, 1], [4.7, 1], [5, 0]];
+  assert.equal(KIT.lerpAt(keys, 1), 0);
+  assert.equal(KIT.lerpAt(keys, 3), 1);
+  assert.ok(Math.abs(KIT.lerpAt(keys, 2.15) - 0.5) < 1e-9);
+  assert.equal(KIT.lerpAt(keys, 6), 0);
+  assert.equal(KIT.lerpAt([], 3), 0);
+});
