@@ -1,8 +1,9 @@
-export type Cue = { start: number; end: number; words: { t: number; text: string; em: boolean }[] };
+export type Cue = { start: number; end: number; words: { t: number; text: string; em: boolean; color?: string }[] };   // color: a tagged word (#18)
 export type Fx = {
   name: string; start: number; end: number; text?: string; headTop?: number; assets?: string[]; still?: string;
   hand?: { dir: string; frames: number };
   label?: string; tag?: string | null; steps?: [number, string][];   // counter (fx/overlays.py)
+  accent?: string;   // a tagged effect's palette colour (#18)
 };
 export type Look = {
   backdrop: "original" | "darken" | "soft" | "dim" | "color" | "image";

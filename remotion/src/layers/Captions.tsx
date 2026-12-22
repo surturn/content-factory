@@ -25,7 +25,8 @@ export const Captions: React.FC<{ cues: Cue[]; accent: string; bottomAt?: number
           <span key={i} style={{
             fontFamily: w.em ? serif : sans, fontStyle: w.em ? "italic" : "normal",
             fontWeight: w.em ? 700 : 800, fontSize: w.em ? 90 : 78,
-            color: i === spoken ? accent : "#fff",
+            // A tagged word (#18) lights up in its colour; a tagged emphasis word keeps it.
+            color: i === spoken ? (w.color ?? accent) : (w.em && w.color ? w.color : "#fff"),
           }}>{w.em ? w.text : w.text.toUpperCase()}</span>
         ))}
       </div>

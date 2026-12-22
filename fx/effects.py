@@ -4,7 +4,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from fx.overlays import OverlayError, counter_event
+from fx.overlays import OverlayError, check_palette, counter_event, load_fx, tag_colour, tag_spans
 
 # name: (natural seconds, does it stretch to cover the chosen words)
 SCREEN = {
@@ -16,6 +16,8 @@ SCREEN = {
 }
 SECONDS = {name: seconds for name, (seconds, _) in SCREEN.items()}
 NAMES = ("text-behind", "floating-card", "zoom-through", "counter", *SCREEN)
+# Effects that can take a palette colour with "tag" (issue #18). #19, #21 and #23 add theirs.
+TAGGABLE = ("text-behind", "floating-card", "counter")
 NEEDS_TEXT = ("text-behind", "floating-card", "retro-print")
 NEEDS_PICTURES = ("photo-wall", "scroll-up", "collage", "phone-showcase", "room", "canvas-flip")
 # These hide the speaker; together they may take at most a fifth of the video.
@@ -84,6 +86,7 @@ def word_span(label: str, entry: dict, words: list[dict], segs: list) -> tuple[f
 
 def resolve_effects(plan: dict, words: list[dict], segs: list) -> list[FxEvent]:
     total = segs[-1].at + segs[-1].length if segs else 0.0
+    palette = _palette(plan)
     events = []
     for fx in plan.get("effects", []):
         name, intent, text = fx.get("name"), fx.get("intent"), fx.get("text")
@@ -106,6 +109,10 @@ def resolve_effects(plan: dict, words: list[dict], segs: list) -> list[FxEvent]:
         if page and Path(page).suffix.lower() not in PICTURES:
             raise EffectError(f"{name}: page is not a picture: {page}")
 
+        tag = fx.get("tag")
+        if tag is not None and name not in TAGGABLE:
+            raise EffectError(f"{name}: takes no tag; tags colour {', '.join(TAGGABLE)}")
+
         start, end = word_span(name, fx, words, segs)
         extra: dict = {}
         if name == "counter":
@@ -117,9 +124,36 @@ def resolve_effects(plan: dict, words: list[dict], segs: list) -> list[FxEvent]:
             end = max(end, start + seconds) if stretches else start + seconds
         else:
             end = max(end, start + MIN_HOLD)
+        if tag is not None:
+            try:
+                extra = {**extra, "accent": tag_colour(tag, palette, "")}
+            except OverlayError as e:
+                raise EffectError(f"{name}: {e}") from None
         events.append(FxEvent(name, intent, round(start, 3), round(min(end, total), 3),
                               text, fx.get("asset"), assets, page, extra))
     return sorted(events, key=lambda e: e.start)
+
+
+def _palette(plan: dict) -> dict:
+    try:
+        return check_palette(plan.get("palette", {}), load_fx()["palette_ground"])
+    except OverlayError as e:
+        raise EffectError(str(e)) from None
+
+
+def resolve_tag_words(plan: dict, words: list[dict], segs: list) -> list[dict]:
+    """The plan's tag_words as film-time spans: [{start, end, color}], for caption colours."""
+    palette, spans = _palette(plan), []
+    for number, entry in enumerate(plan.get("tag_words", []), 1):
+        label = f"tag_words {number}"
+        if "first" not in entry or "tag" not in entry:
+            raise EffectError(f'{label}: needs "first" and "tag"')
+        start, end = word_span(label, entry, words, segs)
+        spans.append((start, end, entry["tag"]))
+    try:
+        return tag_spans(spans, palette)
+    except OverlayError as e:
+        raise EffectError(f"tag_words: {e}") from None
 
 
 def _counter(fx: dict, words: list[dict], start: float, end: float) -> tuple[float, dict]:

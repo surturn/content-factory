@@ -76,6 +76,7 @@
     "beat_snap": true
   },
   "fx": {
+    "palette_ground": "#10141f",
     "matte_model": "birefnet",
     "smooth": 0.5,
     "choke": 3,

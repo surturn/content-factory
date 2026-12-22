@@ -18,3 +18,16 @@ test("stepAt holds the earlier step between two", () => {
 test("stepAt holds the last step after it", () => {
   assert.strictEqual(KIT.stepAt([[1, "+0"], [2, "+5"]], 9), "+5");
 });
+
+test("colour falls back with no tag and throws on an unknown one", () => {
+  const pal = { micron: "#4da3ff" };
+  assert.equal(KIT.colour(pal, null, "#ff4a2e"), "#ff4a2e");
+  assert.equal(KIT.colour(pal, "micron", "#ff4a2e"), "#4da3ff");
+  assert.throws(() => KIT.colour(pal, "nvidia", "#ff4a2e"), /micron/);
+});
+
+test("tagColourAt gives the span colour inside and the fallback outside", () => {
+  const spans = [{ start: 1, end: 2, color: "#4da3ff" }];
+  assert.equal(KIT.tagColourAt(spans, 1.5, "#eceae4"), "#4da3ff");
+  assert.equal(KIT.tagColourAt(spans, 2.5, "#eceae4"), "#eceae4");
+});

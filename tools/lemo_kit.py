@@ -26,7 +26,7 @@ DEMO = ROOT / "fx" / "lemo" / "demo"
 def demo_events() -> list[dict]:
     """One event per effect, at fixed seconds, for the demo page and its render tests."""
     return [
-        counter_event(0.5, 2.0, 0, 10000, prefix="+", label="followers"),
+        counter_event(0.5, 2.0, 0, 10000, prefix="+", label="followers", tag="micron"),
     ]
 
 

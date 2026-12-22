@@ -31,11 +31,27 @@
 
   const live = (ev, t) => t >= ev.start && t <= ev.end;
 
+  /* Palette (issue #18). palette: {tag: "#rrggbb"} from build.py's check_palette. */
+  KIT.colour = function (palette, tag, fallback) {
+    if (tag === null || tag === undefined) return fallback;
+    if (!palette || !(tag in palette)) {
+      throw new Error(`tag "${tag}" is not in the palette; known: ${Object.keys(palette || {}).sort().join(", ") || "none"}`);
+    }
+    return palette[tag];
+  };
+
+  /* Colour for a caption word at film time t: the tagged span it falls in, else fallback. */
+  KIT.tagColourAt = function (spans, t, fallback) {
+    for (const s of spans || []) if (t >= s.start && t < s.end) return s.color;
+    return fallback;
+  };
+
   /* Counter (issue #17): a big number on a dark slab that counts up and lands on the word.
      o: x, y (centre), size, max (widest the number may be), ink, accent. */
   KIT.drawCounter = function (x, t, ev, o = {}) {
     if (!live(ev, t)) return;
     const S = KIT.STYLE, cx = o.x || 540, cy = o.y || 700, max = o.max || 880;
+    const accent = KIT.colour(o.palette, ev.tag, o.accent || S.accent);
     let size = o.size || 170;
     x.save();
     x.font = `900 ${size}px ${S.heavy}`;
@@ -46,10 +62,10 @@
     x.globalAlpha = seg(t, ev.start, 0.08);
     x.fillStyle = "rgba(11,12,14,0.92)";
     x.fillRect(left, cy - h / 2, w + 68, h);
-    x.fillStyle = o.accent || S.accent;
+    x.fillStyle = accent;
     x.fillRect(left, cy + h / 2 - 8, (w + 68) * ease(seg(t, ev.start, 0.4)), 8);
     if (ev.label) {
-      x.font = `600 30px ${S.mono}`; x.fillStyle = S.dim;
+      x.font = `600 30px ${S.mono}`; x.fillStyle = ev.tag ? accent : S.dim;
       x.textAlign = "left"; x.textBaseline = "alphabetic";
       x.fillText(ev.label.toUpperCase(), left, cy - h / 2 - 18);
     }

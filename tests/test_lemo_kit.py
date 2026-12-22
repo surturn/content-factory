@@ -32,4 +32,4 @@ def test_demo_renders_a_counter(tmp_path):
     im = demo_still(tmp_path, 3.0)
     assert im.size == (1080, 1920)
     assert max(im.getpixel((300, 600))) < 30           # inside the slab, above the digits
-    assert close(im.getpixel((540, 806)), (0xFF, 0x4A, 0x2E))   # the underline
+    assert close(im.getpixel((540, 806)), (0x4D, 0xA3, 0xFF))   # the underline, in the tag colour

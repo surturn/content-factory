@@ -90,3 +90,64 @@ def test_props_carry_counter_steps(tmp_path):
     [fx] = json.loads(path.read_text())["effects"]
     assert fx["name"] == "counter" and fx["label"] == "views"
     assert fx["steps"][-1] == [6.0, "50"]
+
+
+# --- palette (issue #18) ---------------------------------------------------------------
+
+from build_short import Cue  # noqa: E402
+from fx.overlays import check_palette, contrast, tag_colour, tag_spans  # noqa: E402
+
+GROUND = "#10141f"
+
+
+def test_contrast_black_on_white_is_21():
+    assert contrast("#000000", "#ffffff") == pytest.approx(21.0)
+
+
+def test_contrast_same_colour_is_1():
+    assert contrast("#4da3ff", "#4DA3FF") == pytest.approx(1.0)
+
+
+def test_palette_expands_and_lowercases():
+    assert check_palette({"micron": "#4DF"}, GROUND) == {"micron": "#44ddff"}
+
+
+def test_palette_refuses_low_contrast():
+    with pytest.raises(OverlayError, match=r"palette 'micron': #1a2a3a is 1\.\d:1 on #10141f, needs 4\.5:1"):
+        check_palette({"micron": "#1a2a3a"}, GROUND)
+
+
+@pytest.mark.parametrize("palette", [
+    {"Micron": "#ffffff"},
+    {"a b": "#ffffff"},
+    {f"s{i}": "#ffffff" for i in range(7)},
+    {"micron": "blue"},
+])
+def test_palette_refuses_bad_key_and_too_many(palette):
+    with pytest.raises(OverlayError):
+        check_palette(palette, GROUND)
+
+
+def test_unknown_tag_lists_known_tags():
+    assert tag_colour(None, {"micron": "#4da3ff"}, "#ffd400") == "#ffd400"
+    assert tag_colour("micron", {"micron": "#4da3ff"}, "#ffd400") == "#4da3ff"
+    with pytest.raises(OverlayError, match="micron, skhynix"):
+        tag_colour("nvidia", {"micron": "#4da3ff", "skhynix": "#ff7a1a"}, "#ffd400")
+
+
+def test_tag_spans_may_not_overlap():
+    palette = {"a": "#ffffff", "b": "#ff7a1a"}
+    assert tag_spans([(5.0, 6.0, "b"), (1.0, 2.0, "a")], palette) == [
+        {"start": 1.0, "end": 2.0, "color": "#ffffff"}, {"start": 5.0, "end": 6.0, "color": "#ff7a1a"}]
+    with pytest.raises(OverlayError, match="overlap"):
+        tag_spans([(1.0, 3.0, "a"), (2.5, 4.0, "b")], palette)
+
+
+def test_props_colour_tagged_cue_words(tmp_path):
+    (tmp_path / ".fx").mkdir()
+    cues = [Cue(3.0, 5.0, [(3.0, "before", False), (4.0, "in", False)]),
+            Cue(5.0, 7.0, [(6.0, "also", True), (6.5, "after", False)])]
+    path = write_props(tmp_path, SEGS, cues, [], {}, None, False,
+                       tagged=[{"start": 4.0, "end": 6.4, "color": "#4da3ff"}])
+    words = [w for c in json.loads(path.read_text())["cues"] for w in c["words"]]
+    assert [w.get("color") for w in words] == [None, "#4da3ff", "#4da3ff", None]
