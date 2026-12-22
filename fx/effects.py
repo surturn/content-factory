@@ -4,8 +4,8 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from fx.overlays import (OverlayError, caption_arrow_event, check_palette, counter_event, load_fx, tag_colour,
-                         tag_spans)
+from fx.overlays import (OverlayError, caption_arrow_event, check_palette, counter_event, interjection_event,
+                         load_fx, tag_colour, tag_spans)
 
 # name: (natural seconds, does it stretch to cover the chosen words)
 SCREEN = {
@@ -16,12 +16,12 @@ SCREEN = {
     "tear-paper": (1.6, False), "canvas-flip": (2.5, True), "paper-scraps": (1.8, False),
 }
 SECONDS = {name: seconds for name, (seconds, _) in SCREEN.items()}
-NAMES = ("text-behind", "floating-card", "zoom-through", "counter", "caption-arrow", *SCREEN)
+NAMES = ("text-behind", "floating-card", "zoom-through", "counter", "caption-arrow", "interjection", *SCREEN)
 # Effects that can take a palette colour with "tag" (issue #18). #19, #21 and #23 add theirs.
-TAGGABLE = ("text-behind", "floating-card", "counter", "caption-arrow")
+TAGGABLE = ("text-behind", "floating-card", "counter", "caption-arrow", "interjection")
 # Effects that can dim and blur the picture behind them with "focus": true (issue #20).
 FOCUSABLE = ("floating-card", "counter")
-NEEDS_TEXT = ("text-behind", "floating-card", "retro-print", "caption-arrow")
+NEEDS_TEXT = ("text-behind", "floating-card", "retro-print", "caption-arrow", "interjection")
 NEEDS_PICTURES = ("photo-wall", "scroll-up", "collage", "phone-showcase", "room", "canvas-flip")
 # These hide the speaker; together they may take at most a fifth of the video.
 COVERS = NEEDS_PICTURES
@@ -121,9 +121,14 @@ def resolve_effects(plan: dict, words: list[dict], segs: list) -> list[FxEvent]:
         if focus and name not in FOCUSABLE:
             raise EffectError(f"{name}: takes no focus; focus dims the picture behind {', '.join(FOCUSABLE)}")
 
-        start, end = word_span(name, fx, words, segs)
         extra: dict = {}
-        if name == "counter":
+        if name == "interjection":
+            start, end, extra = _interjection(fx, words, segs)
+        else:
+            start, end = word_span(name, fx, words, segs)
+        if name == "interjection":
+            pass   # its hold comes from the text (interjection_hold)
+        elif name == "counter":
             end, extra = _counter(fx, words, start, end)
         elif name == "caption-arrow":
             end, extra = _caption_arrow(fx, start, total)
@@ -171,6 +176,21 @@ def resolve_tag_words(plan: dict, words: list[dict], segs: list) -> list[dict]:
         return tag_spans(spans, palette)
     except OverlayError as e:
         raise EffectError(f"tag_words: {e}") from None
+
+
+def _interjection(fx: dict, words: list[dict], segs: list) -> tuple[float, float, dict]:
+    """Starts 0.05 s after word "after" ends in the film; it takes no first or last."""
+    if "first" in fx or "last" in fx:
+        raise EffectError('interjection: use "after" (the word it follows), not "first" or "last"')
+    if "after" not in fx:
+        raise EffectError('interjection: needs "after", the word it follows')
+    span = {"first": fx["after"], "last": fx["after"], "occurrence": fx.get("occurrence", 1)}
+    start = word_span("interjection", span, words, segs)[1] + 0.05
+    try:
+        ev = interjection_event(start, fx["text"], tag=fx.get("tag"))
+    except OverlayError as e:
+        raise EffectError(f"interjection: {e}") from None
+    return ev["start"], ev["end"], {"tag": ev["tag"]}
 
 
 def _caption_arrow(fx: dict, start: float, total: float) -> tuple[float, dict]:

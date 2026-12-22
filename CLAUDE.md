@@ -159,6 +159,12 @@ Built once in `fx/overlays.py` (seconds in, one event dict out), drawn by Remoti
   `fx.caption_arrow` (`tip` is a guess at the TikTok and Reels caption, kept above the bottom
   bar at 88% and left of the side buttons at 85%). The build prints the line the post caption
   must open with: packaging (rules.md upgrade 8) has to deliver what the video promised.
+- `interjection`: a viewer's question pops up as a grey chat bubble with a small `VIEWER` label,
+  as a second voice. `{"name": "interjection", "intent": "pattern-break", "after": 57, "text":
+  "wait, so build faster?"}` starts just after word `after` ends (no `first` or `last`) and stays
+  0.3 s a word, at least 1.4 s. One line, up to 7 words and 40 characters. There is no pause in
+  the cut: the bubble sits over the next words. It counts as an effect for the 10 s and 3 s rules.
+  `tag` colours the label.
 
 Lemo kit in a page: `python tools/lemo_kit.py <page folder>` copies `kit.js` in; the page adds
 `<script src="kit.js"></script>`. In the page's `build.py`, build the events with `fx.overlays`
@@ -167,7 +173,9 @@ from `film.json` with `film_time(film, "job4", "salons")`, and store them in `fi
 with `KIT.drawCounter(x, t, ev, o)`. Focus: `focus_event([(a, b), ...])` in `build.py`, and
 `KIT.drawFocus(x, t, ev)` after the capture is drawn and before the card. Outro:
 `caption_arrow_event(start, total, "SOURCES IN THE CAPTION", load_fx()["caption_arrow"])` and
-`KIT.drawCaptionArrow(x, t, ev, o)`; the page stops drawing its own captions from `ev.start`. Colours: `film["palette"] = check_palette({...}, "#0B0C0E")`
+`KIT.drawCaptionArrow(x, t, ev, o)`; the page stops drawing its own captions from `ev.start`.
+Viewer bubble: `interjection_event(film_time(film, "job2", "faster", edge="e") + 0.05, "wait, so
+build faster?")` and `KIT.drawInterjection(x, t, ev, o)`. Colours: `film["palette"] = check_palette({...}, "#0B0C0E")`
 (the page background), `tag=` on the builders, `o.palette` to the draw calls, and
 `KIT.tagColourAt(spans, t, fallback)` for the page's own caption words. `python tools/lemo_kit.py --demo` refreshes the demo page
 in `fx/lemo/demo/`; its stills come from `node core/render/still.mjs <demo> 1.0 3.0` in `LEMO_LIB`.

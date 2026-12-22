@@ -17,7 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
-from fx.overlays import caption_arrow_event, counter_event, focus_event, load_fx  # noqa: E402
+from fx.overlays import caption_arrow_event, counter_event, focus_event, interjection_event, load_fx  # noqa: E402
 
 KIT = ROOT / "fx" / "lemo" / "kit.js"
 DEMO = ROOT / "fx" / "lemo" / "demo"
@@ -28,6 +28,7 @@ def demo_events() -> list[dict]:
     return [
         focus_event([(0.5, 3.5)]),   # first: it dims what is drawn before it, not the counter
         counter_event(0.5, 2.0, 0, 10000, prefix="+", label="followers", tag="micron"),
+        interjection_event(1.0, "wait, so build faster?"),
         caption_arrow_event(2.0, 4.0, "SOURCES IN THE CAPTION", load_fx()["caption_arrow"], tag="micron"),
     ]
 

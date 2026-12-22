@@ -46,3 +46,9 @@ test("bezierAt starts on the first point and ends on the last", () => {
   assert.deepEqual(KIT.bezierAt(c, 0), [315, 1226]);
   assert.deepEqual(KIT.bezierAt(c, 1), [238, 1536]);
 });
+
+test("easeOutBack starts at 0, ends at 1 and overshoots on the way", () => {
+  assert.ok(Math.abs(KIT.easeOutBack(0)) < 1e-9);
+  assert.ok(Math.abs(KIT.easeOutBack(1) - 1) < 1e-9);
+  assert.ok(KIT.easeOutBack(0.7) > 1);
+});
