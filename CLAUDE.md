@@ -516,7 +516,7 @@ timeline is the tag `archive/shared-timeline` (restore:
   Ep6's folder still holds the byte-identical copy of Ep4's Rongai take 20261212_195802 (where it belongs is
   Sydney's call).
 - **Making AI Personal Ep8** (`Ep8 GummiTiles/`, 24 Dec): the AI-on-WhatsApp case study. Script approved, picture built
-  on estimated timing (`work/preview/ep8-guide-silent.mp4`, 39.3 s, no sound). Waiting on Sydney's recording; then word
+  on estimated timing (`work/preview/ep8-guide-silent-v2.mp4`, 39.3 s, no sound, full-screen Pixabay people). Waiting on Sydney's recording; then word
   times, mix, QC. Board: `work/PRODUCTION.md`.
 - **Daily Posts, 24 Dec**: three carousels from the 23 Dec briefs (`2026-12-24 ai-drama`, `who-is-in-charge`,
   `ai-you-can-use`), built with `_kit/news.mjs`, captions in each `exports/*.post.md`, waiting for Sydney's look. The five
