@@ -393,7 +393,7 @@ python batch_transcribe.py; Get-ChildItem content\*\* -Directory | ForEach-Objec
 
 ## Session state
 
-Current as of 2026-12-22. The full dated log up to 2026-12-13 is in git at commit 126275e.
+Current as of 2026-12-24. The full dated log up to 2026-12-13 is in git at commit 126275e.
 
 **Layout (2026-12-13).** Takes sit loose in the episode folder, every video worth watching is in
 the episode's `exports/`, everything else in `work/`. `raw/`, `final/`, `work/exports/` and the
@@ -515,6 +515,12 @@ timeline is the tag `archive/shared-timeline` (restore:
   the off-screen call and are unused.
   Ep6's folder still holds the byte-identical copy of Ep4's Rongai take 20261212_195802 (where it belongs is
   Sydney's call).
+- **Making AI Personal Ep8** (`Ep8 GummiTiles/`, 24 Dec): the AI-on-WhatsApp case study. Script approved, picture built
+  on estimated timing (`work/preview/ep8-guide-silent.mp4`, 39.3 s, no sound). Waiting on Sydney's recording; then word
+  times, mix, QC. Board: `work/PRODUCTION.md`.
+- **Daily Posts, 24 Dec**: three carousels from the 23 Dec briefs (`2026-12-24 ai-drama`, `who-is-in-charge`,
+  `ai-you-can-use`), built with `_kit/news.mjs`, captions in each `exports/*.post.md`, waiting for Sydney's look. The five
+  23 Dec carousels are approved and posted.
 - **Making AI Personal Ep1, Why ME Reel1**: hand-made, done. **Assetflow Ep1**: one WAV, nothing
   started.
 
